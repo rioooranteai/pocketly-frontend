@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "use-intl";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -78,7 +79,7 @@ const DialogContent = React.forwardRef<
         {showClose && (
           <DialogPrimitive.Close className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
             <X size={16} />
-            <span className="sr-only">Close</span>
+            <CloseLabel />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -86,6 +87,12 @@ const DialogContent = React.forwardRef<
   )
 );
 DialogContent.displayName = DialogPrimitive.Content.displayName;
+
+/** Screen-reader name for the close button, in the UI language. */
+function CloseLabel() {
+  const t = useTranslations("common");
+  return <span className="sr-only">{t("close")}</span>;
+}
 
 function DialogHeader({
   className,

@@ -1,4 +1,13 @@
 import type { z } from "zod";
+import type { useTranslations } from "use-intl";
+
+/**
+ * Translator for the `validation` catalog, from `useTranslations("validation")`.
+ * Form schemas take one so their messages follow the UI language.
+ */
+export type ValidationTranslator = ReturnType<
+  typeof useTranslations<"validation">
+>;
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 

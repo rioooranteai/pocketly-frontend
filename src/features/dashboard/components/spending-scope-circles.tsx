@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "use-intl";
+
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { cn, formatCompactCurrency, formatCurrency } from "@/lib/utils";
 import type { DashboardScopes } from "@/types/api";
@@ -15,28 +17,24 @@ import type { DashboardScopes } from "@/types/api";
 const RINGS = [
   {
     key: "year",
-    label: "Tahun ini",
     size: "w-full",
     labelTop: "top-[12%]",
     fill: "bg-primary/15",
   },
   {
     key: "month",
-    label: "Bulan ini",
     size: "w-[76%]",
     labelTop: "top-[14.5%]",
     fill: "bg-primary/25",
   },
   {
     key: "week",
-    label: "Minggu ini",
     size: "w-[54%]",
     labelTop: "top-[20.4%]",
     fill: "bg-primary/35",
   },
   {
     key: "today",
-    label: "Hari ini",
     size: "w-[32%]",
     labelTop: "top-1/2",
     fill: "bg-primary",
@@ -45,10 +43,13 @@ const RINGS = [
 
 /** Row 2, right — the same spend zoomed from the year down to today. */
 export function SpendingScopeCircles({ scopes }: { scopes: DashboardScopes }) {
+  const t = useTranslations("dashboard.scopes");
+  const locale = useLocale();
+
   return (
     <DashboardCard
-      title="Cakupan pengeluaran"
-      description="Dari setahun sampai hari ini"
+      title={t("title")}
+      description={t("description")}
       className="lg:col-span-4"
     >
       <div
@@ -72,9 +73,9 @@ export function SpendingScopeCircles({ scopes }: { scopes: DashboardScopes }) {
                 ring.labelTop
               )}
             >
-              <p className="text-[11px]">{ring.label}</p>
+              <p className="text-[11px]">{t(ring.key)}</p>
               <p className="text-sm font-semibold">
-                {formatCompactCurrency(scopes[ring.key])}
+                {formatCompactCurrency(scopes[ring.key], locale)}
               </p>
             </div>
           </div>
@@ -84,8 +85,8 @@ export function SpendingScopeCircles({ scopes }: { scopes: DashboardScopes }) {
       <dl className="sr-only">
         {RINGS.map((ring) => (
           <div key={ring.key}>
-            <dt>{ring.label}</dt>
-            <dd>{formatCurrency(scopes[ring.key])}</dd>
+            <dt>{t(ring.key)}</dt>
+            <dd>{formatCurrency(scopes[ring.key], locale)}</dd>
           </div>
         ))}
       </dl>

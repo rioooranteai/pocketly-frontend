@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PenLine, Camera } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import {
   DialogHeader,
@@ -14,13 +15,13 @@ interface ChooseMethodStepProps {
 }
 
 export function ChooseMethodStep({ onManual, onScan }: ChooseMethodStepProps) {
+  const t = useTranslations("transactions.add");
+
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Tambah Transaksi</DialogTitle>
-        <DialogDescription>
-          Pilih cara mencatat pengeluaran kamu.
-        </DialogDescription>
+        <DialogTitle>{t("chooseTitle")}</DialogTitle>
+        <DialogDescription>{t("chooseDescription")}</DialogDescription>
       </DialogHeader>
 
       <div className="grid grid-cols-2 gap-3">
@@ -28,15 +29,15 @@ export function ChooseMethodStep({ onManual, onScan }: ChooseMethodStepProps) {
           onClick={onManual}
           icon={<PenLine size={20} />}
           iconClassName="bg-muted text-foreground"
-          title="Input Manual"
-          subtitle="Isi sendiri detailnya"
+          title={t("manualTitle")}
+          subtitle={t("manualSubtitle")}
         />
         <MethodOption
           onClick={onScan}
           icon={<Camera size={20} />}
           iconClassName="bg-primary/15 text-primary"
-          title="Scan Struk"
-          subtitle="AI baca otomatis"
+          title={t("scanTitle")}
+          subtitle={t("scanSubtitle")}
         />
       </div>
     </>

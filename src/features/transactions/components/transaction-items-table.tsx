@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "use-intl";
+
 import { formatCurrency } from "@/lib/utils";
 import type { TransactionItem } from "@/types/api";
 
@@ -11,23 +13,28 @@ export function TransactionItemsTable({
   items,
   total,
 }: TransactionItemsTableProps) {
+  const t = useTranslations("transactions.itemsTable");
+  const locale = useLocale();
+
   return (
     <>
-      <p className="mb-1 text-[13px] font-semibold">Item ({items.length})</p>
+      <p className="mb-1 text-[13px] font-semibold">
+        {t("title", { count: items.length })}
+      </p>
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="text-xs text-muted-foreground">
             <th scope="col" className="py-2 text-left font-medium">
-              Nama
+              {t("name")}
             </th>
             <th scope="col" className="py-2 text-right font-medium">
-              Qty
+              {t("quantity")}
             </th>
             <th scope="col" className="py-2 text-right font-medium">
-              Harga
+              {t("price")}
             </th>
             <th scope="col" className="py-2 text-right font-medium">
-              Subtotal
+              {t("subtotal")}
             </th>
           </tr>
         </thead>
@@ -38,10 +45,10 @@ export function TransactionItemsTable({
               <td className="py-3 pr-2">{item.name}</td>
               <td className="py-3 text-right tabular-nums">{item.quantity}</td>
               <td className="py-3 pl-2 text-right tabular-nums text-muted-foreground">
-                {formatCurrency(item.price)}
+                {formatCurrency(item.price, locale)}
               </td>
               <td className="py-3 pl-2 text-right font-semibold tabular-nums">
-                {formatCurrency(item.quantity * item.price)}
+                {formatCurrency(item.quantity * item.price, locale)}
               </td>
             </tr>
           ))}
@@ -49,17 +56,15 @@ export function TransactionItemsTable({
         <tfoot>
           <tr className="border-t-[1.5px] border-foreground">
             <td colSpan={3} className="pt-3.5 font-semibold">
-              Total
+              {t("total")}
             </td>
             <td className="pt-3.5 text-right text-base font-bold tabular-nums">
-              {formatCurrency(total)}
+              {formatCurrency(total, locale)}
             </td>
           </tr>
         </tfoot>
       </table>
-      <p className="mt-2.5 text-xs text-muted-foreground">
-        Total dihitung otomatis dari item.
-      </p>
+      <p className="mt-2.5 text-xs text-muted-foreground">{t("note")}</p>
     </>
   );
 }

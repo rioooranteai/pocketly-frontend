@@ -9,6 +9,6 @@ import type { DashboardResponse } from "@/types/api";
  */
 export const dashboardApi = {
   get(signal?: AbortSignal) {
-    return apiClient.get<DashboardResponse>("/api/v1/dashboard", { signal });
+    return apiClient.get<DashboardResponse>("/dashboard", { signal });
   },
 };

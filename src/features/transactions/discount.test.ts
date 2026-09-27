@@ -6,8 +6,18 @@ import {
   getSubtotal,
   NO_DISCOUNT,
 } from "@/features/transactions/discount";
-import { transactionFieldsSchema } from "@/features/transactions/schemas";
+import { createTransactionFieldsSchema } from "@/features/transactions/schemas";
 import { createItemRow } from "@/features/transactions/utils";
+import { MESSAGES } from "@/lib/i18n/translator";
+import { createTranslator } from "use-intl";
+
+const transactionFieldsSchema = createTransactionFieldsSchema(
+  createTranslator({
+    locale: "id",
+    messages: MESSAGES.id,
+    namespace: "validation",
+  })
+);
 
 const items = [
   { name: "Kopi", quantity: 2, price: 24000 },

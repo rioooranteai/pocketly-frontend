@@ -1,9 +1,13 @@
+import { useTranslations } from "use-intl";
+
 import { cn } from "@/lib/utils";
 
 /* Both render inside the list's tinted frame, so fills use bg-card. */
 export function ListSkeleton() {
+  const t = useTranslations("transactions.list");
+
   return (
-    <div aria-busy="true" aria-label="Memuat transaksi" className="py-3">
+    <div aria-busy="true" aria-label={t("loading")} className="py-3">
       <div className="mx-4 mb-2.5 mt-2 h-2.5 w-32 animate-pulse rounded-md bg-card md:mx-6" />
       {["w-[62%]", "w-[48%]", "w-[70%]", "w-[55%]", "w-[44%]"].map((width) => (
         <div

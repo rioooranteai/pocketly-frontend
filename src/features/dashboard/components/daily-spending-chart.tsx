@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useLocale, useTranslations } from "use-intl";
 
 import {
   ChartTooltipBox,
@@ -39,6 +40,8 @@ export function DailySpendingChart({
   daily: DailyTotal[];
   dailyAverage: number;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const recent = daily.slice(-DAYS_SHOWN);
   const rows: DayRow[] = recent.map((d, i) => ({
     ...d,
@@ -48,18 +51,18 @@ export function DailySpendingChart({
 
   return (
     <DashboardCard
-      title="Pengeluaran harian"
-      description={`${DAYS_SHOWN} hari terakhir`}
+      title={t("dashboard.daily.title")}
+      description={t("dashboard.daily.description", { days: DAYS_SHOWN })}
       className="lg:col-span-7"
       action={
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-primary" />
-            Hari ini
+            {t("dashboard.daily.today")}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-px w-3 bg-muted-foreground" />
-            Rata-rata bulan ini
+            {t("dashboard.daily.monthAverage")}
           </span>
         </div>
       }
@@ -88,7 +91,9 @@ export function DailySpendingChart({
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}
-              tickFormatter={(value: number) => formatCompactCurrency(value)}
+              tickFormatter={(value: number) =>
+                formatCompactCurrency(value, locale)
+              }
             />
             <Tooltip
               cursor={{ fill: "var(--muted)", opacity: 0.6 }}
@@ -97,9 +102,11 @@ export function DailySpendingChart({
                 const row = payload[0].payload as DayRow;
                 return (
                   <ChartTooltipBox
-                    title={formatDayLong(row.date)}
-                    value={formatCurrency(row.total)}
-                    detail={`${row.count} transaksi`}
+                    title={formatDayLong(row.date, locale)}
+                    value={formatCurrency(row.total, locale)}
+                    detail={t("common.transactionCount", {
+                      count: row.count,
+                    })}
                   />
                 );
               }}
@@ -122,13 +129,15 @@ export function DailySpendingChart({
       </div>
 
       <table className="sr-only">
-        <caption>Pengeluaran per hari, {DAYS_SHOWN} hari terakhir</caption>
+        <caption>
+          {t("dashboard.daily.tableCaption", { days: DAYS_SHOWN })}
+        </caption>
         <tbody>
           {rows.map((r) => (
             <tr key={r.date}>
-              <th scope="row">{formatDayLong(r.date)}</th>
-              <td>{formatCurrency(r.total)}</td>
-              <td>{r.count} transaksi</td>
+              <th scope="row">{formatDayLong(r.date, locale)}</th>
+              <td>{formatCurrency(r.total, locale)}</td>
+              <td>{t("common.transactionCount", { count: r.count })}</td>
             </tr>
           ))}
         </tbody>

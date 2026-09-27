@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { SheetTitle } from "@/components/ui/sheet";
@@ -9,6 +10,7 @@ import {
   CategoryTile,
 } from "@/features/transactions/components/category-badge";
 import { TransactionItemsTable } from "@/features/transactions/components/transaction-items-table";
+import { INTL_LOCALE } from "@/lib/i18n/config";
 import { formatCurrency } from "@/lib/utils";
 import type { TransactionResponse } from "@/types/api";
 
@@ -22,17 +24,22 @@ export function TransactionDetailView({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const transactionDate = new Date(tx.date).toLocaleDateString("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const t = useTranslations("transactions.detail");
+  const locale = useLocale();
+  const transactionDate = new Date(tx.date).toLocaleDateString(
+    INTL_LOCALE[locale],
+    {
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }
+  );
 
   return (
     <>
       <p className="px-7 pt-7 text-[13px] font-semibold text-muted-foreground">
-        Detail transaksi
+        {t("heading")}
       </p>
 
       <div className="flex flex-col gap-4 border-b border-border px-7 pb-6 pt-5">
@@ -45,11 +52,11 @@ export function TransactionDetailView({
             {tx.description}
           </SheetTitle>
           <p className="mt-1.5 text-[32px] font-semibold tracking-tight tabular-nums">
-            {formatCurrency(tx.total_amount)}
+            {formatCurrency(tx.total_amount, locale)}
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-3">
-          <MetaItem label="Tanggal transaksi" value={transactionDate} />
+          <MetaItem label={t("date")} value={transactionDate} />
         </dl>
       </div>
 
@@ -65,11 +72,11 @@ export function TransactionDetailView({
           onClick={onDelete}
         >
           <Trash2 size={16} />
-          Hapus
+          {t("delete")}
         </Button>
         <Button size="lg" className="gap-2 rounded-full px-5" onClick={onEdit}>
           <Pencil size={16} />
-          Edit transaksi
+          {t("edit")}
         </Button>
       </div>
     </>

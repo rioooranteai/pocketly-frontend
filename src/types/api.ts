@@ -147,16 +147,3 @@ export interface DashboardResponse {
   /** This month, highest total first, at most 5. */
   top_items: TopItem[];
 }
-
-// ============ Envelopes ============
-
-/** GET /transactions and GET /transactions/:id. */
-export interface DataResponse<T> {
-  data: T;
-}
-
-/** POST /transactions, PUT /transactions/:id, POST /transactions/scan. */
-export interface MessageDataResponse<T> {
-  message: string;
-  data: T;
-}

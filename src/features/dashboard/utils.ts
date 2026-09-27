@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import { toDateInputValue } from "@/lib/utils";
 import type { DailyTotal } from "@/types/api";
 
@@ -24,24 +25,36 @@ export function parseMonthKey(key: string) {
   return new Date(year, month - 1, 1);
 }
 
-export function formatMonthShort(key: string) {
-  return parseMonthKey(key).toLocaleDateString("id-ID", { month: "short" });
+export function formatMonthShort(key: string, locale: Locale = DEFAULT_LOCALE) {
+  return parseMonthKey(key).toLocaleDateString(INTL_LOCALE[locale], {
+    month: "short",
+  });
 }
 
-export function formatMonthLong(key: string) {
-  return parseMonthKey(key).toLocaleDateString("id-ID", {
+export function formatMonthLong(key: string, locale: Locale = DEFAULT_LOCALE) {
+  return parseMonthKey(key).toLocaleDateString(INTL_LOCALE[locale], {
     month: "long",
     year: "numeric",
   });
 }
 
-/** "2026-09-26" → "Sab, 26 Sep" */
-export function formatDayLong(key: string) {
-  return parseLocalDate(key).toLocaleDateString("id-ID", {
+/** "2026-09-26" → "Sab, 26 Sep" (id), "Sat, Sep 26" (en) */
+export function formatDayLong(key: string, locale: Locale = DEFAULT_LOCALE) {
+  return parseLocalDate(key).toLocaleDateString(INTL_LOCALE[locale], {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
+}
+
+/** Short weekday names, Monday first: "Sen" … "Min" (id), "Mon" … "Sun" (en). */
+export function weekdayLabels(locale: Locale = DEFAULT_LOCALE) {
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(2024, 0, 1 + i).toLocaleDateString(INTL_LOCALE[locale], {
+      weekday: "short",
+    })
+  );
 }
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4;

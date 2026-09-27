@@ -2,14 +2,19 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { FieldError } from "@/components/ui/field-error";
-import { useLogin } from "@/features/auth/hooks";
-import { loginSchema, type LoginFormValues } from "@/features/auth/schemas";
+import { DocumentTitle } from "@/components/shared/document-title";
+import { useLogin } from "@/features/auth/hooks/use-auth-mutations";
+import {
+  createLoginSchema,
+  type LoginFormValues,
+} from "@/features/auth/schemas";
 import { getErrorMessage } from "@/lib/api-client";
 import { ROUTES } from "@/lib/constants";
 import { getFieldErrors, type FieldErrors } from "@/lib/validation";
@@ -22,6 +27,8 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors<LoginFormValues>>({});
 
   const login = useLogin();
+  const t = useTranslations();
+  const tValidation = useTranslations("validation");
 
   function setField(field: keyof LoginFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -30,6 +37,7 @@ export function LoginForm() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
+    const loginSchema = createLoginSchema(tValidation);
     const result = loginSchema.safeParse(values);
     if (!result.success) {
       setErrors(getFieldErrors(result.error));
@@ -42,21 +50,26 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <p className="text-xs font-medium text-muted-foreground">Welcome back</p>
-      <h1 className="mt-1 text-3xl font-semibold text-foreground">Masuk</h1>
+      <DocumentTitle page="login" />
+      <p className="text-xs font-medium text-muted-foreground">
+        {t("auth.login.eyebrow")}
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold text-foreground">
+        {t("auth.login.title")}
+      </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Masukkan email dan password untuk lanjut ke dashboard kamu.
+        {t("auth.login.subtitle")}
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-4">
         <div>
           <Label htmlFor="email" className="sr-only">
-            Email
+            {t("auth.emailLabel")}
           </Label>
           <Input
             id="email"
             type="email"
-            placeholder="Alamat email kamu"
+            placeholder={t("auth.emailPlaceholder")}
             value={values.email}
             onChange={(e) => setField("email", e.target.value)}
             autoComplete="email"
@@ -68,11 +81,11 @@ export function LoginForm() {
 
         <div>
           <Label htmlFor="password" className="sr-only">
-            Password
+            {t("auth.passwordLabel")}
           </Label>
           <PasswordInput
             id="password"
-            placeholder="Kata sandi kamu"
+            placeholder={t("auth.login.passwordPlaceholder")}
             value={values.password}
             onChange={(e) => setField("password", e.target.value)}
             autoComplete="current-password"
@@ -84,22 +97,22 @@ export function LoginForm() {
 
         {login.isError && (
           <p role="alert" className="text-sm text-expense">
-            {getErrorMessage(login.error, "Terjadi kesalahan. Coba lagi.")}
+            {getErrorMessage(login.error, t("common.genericError"))}
           </p>
         )}
 
         <Button type="submit" className="w-full" disabled={login.isPending}>
-          {login.isPending ? "Memproses..." : "Masuk"}
+          {login.isPending ? t("common.processing") : t("auth.login.submit")}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Belum punya akun?{" "}
+        {t("auth.login.noAccount")}{" "}
         <Link
           href={ROUTES.AUTH.REGISTER}
           className="font-medium text-primary hover:underline"
         >
-          Daftar
+          {t("auth.login.registerLink")}
         </Link>
       </p>
     </div>

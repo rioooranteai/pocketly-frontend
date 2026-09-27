@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useLocale, useTranslations } from "use-intl";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,10 +12,14 @@ import type {
   DiscountValue,
 } from "@/features/transactions/types";
 
-const DISCOUNT_TYPES: { type: DiscountType; label: string; name: string }[] = [
-  { type: "percent", label: "%", name: "Diskon persen" },
-  { type: "amount", label: "Rp", name: "Diskon nominal" },
-];
+const DISCOUNT_TYPES = [
+  { type: "percent", label: "%", nameKey: "discountPercent" },
+  { type: "amount", label: "Rp", nameKey: "discountAmount" },
+] as const satisfies readonly {
+  type: DiscountType;
+  label: string;
+  nameKey: string;
+}[];
 
 interface TransactionTotalSectionProps {
   subtotal: number;
@@ -33,6 +38,8 @@ export function TransactionTotalSection({
   onDiscountChange,
 }: TransactionTotalSectionProps) {
   const inputId = useId();
+  const t = useTranslations("transactions.form");
+  const locale = useLocale();
   const discountAmount = getDiscountAmount(subtotal, discount);
   const isPercent = discount.type === "percent";
 
@@ -40,19 +47,19 @@ export function TransactionTotalSection({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor={inputId} className="text-xs text-muted-foreground">
-          Diskon <span className="font-normal">(opsional)</span>
+          {t("discount")} <span className="font-normal">{t("optional")}</span>
         </Label>
         <div className="flex items-center gap-2">
           <div
             role="group"
-            aria-label="Jenis diskon"
+            aria-label={t("discountType")}
             className="flex shrink-0 rounded-full border border-border bg-card p-0.5"
           >
-            {DISCOUNT_TYPES.map(({ type, label, name }) => (
+            {DISCOUNT_TYPES.map(({ type, label, nameKey }) => (
               <button
                 key={type}
                 type="button"
-                aria-label={name}
+                aria-label={t(nameKey)}
                 aria-pressed={discount.type === type}
                 // Switching type keeps the number; the user retypes if needed.
                 onClick={() => onDiscountChange({ ...discount, type })}
@@ -88,18 +95,27 @@ export function TransactionTotalSection({
       <dl className="space-y-1.5 rounded-xl bg-muted px-4 py-3">
         {discountAmount > 0 && (
           <>
-            <SummaryRow label="Subtotal" value={formatCurrency(subtotal)} />
             <SummaryRow
-              label={isPercent ? `Diskon ${discount.value}%` : "Diskon"}
-              value={`−${formatCurrency(discountAmount)}`}
+              label={t("subtotal")}
+              value={formatCurrency(subtotal, locale)}
+            />
+            <SummaryRow
+              label={
+                isPercent
+                  ? t("discountWithPercent", { value: discount.value })
+                  : t("discount")
+              }
+              value={`−${formatCurrency(discountAmount, locale)}`}
               valueClassName="text-income"
             />
           </>
         )}
         <div className="flex items-center justify-between">
-          <dt className="text-sm font-medium text-muted-foreground">Total</dt>
+          <dt className="text-sm font-medium text-muted-foreground">
+            {t("total")}
+          </dt>
           <dd className="text-lg font-semibold text-foreground">
-            {formatCurrency(subtotal - discountAmount)}
+            {formatCurrency(subtotal - discountAmount, locale)}
           </dd>
         </div>
       </dl>

@@ -1,26 +1,31 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+import type { Messages } from "@/lib/i18n/messages/id";
+import { getTranslator } from "@/lib/i18n/translator";
+
 /**
- * Turns the backend's (English) error strings into what the UI shows.
+ * Turns the backend's (English) error strings into what the UI shows, in
+ * the user's language.
  * Messages and status codes follow the backend's docs/api-contract.md;
  * anything not listed passes through unchanged.
  */
 
-const EXACT_MESSAGES: Record<string, string> = {
-  "invalid email or password": "Email atau password salah.",
-  "email already registered": "Email sudah terdaftar.",
-  "invalid email format": "Format email tidak valid.",
-  "name must not be empty": "Nama wajib diisi.",
-  "description must not be empty": "Deskripsi wajib diisi.",
-  "invalid request body": "Data yang dikirim tidak valid.",
-  "transaction total is too large": "Total transaksi terlalu besar.",
-  "request body too large": "Data terlalu besar untuk dikirim.",
-  "Transaction not found": "Transaksi tidak ditemukan. Mungkin sudah dihapus.",
-  "Missing or invalid file field 'receipt'": "Pilih gambar struk dulu.",
-  "image data is empty": "File gambar kosong. Pilih gambar lain.",
-  "image size exceeds maximum allowed limit": "Ukuran gambar maksimal 5MB.",
-  "receipt image too large": "Ukuran gambar maksimal 5MB.",
-  "Failed to process receipt image":
-    "Struk gagal diproses. Coba lagi, atau isi transaksinya manual.",
-};
+/** Backend error string → message key in the `apiErrors` catalog. */
+const EXACT_MESSAGES = {
+  "invalid email or password": "invalidCredentials",
+  "email already registered": "emailTaken",
+  "invalid email format": "invalidEmail",
+  "name must not be empty": "nameRequired",
+  "description must not be empty": "descriptionRequired",
+  "invalid request body": "invalidBody",
+  "transaction total is too large": "totalTooLarge",
+  "request body too large": "bodyTooLarge",
+  "Transaction not found": "transactionNotFound",
+  "Missing or invalid file field 'receipt'": "receiptMissing",
+  "image data is empty": "imageEmpty",
+  "image size exceeds maximum allowed limit": "imageTooLarge",
+  "receipt image too large": "imageTooLarge",
+  "Failed to process receipt image": "receiptFailed",
+} as const satisfies Record<string, keyof Messages["apiErrors"]>;
 
 /** Every 422 from /transactions/scan starts with this. */
 export const RECEIPT_UNREADABLE_PREFIX =
@@ -28,38 +33,48 @@ export const RECEIPT_UNREADABLE_PREFIX =
 
 const ITEM_ERROR = /^item (\d+): /;
 
+function isKnownMessage(
+  message: string
+): message is keyof typeof EXACT_MESSAGES {
+  return Object.hasOwn(EXACT_MESSAGES, message);
+}
+
 export function toUserMessage(
   status: number,
   serverMessage: string | undefined,
-  retryAfterSeconds?: number
+  retryAfterSeconds?: number,
+  locale: Locale = DEFAULT_LOCALE
 ): string {
+  const t = getTranslator(locale);
+
   if (status === 429) {
     return retryAfterSeconds
-      ? `Terlalu banyak percobaan. Coba lagi dalam ${retryAfterSeconds} detik.`
-      : "Terlalu banyak percobaan. Coba lagi sebentar lagi.";
+      ? t("apiErrors.rateLimitedFor", { seconds: retryAfterSeconds })
+      : t("apiErrors.rateLimited");
   }
 
   if (serverMessage) {
     if (serverMessage.startsWith(RECEIPT_UNREADABLE_PREFIX)) {
-      return "Struk tidak bisa dibaca. Foto ulang dengan lebih jelas, atau isi manual.";
+      return t("apiErrors.receiptUnreadable");
     }
 
-    const exact = EXACT_MESSAGES[serverMessage];
-    if (exact) return exact;
+    if (isKnownMessage(serverMessage)) {
+      return t(`apiErrors.${EXACT_MESSAGES[serverMessage]}`);
+    }
 
     const item = ITEM_ERROR.exec(serverMessage);
-    if (item) {
-      return `Item ke-${item[1]} tidak valid: nama wajib diisi, jumlah dan harga tidak boleh negatif atau terlalu besar.`;
-    }
+    if (item) return t("apiErrors.invalidItem", { index: item[1] });
   }
 
   // Wrong login credentials were matched above; any other 401 is a
   // missing, malformed or expired token.
-  if (status === 401) return "Sesi kamu sudah berakhir. Silakan masuk lagi.";
+  if (status === 401) return t("apiErrors.sessionExpired");
 
-  if (status >= 500) return "Terjadi kesalahan di server. Coba lagi.";
+  if (status >= 500) return t("apiErrors.serverError");
 
-  return serverMessage ?? `Permintaan gagal (HTTP ${status}).`;
+  return (
+    serverMessage ?? t("apiErrors.requestFailed", { status: String(status) })
+  );
 }
 
 /** `Retry-After` in seconds (the API always sends delta-seconds). */

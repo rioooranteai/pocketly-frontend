@@ -3,7 +3,10 @@ import { env } from "@/lib/env";
 /**
  * API Configuration
  */
-export const API_BASE_URL = env.NEXT_PUBLIC_API_BASE_URL;
+// Every endpoint lives under this versioned prefix; feature APIs only
+// pass the path after it (e.g. "/transactions").
+export const API_VERSION_PATH = "/api/v1";
+export const API_BASE_URL = `${env.NEXT_PUBLIC_API_BASE_URL.replace(/\/+$/, "")}${API_VERSION_PATH}`;
 export const API_TIMEOUT = 30000; // 30 seconds
 // The backend gives OpenAI Vision up to 25s per scan; the API contract
 // asks the client to wait at least 30s, so leave headroom above that.
@@ -31,6 +34,7 @@ export const ROUTES = {
  */
 export const STORAGE_KEYS = {
   AUTH_STORE: "pocketly_auth",
+  LOCALE: "pocketly_locale",
   // Old key where the whole auth store used to live — removed on startup.
   LEGACY_AUTH_TOKEN: "pocketly_token",
 } as const;

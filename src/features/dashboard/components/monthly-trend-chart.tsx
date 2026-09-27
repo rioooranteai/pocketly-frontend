@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useLocale, useTranslations } from "use-intl";
 
 import {
   ChartTooltipBox,
@@ -29,8 +30,10 @@ const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 12 };
 
 /** Row 2, left — the long view: 12 months of spending as one line. */
 export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
+  const t = useTranslations("dashboard.trend");
+  const locale = useLocale();
   const rows: TrendRow[] = trend.map((m, i) => ({
-    label: formatMonthShort(m.month),
+    label: formatMonthShort(m.month, locale),
     month: m.month,
     total: m.total,
     isCurrent: i === trend.length - 1,
@@ -42,14 +45,16 @@ export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
 
   return (
     <DashboardCard
-      title="Tren pengeluaran"
-      description="12 bulan terakhir · bulan ini masih berjalan"
+      title={t("title")}
+      description={t("description")}
       className="lg:col-span-8"
       action={
         <div className="text-right">
-          <p className="text-xs text-muted-foreground">Rata-rata / bulan</p>
+          <p className="text-xs text-muted-foreground">
+            {t("averagePerMonth")}
+          </p>
           <p className="text-sm font-semibold text-foreground">
-            {formatCompactCurrency(average)}
+            {formatCompactCurrency(average, locale)}
           </p>
         </div>
       }
@@ -73,7 +78,9 @@ export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}
-              tickFormatter={(value: number) => formatCompactCurrency(value)}
+              tickFormatter={(value: number) =>
+                formatCompactCurrency(value, locale)
+              }
             />
             <Tooltip
               cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }}
@@ -82,9 +89,9 @@ export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
                 const row = payload[0].payload as TrendRow;
                 return (
                   <ChartTooltipBox
-                    title={formatMonthLong(row.month)}
-                    value={formatCurrency(row.total)}
-                    detail={row.isCurrent ? "Masih berjalan" : undefined}
+                    title={formatMonthLong(row.month, locale)}
+                    value={formatCurrency(row.total, locale)}
+                    detail={row.isCurrent ? t("inProgress") : undefined}
                   />
                 );
               }}
@@ -109,12 +116,12 @@ export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
       </div>
 
       <table className="sr-only">
-        <caption>Pengeluaran per bulan, 12 bulan terakhir</caption>
+        <caption>{t("tableCaption")}</caption>
         <tbody>
           {rows.map((r) => (
             <tr key={r.month}>
-              <th scope="row">{formatMonthLong(r.month)}</th>
-              <td>{formatCurrency(r.total)}</td>
+              <th scope="row">{formatMonthLong(r.month, locale)}</th>
+              <td>{formatCurrency(r.total, locale)}</td>
             </tr>
           ))}
         </tbody>

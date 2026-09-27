@@ -1,22 +1,10 @@
 import { API_BASE_URL, API_TIMEOUT } from "@/lib/constants";
-import { getQueryClient } from "@/lib/query-client";
 import { parseRetryAfter, toUserMessage } from "@/lib/api-errors";
-import { useAuthStore } from "@/stores/auth";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+import { getTranslator } from "@/lib/i18n/translator";
 import type { ApiErrorBody } from "@/types/api";
 
-export interface ApiResponse<T = unknown> {
-  data?: T;
-  message?: string;
-  error?: string;
-}
-
-export interface ApiErrorDetail {
-  status: number;
-  message: string;
-  details?: unknown;
-}
-
-export class ApiError extends Error implements ApiErrorDetail {
+export class ApiError extends Error {
   status: number;
   details?: unknown;
   /** The backend's raw `error` string, for matching specific failures. */
@@ -55,13 +43,26 @@ export interface RequestOptions {
 }
 
 /**
- * Expired/invalid token: drop the session and every cached query so the
- * next user never sees this one's data. AuthGuard notices the null token
- * and redirects to /login on its own.
+ * Where apiClient gets the session from. `lib` sits below `stores`, so
+ * the session is injected by the composition root (app/providers.tsx)
+ * instead of being imported here.
  */
-function handleUnauthorized() {
-  useAuthStore.getState().clearAuth();
-  getQueryClient().clear();
+export interface ApiClientSession {
+  getToken: () => string | null;
+  /** Called on a 401 for an authenticated request (expired/invalid token). */
+  onUnauthorized: () => void;
+  /** Language for the error messages ApiError carries. */
+  getLocale: () => Locale;
+}
+
+let session: ApiClientSession = {
+  getToken: () => null,
+  onUnauthorized: () => {},
+  getLocale: () => DEFAULT_LOCALE,
+};
+
+export function configureApiClient(next: ApiClientSession) {
+  session = next;
 }
 
 /**
@@ -81,7 +82,7 @@ export const apiClient = {
       headers.set("Content-Type", "application/json");
     }
 
-    const token = useAuthStore.getState().token;
+    const token = session.getToken();
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
@@ -120,7 +121,7 @@ export const apiClient = {
         // Only an authenticated request means the session died; a 401
         // from /login is just wrong credentials.
         if (response.status === 401 && token) {
-          handleUnauthorized();
+          session.onUnauthorized();
         }
 
         const serverMessage =
@@ -131,7 +132,12 @@ export const apiClient = {
 
         throw new ApiError(
           response.status,
-          toUserMessage(response.status, serverMessage, retryAfter),
+          toUserMessage(
+            response.status,
+            serverMessage,
+            retryAfter,
+            session.getLocale()
+          ),
           data,
           { serverMessage, retryAfter }
         );
@@ -160,7 +166,9 @@ export const apiClient = {
       if (error instanceof DOMException && error.name === "AbortError") {
         throw new ApiError(
           0,
-          `Server terlalu lama merespons (lebih dari ${timeoutMs / 1000} detik). Coba lagi.`
+          getTranslator(session.getLocale())("apiErrors.timeout", {
+            seconds: timeoutMs / 1000,
+          })
         );
       }
 
@@ -171,7 +179,7 @@ export const apiClient = {
       if (error instanceof TypeError) {
         throw new ApiError(
           0,
-          "Tidak dapat terhubung ke server. Periksa koneksi internet kamu."
+          getTranslator(session.getLocale())("apiErrors.network")
         );
       }
 

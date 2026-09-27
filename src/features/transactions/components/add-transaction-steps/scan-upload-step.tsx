@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, X, ArrowRight, PencilLine } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import {
   DialogHeader,
@@ -30,15 +31,14 @@ export function ScanUploadStep({
   cooldownSeconds = 0,
 }: ScanUploadStepProps) {
   const { file, previewUrl, error, inputRef, select, clear } = receipt;
+  const t = useTranslations("transactions.add");
 
   return (
     <>
       <DialogHeader>
         {onBack && <BackButton onClick={onBack} />}
-        <DialogTitle>Scan Struk</DialogTitle>
-        <DialogDescription>
-          Upload foto struk, AI akan baca deskripsi & item-nya otomatis.
-        </DialogDescription>
+        <DialogTitle>{t("scanTitle")}</DialogTitle>
+        <DialogDescription>{t("scanDescription")}</DialogDescription>
       </DialogHeader>
 
       <input
@@ -60,11 +60,9 @@ export function ScanUploadStep({
           </div>
           <div>
             <p className="text-sm font-medium text-foreground">
-              Upload foto struk
+              {t("uploadPrompt")}
             </p>
-            <p className="text-xs text-muted-foreground">
-              JPG, PNG atau WebP, maksimal 5MB
-            </p>
+            <p className="text-xs text-muted-foreground">{t("uploadHint")}</p>
           </div>
         </button>
       ) : (
@@ -73,14 +71,14 @@ export function ScanUploadStep({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="Preview struk"
+            alt={t("previewAlt")}
             className="max-h-72 w-full object-contain bg-muted"
           />
           <button
             type="button"
             onClick={clear}
             className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-foreground/70 text-white hover:bg-foreground/90"
-            aria-label="Hapus gambar"
+            aria-label={t("removeImage")}
           >
             <X size={16} />
           </button>
@@ -97,10 +95,10 @@ export function ScanUploadStep({
         className="mt-5 w-full gap-2 rounded-full"
       >
         {cooldownSeconds > 0 ? (
-          `Coba lagi dalam ${cooldownSeconds} detik`
+          t("retryIn", { seconds: cooldownSeconds })
         ) : (
           <>
-            {onManual ? "Scan Ulang" : "Scan Sekarang"}
+            {onManual ? t("scanAgain") : t("scanNow")}
             <ArrowRight size={16} />
           </>
         )}
@@ -115,7 +113,7 @@ export function ScanUploadStep({
           className="mt-2 w-full gap-2 rounded-full"
         >
           <PencilLine size={16} />
-          Isi Manual
+          {t("fillManually")}
         </Button>
       )}
     </>

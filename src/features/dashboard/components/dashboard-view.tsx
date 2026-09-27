@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { ActivityCalendar } from "@/features/dashboard/components/activity-calendar";
@@ -10,7 +11,7 @@ import { MonthlyTrendChart } from "@/features/dashboard/components/monthly-trend
 import { SpendingOverview } from "@/features/dashboard/components/spending-overview";
 import { SpendingScopeCircles } from "@/features/dashboard/components/spending-scope-circles";
 import { TopItemsList } from "@/features/dashboard/components/top-items-list";
-import { useDashboard } from "@/features/dashboard/hooks";
+import { useDashboard } from "@/features/dashboard/hooks/use-dashboard";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +25,7 @@ import { cn } from "@/lib/utils";
  */
 export function DashboardView() {
   const { data, isLoading, isError, refetch } = useDashboard();
+  const t = useTranslations();
 
   if (isError) {
     return (
@@ -32,9 +34,9 @@ export function DashboardView() {
         className="flex flex-col items-center gap-3 rounded-[20px] bg-card px-6 py-12 text-center"
       >
         <AlertCircle className="text-expense" aria-hidden="true" />
-        <p className="text-sm text-foreground">Gagal memuat dashboard.</p>
+        <p className="text-sm text-foreground">{t("dashboard.loadFailed")}</p>
         <Button variant="outline" size="sm" onClick={() => void refetch()}>
-          Coba lagi
+          {t("common.tryAgain")}
         </Button>
       </div>
     );
@@ -63,6 +65,7 @@ export function DashboardView() {
 
 /** Mirrors the real grid so nothing jumps when data arrives. */
 function DashboardSkeleton() {
+  const t = useTranslations("dashboard");
   const blocks = [
     "h-44 lg:col-span-5",
     "h-44 lg:col-span-7",
@@ -76,7 +79,7 @@ function DashboardSkeleton() {
   return (
     <div
       aria-busy="true"
-      aria-label="Memuat dashboard"
+      aria-label={t("loading")}
       className="grid grid-cols-1 gap-4 lg:grid-cols-12"
     >
       {blocks.map((block) => (

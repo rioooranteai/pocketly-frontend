@@ -13,10 +13,10 @@ import type {
  */
 export const authApi = {
   register(data: AuthRegisterRequest) {
-    return apiClient.post<AuthResponse>("/api/v1/register", data);
+    return apiClient.post<AuthResponse>("/register", data);
   },
 
   login(data: AuthLoginRequest) {
-    return apiClient.post<AuthResponse>("/api/v1/login", data);
+    return apiClient.post<AuthResponse>("/login", data);
   },
 };

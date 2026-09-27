@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, apiClient } from "@/lib/api-client";
+import { ApiError, apiClient, configureApiClient } from "@/lib/api-client";
 import { getQueryClient } from "@/lib/query-client";
+import { apiClientSession } from "@/stores/api-client-session";
 import { useAuthStore } from "@/stores/auth";
+
+configureApiClient(apiClientSession);
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -35,6 +38,8 @@ describe("apiClient", () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: { id: "1" } }));
 
     await expect(apiClient.get("/x")).resolves.toEqual({ id: "1" });
+    // Feature APIs pass only the path; the versioned prefix is added here.
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/x");
     const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
     expect(headers.get("Authorization")).toBe("Bearer token-123");
   });

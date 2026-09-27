@@ -62,11 +62,13 @@ A husky pre-commit hook runs ESLint + Prettier on staged files. CI (`.github/wor
 - Organize features in `features/` folder
 - Create hooks for API queries/mutations
 - Use Zustand for client state, TanStack Query for server state
+- Put every UI string in both i18n catalogs (`src/lib/i18n/messages/id.ts` + `en.ts`) and read it with `useTranslations` — see "Internationalization" in `docs/ARCHITECTURE.md`
 
 ❌ **Never:**
 
 - Relative imports (use `@/` instead)
 - Inline styles (use Tailwind)
+- Hardcoded UI text in components (the app is bilingual: ID / EN)
 - Props drilling (use composition or context)
 - Direct API calls outside apiClient wrapper
 

@@ -1,15 +1,18 @@
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 export function ScanProcessingStep() {
+  const t = useTranslations("transactions.add");
+
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-14 text-center">
       <Loader2 size={32} className="animate-spin text-primary" />
       <div>
         <p className="text-sm font-medium text-foreground">
-          AI lagi baca struk kamu...
+          {t("processingTitle")}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Bisa sampai sekitar 25 detik. Jangan tutup jendela ini dulu.
+          {t("processingHint")}
         </p>
       </div>
     </div>

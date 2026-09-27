@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { Providers } from "@/app/providers";
+import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -9,12 +10,9 @@ const roboto = Roboto({
   display: "swap",
 });
 
+// No `title` here: the UI language is only known in the browser, so each
+// page renders a translated <DocumentTitle> instead.
 export const metadata: Metadata = {
-  // Pages set just their own name, e.g. "Transaksi · Pocketly".
-  title: {
-    template: "%s · Pocketly",
-    default: "Pocketly - AI Finance Tracker",
-  },
   description: "Track your expenses with AI-powered insights",
 };
 
@@ -24,7 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={roboto.variable}>
+    // I18nProvider updates `lang` once the saved language is read.
+    <html lang={DEFAULT_LOCALE} className={roboto.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

@@ -1,6 +1,4 @@
-"use client";
-
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { transactionsApi } from "@/features/transactions/api";
 import { transactionKeys } from "@/features/transactions/query-keys";
@@ -9,13 +7,6 @@ import type {
   CreateTransactionRequest,
   UpdateTransactionRequest,
 } from "@/types/api";
-
-export function useTransactions() {
-  return useQuery({
-    queryKey: transactionKeys.lists(),
-    queryFn: ({ signal }) => transactionsApi.list(signal),
-  });
-}
 
 /** Every write can change totals, lists and details — refresh them all. */
 function useInvalidateTransactions() {

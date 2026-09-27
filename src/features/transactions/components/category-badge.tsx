@@ -1,4 +1,4 @@
-import { getCategoryMeta } from "@/features/transactions/categories";
+import { getCategoryMeta, useCategoryLabel } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 
 const TILE_SIZES = {
@@ -38,7 +38,8 @@ export function CategoryChip({
   category: string;
   className?: string;
 }) {
-  const { icon: Icon, label, tileClassName } = getCategoryMeta(category);
+  const { icon: Icon, tileClassName } = getCategoryMeta(category);
+  const label = useCategoryLabel()(category);
   return (
     <span
       className={cn(

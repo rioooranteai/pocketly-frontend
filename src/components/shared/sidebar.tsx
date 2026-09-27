@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useTranslations } from "use-intl";
 import {
   LayoutDashboard,
   Receipt,
@@ -15,29 +16,29 @@ import {
 import { cn, getInitials } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import { useUIStore } from "@/stores/ui-store";
-import { useAuthStore } from "@/stores/auth";
-import { useLogout } from "@/features/auth/hooks";
+import { endSession, useAuthStore } from "@/stores/auth";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { SidebarNavItem } from "@/components/shared/sidebar-nav-item";
 
 // `comingSoon`: the page isn't built yet — shown disabled instead of
 // linking to a 404. Drop the flag once the route exists.
 const NAV_ITEMS = [
-  { label: "Dashboard", href: ROUTES.DASHBOARD, icon: LayoutDashboard },
-  { label: "Transactions", href: ROUTES.TRANSACTIONS.LIST, icon: Receipt },
+  { labelKey: "dashboard", href: ROUTES.DASHBOARD, icon: LayoutDashboard },
+  { labelKey: "transactions", href: ROUTES.TRANSACTIONS.LIST, icon: Receipt },
   {
-    label: "Chatbot",
+    labelKey: "chatbot",
     href: ROUTES.CHATBOT,
     icon: MessageCircle,
     comingSoon: true,
   },
   {
-    label: "Settings",
+    labelKey: "settings",
     href: ROUTES.SETTINGS,
     icon: Settings,
     comingSoon: true,
   },
-  { label: "Profile", href: ROUTES.PROFILE, icon: User, comingSoon: true },
-];
+  { labelKey: "profile", href: ROUTES.PROFILE, icon: User, comingSoon: true },
+] as const;
 
 /**
  * Sidebar — fixed dark theme regardless of app color mode.
@@ -66,8 +67,8 @@ export function Sidebar({
   const sidebarCollapsed = !isDrawer && storedCollapsed;
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const user = useAuthStore((s) => s.user);
-  const logout = useLogout();
   const pathname = usePathname();
+  const t = useTranslations("nav");
 
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
@@ -87,7 +88,7 @@ export function Sidebar({
           </div>
 
           <nav
-            aria-label="Navigasi utama"
+            aria-label={t("mainNavigation")}
             aria-hidden={!sidebarCollapsed || undefined}
             className={cn(
               "mt-6 flex flex-col items-center gap-1 transition-opacity duration-200",
@@ -99,6 +100,7 @@ export function Sidebar({
                 <SidebarNavItem
                   key={item.href}
                   {...item}
+                  label={t(item.labelKey)}
                   variant="icon"
                   isActive={isActive(item.href)}
                 />
@@ -106,10 +108,12 @@ export function Sidebar({
           </nav>
 
           <div className="mt-auto flex flex-col items-center gap-2">
+            <LanguageSwitcher tone="dark" className="flex-col" />
             <button
-              onClick={logout}
-              title="Log Out"
-              aria-label="Log Out"
+              // AuthGuard sends the now signed-out user to /login.
+              onClick={endSession}
+              title={t("logout")}
+              aria-label={t("logout")}
               className="flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <LogOut size={18} />
@@ -146,7 +150,7 @@ export function Sidebar({
             </div>
 
             <nav
-              aria-label="Navigasi utama"
+              aria-label={t("mainNavigation")}
               className="mt-6 flex flex-col gap-0.5"
             >
               {!sidebarCollapsed &&
@@ -154,6 +158,7 @@ export function Sidebar({
                   <SidebarNavItem
                     key={item.href}
                     {...item}
+                    label={t(item.labelKey)}
                     variant="row"
                     isActive={isActive(item.href)}
                   />
@@ -168,7 +173,9 @@ export function Sidebar({
       {!isDrawer && (
         <button
           onClick={toggleSidebar}
-          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={
+            sidebarCollapsed ? t("expandSidebar") : t("collapseSidebar")
+          }
           className={cn(
             "absolute -right-3 top-14 z-20 flex h-8 w-8 items-center justify-center",
             "rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground",

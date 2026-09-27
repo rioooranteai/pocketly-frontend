@@ -51,20 +51,24 @@ src/
 │       ├── confirm-dialog.tsx
 │       ├── mobile-nav.tsx        # Top bar + sidebar drawer below md
 │       ├── sidebar.tsx           # variant: rail (desktop) | drawer (mobile)
-│       └── sidebar-nav-item.tsx
+│       ├── sidebar-nav-item.tsx
+│       ├── i18n-provider.tsx     # IntlProvider for the saved language
+│       ├── language-switcher.tsx # Segmented ID | EN toggle
+│       └── document-title.tsx    # Translated <title> per page
 │
 ├── features/                     # Feature-based organization
 │   ├── auth/
 │   │   ├── components/           # Login/Register forms, auth visual panel
-│   │   ├── hooks/                # useLogin, useRegister, useLogout
+│   │   ├── hooks/                # use-auth-mutations (useLogin, useRegister)
 │   │   └── api.ts
 │   ├── transactions/
 │   │   ├── components/           # View, toolbar, grouped list, detail
 │   │   │                         # sheet, add modal + steps, fields form
-│   │   ├── hooks/                # Queries/mutations, useReceiptFile
+│   │   ├── hooks/                # use-transactions, use-transaction-mutations,
+│   │   │                         # use-transaction-list-params (URL state),
+│   │   │                         # use-receipt-file, use-cooldown
 │   │   ├── api.ts
-│   │   ├── categories.ts         # Label/icon/color per category + fallback
-│   │   ├── list-utils.ts         # Month filter, search, day groups
+│   │   ├── list-utils.ts         # Month filter, search, day groups, URL params
 │   │   ├── query-keys.ts         # transactionKeys factory
 │   │   ├── schemas.ts            # zod form validation
 │   │   ├── types.ts              # Form-side types
@@ -72,13 +76,21 @@ src/
 │   └── dashboard/
 │       ├── components/           # Widgets, general → specific (see
 │       │                         # dashboard-view.tsx for the grid order)
-│       ├── hooks/                # useDashboard
+│       ├── hooks/                # use-dashboard
 │       ├── api.ts                # GET /dashboard (proposed; mock mode only)
 │       ├── query-keys.ts         # dashboardKeys factory
 │       └── utils.ts              # Chart helpers (calendar, heat levels)
 │
 ├── lib/                          # Utilities & configuration
-│   ├── api-client.ts             # HTTP client, ApiError, getErrorMessage
+│   ├── api-client.ts             # HTTP client, ApiError, getErrorMessage,
+│   │                             # configureApiClient (session injected)
+│   ├── categories.ts             # Icon/color per category + translated label
+│   ├── i18n/
+│   │   ├── config.ts             # LOCALES, DEFAULT_LOCALE ("id"), Intl tags
+│   │   ├── messages/id.ts        # Reference catalog (typed, ICU syntax)
+│   │   ├── messages/en.ts        # Must match id.ts key for key
+│   │   ├── translator.ts         # MESSAGES + getTranslator (non-React code)
+│   │   └── testing.tsx           # renderWithIntl for component tests
 │   ├── query-client.ts           # getQueryClient (per-request on server)
 │   ├── utils.ts                  # cn, format*, toDateInputValue
 │   └── constants.ts              # Routes, storage keys, validation
@@ -90,10 +102,14 @@ src/
 │   └── browser.ts
 │
 ├── types/
-│   └── api.ts                    # Backend DTOs & API types
+│   ├── api.ts                    # Backend DTOs & API types
+│   └── use-intl.d.ts             # Types translation keys + ICU arguments
 │
 └── stores/                       # Zustand stores (client state)
-    ├── auth.ts                   # Token + user (persisted: pocketly_auth)
+    ├── auth.ts                   # Token + user (persisted: pocketly_auth),
+    │                             # endSession
+    ├── locale-store.ts           # UI language (persisted: pocketly_locale)
+    ├── api-client-session.ts     # Token, 401 handling, locale for apiClient
     └── ui-store.ts               # Sidebar collapse (persisted: pocketly_ui)
 ```
 
@@ -163,7 +179,8 @@ answers 204 with no body. Receipt uploads are capped at 5MB and rate-limited
 - Response: `{name, email, token}`
 - Token held in the Zustand auth store, persisted to localStorage (key: `pocketly_auth`)
 - Sent via `Authorization: Bearer <token>` header
-- No refresh token — on a 401 `apiClient` clears the session + query cache and AuthGuard sends the user to /login
+- No refresh token — on a 401 `apiClient` calls `endSession()` (clears the session + query cache) and AuthGuard sends the user to /login. Logout calls the same `endSession()`.
+- `apiClient` gets the token and 401 handling via `configureApiClient(apiClientSession)` in `app/providers.tsx`
 
 ---
 
@@ -175,6 +192,19 @@ answers 204 with no body. Receipt uploads are capped at 5MB and rate-limited
 - Contains: components, hooks, API calls, and feature-specific types
 - Prevents mixing concerns and makes code discovery easy
 
+### 1b. **Layer Boundaries** (enforced by ESLint `no-restricted-imports`)
+
+```
+app → features → components → stores → lib / types
+```
+
+- A layer only imports the layers below it
+- Features never import each other — code two features share (e.g.
+  `lib/categories.ts`) moves down to `lib/` or `components/`
+- `lib/` knows nothing about stores; what it needs from them (the auth
+  session for `apiClient`) is injected from `app/providers.tsx`
+- Tests are exempt, so they can wire real pieces together
+
 ### 2. **Server vs Client Components**
 
 - **Default to Server Components** (faster, safer)
@@ -185,6 +215,14 @@ answers 204 with no body. Receipt uploads are capped at 5MB and rate-limited
 
 - Use **TanStack Query** for server state (fetching, caching, syncing)
 - Create `hooks/` in each feature folder for queries/mutations
+- One file per resource or concern, named `use-*.ts` (e.g.
+  `use-transactions.ts` for the query, `use-transaction-mutations.ts` for
+  the writes); import it by its full path — no `hooks/index.ts` barrels
+- Hook files carry no `"use client"`: the directive marks a component
+  boundary, and only client components call hooks
+- Feature APIs pass only the path after the version prefix
+  (`apiClient.get("/transactions")`); `API_BASE_URL` already ends in
+  `/api/v1`
 - Build query keys with a per-feature factory (`query-keys.ts`), never inline arrays
 - Pass TanStack Query's `signal` through so requests cancel on unmount
 - Example:
@@ -203,6 +241,10 @@ answers 204 with no body. Receipt uploads are capped at 5MB and rate-limited
 - **TanStack Query**: Server state (data from API, caching, refetch)
 - **Zustand**: Client state (UI state, auth, preferences)
 - **useState**: Local component state only
+- **URL (`searchParams`)**: view state worth sharing or restoring with
+  Back — list filters, month, page (see `use-transaction-list-params.ts`).
+  Write it with `window.history.pushState/replaceState`, which Next.js
+  syncs with `useSearchParams` without a server round-trip
 
 ---
 
@@ -224,6 +266,36 @@ Hanya aktif di development; badge "Mode data dummy" tampil di bawah layar.
 - Register dengan email `sudah@…` → error "Email sudah terdaftar".
 - Scan: upload gambar apa saja (±2,5 detik). Nama file berisi `gagal` → error scan.
 - Data tersimpan di sessionStorage; `pocketlyMock.reset()` di console lalu reload untuk data awal.
+
+---
+
+## 🌐 Internationalization (ID / EN)
+
+The UI is fully bilingual — Indonesian (default) and English — switched
+with the ID | EN toggle in the sidebar rail and on the auth pages.
+
+- **Library:** `use-intl` (the core of next-intl), client-side. URLs are the
+  same in every language; the choice lives in localStorage
+  (`pocketly_locale`, via `stores/locale-store.ts`)
+- **Catalogs:** `lib/i18n/messages/id.ts` is the reference; `en.ts` is
+  typed to have exactly the same keys. `types/use-intl.d.ts` makes unknown
+  keys and missing ICU arguments compile errors
+- **Never hardcode UI text** — add the key to both catalogs, then:
+  - components: `const t = useTranslations("namespace")`
+  - code outside React (API errors): `getTranslator(locale)`
+  - zod schemas: factories taking `useTranslations("validation")`
+    (`createLoginSchema(t)`), so messages follow the language
+- **ICU:** plurals `{count, plural, one {# item} other {# items}}`; numbers
+  `{n, number}`; rich text `<strong>…</strong>` with `t.rich`
+- **Formatting:** `formatCurrency(amount, locale)` etc. take the locale from
+  `useLocale()` — always rupiah, number style per language. "Today" /
+  "yesterday" and weekday names come from `Intl`, not the catalogs
+- **Tab titles:** render `<DocumentTitle page="…" />`; pages don't set a
+  metadata title (the server can't know the saved language)
+- **Known trade-off:** the server renders Indonesian, so an English user
+  briefly sees Indonesian on server-rendered pages (auth, 404) until the
+  app loads. App pages render nothing before hydration, so no flash there
+- **Tests:** render components with `renderWithIntl(ui, { locale })`
 
 ---
 

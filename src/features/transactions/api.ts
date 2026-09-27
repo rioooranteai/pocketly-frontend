@@ -14,24 +14,21 @@ import type {
  */
 export const transactionsApi = {
   list(signal?: AbortSignal) {
-    return apiClient.get<TransactionResponse[]>("/api/v1/transactions", {
+    return apiClient.get<TransactionResponse[]>("/transactions", {
       signal,
     });
   },
 
   create(data: CreateTransactionRequest) {
-    return apiClient.post<TransactionResponse>("/api/v1/transactions", data);
+    return apiClient.post<TransactionResponse>("/transactions", data);
   },
 
   update(id: string, data: UpdateTransactionRequest) {
-    return apiClient.put<TransactionResponse>(
-      `/api/v1/transactions/${id}`,
-      data
-    );
+    return apiClient.put<TransactionResponse>(`/transactions/${id}`, data);
   },
 
   remove(id: string) {
-    return apiClient.delete<void>(`/api/v1/transactions/${id}`);
+    return apiClient.delete<void>(`/transactions/${id}`);
   },
 
   /**
@@ -42,7 +39,7 @@ export const transactionsApi = {
    */
   scan(file: File) {
     return apiClient.uploadFile<TransactionResponse>(
-      "/api/v1/transactions/scan",
+      "/transactions/scan",
       file,
       "receipt",
       { timeoutMs: SCAN_TIMEOUT }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "use-intl";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ApiError, getErrorMessage } from "@/lib/api-client";
 import type { TransactionResponse } from "@/types/api";
-import { useScanReceipt } from "@/features/transactions/hooks";
+import { useScanReceipt } from "@/features/transactions/hooks/use-transaction-mutations";
 import { useReceiptFile } from "@/features/transactions/hooks/use-receipt-file";
 import { useCooldown } from "@/features/transactions/hooks/use-cooldown";
 import { ChooseMethodStep } from "@/features/transactions/components/add-transaction-steps/choose-method-step";
@@ -56,6 +57,7 @@ export function AddTransactionModal({
   const receipt = useReceiptFile();
   const scanReceipt = useScanReceipt();
   const cooldown = useCooldown();
+  const t = useTranslations("transactions.add");
 
   function handleOpenChange(open: boolean) {
     // Locked while processing — ignore ESC / outside click / close button.
@@ -66,7 +68,7 @@ export function AddTransactionModal({
 
   function handleScanSubmit() {
     if (!receipt.file) {
-      receipt.setError("Pilih gambar struk dulu.");
+      receipt.setError(t("chooseImageFirst"));
       return;
     }
     receipt.setError(null);
@@ -79,7 +81,7 @@ export function AddTransactionModal({
         setStep("review");
       },
       onError: (err) => {
-        receipt.setError(getErrorMessage(err, "Gagal memproses struk."));
+        receipt.setError(getErrorMessage(err, t("scanFailed")));
         if (err instanceof ApiError) {
           setUnreadable(err.status === 422);
           if (err.status === 429) cooldown.start(err.retryAfter ?? 60);
@@ -90,7 +92,7 @@ export function AddTransactionModal({
   }
 
   const close = () => handleOpenChange(false);
-  // Only offer "Kembali" when the person actually came from the picker.
+  // Only offer "Back" when the person actually came from the picker.
   const backToChoose =
     startAt === "choose" ? () => setStep("choose") : undefined;
 

@@ -2,15 +2,17 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { FieldError } from "@/components/ui/field-error";
-import { useRegister } from "@/features/auth/hooks";
+import { DocumentTitle } from "@/components/shared/document-title";
+import { useRegister } from "@/features/auth/hooks/use-auth-mutations";
 import {
-  registerSchema,
+  createRegisterSchema,
   type RegisterFormValues,
 } from "@/features/auth/schemas";
 import { getErrorMessage } from "@/lib/api-client";
@@ -27,6 +29,8 @@ export function RegisterForm() {
   const [errors, setErrors] = useState<FieldErrors<RegisterFormValues>>({});
 
   const register = useRegister();
+  const t = useTranslations();
+  const tValidation = useTranslations("validation");
 
   function setField(field: keyof RegisterFormValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -35,6 +39,7 @@ export function RegisterForm() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
+    const registerSchema = createRegisterSchema(tValidation);
     const result = registerSchema.safeParse(values);
     if (!result.success) {
       setErrors(getFieldErrors(result.error));
@@ -60,21 +65,26 @@ export function RegisterForm() {
 
   return (
     <div className="w-full max-w-sm">
-      <p className="text-xs font-medium text-muted-foreground">Get started</p>
-      <h1 className="mt-1 text-3xl font-semibold text-foreground">Buat akun</h1>
+      <DocumentTitle page="register" />
+      <p className="text-xs font-medium text-muted-foreground">
+        {t("auth.register.eyebrow")}
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold text-foreground">
+        {t("auth.register.title")}
+      </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Mulai lacak keuanganmu dengan bantuan AI Pocketly.
+        {t("auth.register.subtitle")}
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-4">
         <div>
           <Label htmlFor="name" className="sr-only">
-            Nama lengkap
+            {t("auth.register.nameLabel")}
           </Label>
           <Input
             {...fieldProps("name")}
             type="text"
-            placeholder="Nama lengkap kamu"
+            placeholder={t("auth.register.namePlaceholder")}
             autoComplete="name"
           />
           <FieldError id="name-error" message={errors.name} />
@@ -82,12 +92,12 @@ export function RegisterForm() {
 
         <div>
           <Label htmlFor="email" className="sr-only">
-            Email
+            {t("auth.emailLabel")}
           </Label>
           <Input
             {...fieldProps("email")}
             type="email"
-            placeholder="Alamat email kamu"
+            placeholder={t("auth.emailPlaceholder")}
             autoComplete="email"
           />
           <FieldError id="email-error" message={errors.email} />
@@ -95,11 +105,13 @@ export function RegisterForm() {
 
         <div>
           <Label htmlFor="password" className="sr-only">
-            Password
+            {t("auth.passwordLabel")}
           </Label>
           <PasswordInput
             {...fieldProps("password")}
-            placeholder={`Kata sandi (minimal ${VALIDATION.PASSWORD_MIN_LENGTH} karakter)`}
+            placeholder={t("auth.register.passwordPlaceholder", {
+              min: VALIDATION.PASSWORD_MIN_LENGTH,
+            })}
             autoComplete="new-password"
           />
           <FieldError id="password-error" message={errors.password} />
@@ -107,11 +119,11 @@ export function RegisterForm() {
 
         <div>
           <Label htmlFor="confirmPassword" className="sr-only">
-            Konfirmasi password
+            {t("auth.register.confirmLabel")}
           </Label>
           <PasswordInput
             {...fieldProps("confirmPassword")}
-            placeholder="Konfirmasi kata sandi"
+            placeholder={t("auth.register.confirmPlaceholder")}
             autoComplete="new-password"
           />
           <FieldError
@@ -122,22 +134,24 @@ export function RegisterForm() {
 
         {register.isError && (
           <p role="alert" className="text-sm text-expense">
-            {getErrorMessage(register.error, "Terjadi kesalahan. Coba lagi.")}
+            {getErrorMessage(register.error, t("common.genericError"))}
           </p>
         )}
 
         <Button type="submit" className="w-full" disabled={register.isPending}>
-          {register.isPending ? "Memproses..." : "Daftar"}
+          {register.isPending
+            ? t("common.processing")
+            : t("auth.register.submit")}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Sudah punya akun?{" "}
+        {t("auth.register.hasAccount")}{" "}
         <Link
           href={ROUTES.AUTH.LOGIN}
           className="font-medium text-primary hover:underline"
         >
-          Masuk
+          {t("auth.register.loginLink")}
         </Link>
       </p>
     </div>

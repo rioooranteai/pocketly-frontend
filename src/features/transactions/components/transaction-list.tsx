@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import { AlertTriangle, ChevronRight, Receipt, RefreshCw } from "lucide-react";
+import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
@@ -10,7 +11,7 @@ import {
   ListMessage,
   ListSkeleton,
 } from "@/features/transactions/components/transaction-list-states";
-import { getCategoryMeta } from "@/features/transactions/categories";
+import { useCategoryLabel } from "@/lib/categories";
 import type { DayGroup } from "@/features/transactions/list-utils";
 import { formatCurrency } from "@/lib/utils";
 import type { TransactionResponse } from "@/types/api";
@@ -46,9 +47,12 @@ export function TransactionList({
   isFiltered,
   pagination,
 }: TransactionListProps) {
+  const t = useTranslations();
+  const locale = useLocale();
+
   return (
     <section
-      aria-label="Daftar transaksi"
+      aria-label={t("transactions.list.label")}
       className="flex min-h-[320px] flex-1 flex-col"
     >
       {isLoading ? (
@@ -58,8 +62,8 @@ export function TransactionList({
           role="alert"
           icon={<AlertTriangle size={24} />}
           iconClassName="bg-category-health text-category-health-foreground"
-          title="Gagal memuat transaksi"
-          description="Periksa koneksi kamu, lalu coba lagi."
+          title={t("transactions.list.errorTitle")}
+          description={t("transactions.list.errorDescription")}
         >
           <Button
             variant="outline"
@@ -67,21 +71,21 @@ export function TransactionList({
             onClick={onRetry}
           >
             <RefreshCw size={16} />
-            Coba lagi
+            {t("common.tryAgain")}
           </Button>
         </ListMessage>
       ) : groups.length === 0 ? (
         isFiltered ? (
           <ListMessage
             icon={<Receipt size={24} />}
-            title="Tidak ada transaksi yang cocok"
-            description="Coba kata kunci atau kategori lain."
+            title={t("transactions.list.noMatchTitle")}
+            description={t("transactions.list.noMatchDescription")}
           />
         ) : (
           <ListMessage
             icon={<Receipt size={24} />}
-            title={`Belum ada transaksi di ${monthLabel}`}
-            description="Catat pengeluaran pertamamu — scan struk atau isi manual."
+            title={t("transactions.list.emptyTitle", { month: monthLabel })}
+            description={t("transactions.list.emptyDescription")}
           />
         )
       ) : (
@@ -94,7 +98,7 @@ export function TransactionList({
               <h2 className="flex justify-between px-4 pb-1.5 pt-3.5 text-xs font-semibold tracking-wide text-muted-foreground md:px-6">
                 <span>{group.label}</span>
                 <span className="tabular-nums">
-                  {formatCurrency(group.total)}
+                  {formatCurrency(group.total, locale)}
                 </span>
               </h2>
               <ul>
@@ -108,8 +112,11 @@ export function TransactionList({
           ))}
           <div className="mt-2 flex flex-col items-center gap-2 border-t border-foreground/10 px-4 pt-3 sm:flex-row sm:justify-between md:px-6">
             <p className="text-xs tabular-nums text-muted-foreground">
-              Menampilkan {pagination.from}–{pagination.to} dari{" "}
-              {pagination.total} transaksi
+              {t("transactions.list.range", {
+                from: pagination.from,
+                to: pagination.to,
+                total: pagination.total,
+              })}
             </p>
             {pagination.totalPages > 1 && (
               <Pagination
@@ -132,6 +139,10 @@ function TransactionRow({
   transaction: TransactionResponse;
   onSelect: (transaction: TransactionResponse) => void;
 }) {
+  const t = useTranslations("common");
+  const locale = useLocale();
+  const categoryLabel = useCategoryLabel();
+
   return (
     <button
       type="button"
@@ -144,11 +155,12 @@ function TransactionRow({
           {tx.description}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {getCategoryMeta(tx.category).label} · {tx.items.length} item
+          {categoryLabel(tx.category)} ·{" "}
+          {t("itemCount", { count: tx.items.length })}
         </p>
       </div>
       <span className="text-[15px] font-semibold tabular-nums text-foreground">
-        {formatCurrency(tx.total_amount)}
+        {formatCurrency(tx.total_amount, locale)}
       </span>
       <ChevronRight
         size={16}

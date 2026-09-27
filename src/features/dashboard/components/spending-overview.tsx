@@ -5,9 +5,10 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { useLocale, useTranslations } from "use-intl";
 
 import { percentChange } from "@/features/dashboard/utils";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatDecimal } from "@/lib/utils";
 import type { DashboardSummary } from "@/types/api";
 
 /**
@@ -22,6 +23,9 @@ export function SpendingOverview({
   summary: DashboardSummary;
   now?: Date;
 }) {
+  const t = useTranslations("dashboard.overview");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const change = percentChange(
     summary.month_total,
     summary.previous_month_to_date_total
@@ -41,24 +45,28 @@ export function SpendingOverview({
     <>
       <section className="flex min-w-0 flex-col justify-between gap-5 rounded-[20px] bg-card p-5 lg:col-span-5">
         <div>
-          <p className="text-sm text-muted-foreground">Pengeluaran bulan ini</p>
+          <p className="text-sm text-muted-foreground">{t("monthSpending")}</p>
           <p className="mt-1 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            {formatCurrency(summary.month_total)}
+            {formatCurrency(summary.month_total, locale)}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
             {change !== null && <DeltaBadge change={change} />}
             <span className="text-muted-foreground">
-              vs {formatCurrency(summary.previous_month_to_date_total)} di
-              periode yang sama bulan lalu
+              {t("comparison", {
+                amount: formatCurrency(
+                  summary.previous_month_to_date_total,
+                  locale
+                ),
+              })}
             </span>
           </div>
         </div>
 
         <div>
           <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
-            <span>Bulan berjalan</span>
+            <span>{t("monthProgress")}</span>
             <span>
-              Hari ke-{now.getDate()} dari {daysInMonth}
+              {t("dayOf", { day: now.getDate(), total: daysInMonth })}
             </span>
           </div>
           {/* SVG so the runtime width needs no inline style. */}
@@ -77,21 +85,23 @@ export function SpendingOverview({
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7">
         <StatTile
           icon={<Wallet size={16} />}
-          label="Rata-rata per hari"
-          value={formatCurrency(summary.daily_average)}
-          hint="Total ÷ hari berjalan"
+          label={t("dailyAverage")}
+          value={formatCurrency(summary.daily_average, locale)}
+          hint={t("dailyAverageHint")}
         />
         <StatTile
           icon={<Receipt size={16} />}
-          label="Jumlah transaksi"
+          label={t("transactionCount")}
           value={String(summary.transaction_count)}
-          hint={`Rata-rata ${formatCurrency(perTransaction)} per transaksi`}
+          hint={t("perTransaction", {
+            amount: formatCurrency(perTransaction, locale),
+          })}
         />
         <StatTile
           icon={<CalendarDays size={16} />}
-          label="Hari aktif mencatat"
-          value={`${summary.active_days} hari`}
-          hint={`Dari ${now.getDate()} hari bulan ini`}
+          label={t("activeDays")}
+          value={tCommon("dayCount", { count: summary.active_days })}
+          hint={t("activeDaysHint", { count: now.getDate() })}
         />
       </div>
     </>
@@ -99,6 +109,8 @@ export function SpendingOverview({
 }
 
 function DeltaBadge({ change }: { change: number }) {
+  const t = useTranslations("dashboard.overview");
+  const locale = useLocale();
   const isUp = change > 0;
   const Icon = isUp ? TrendingUp : TrendingDown;
   return (
@@ -109,7 +121,9 @@ function DeltaBadge({ change }: { change: number }) {
       )}
     >
       <Icon size={13} aria-hidden="true" />
-      {isUp ? "Naik" : "Turun"} {Math.abs(change).toFixed(1).replace(".", ",")}%
+      {t(isUp ? "up" : "down", {
+        percent: formatDecimal(Math.abs(change), locale),
+      })}
     </span>
   );
 }

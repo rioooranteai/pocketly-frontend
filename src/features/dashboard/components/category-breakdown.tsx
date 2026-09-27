@@ -1,5 +1,7 @@
+import { useLocale, useTranslations } from "use-intl";
+
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
-import { getCategoryMeta } from "@/features/transactions/categories";
+import { getCategoryMeta, useCategoryLabel } from "@/lib/categories";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { CategoryTotal } from "@/types/api";
 
@@ -13,17 +15,20 @@ export function CategoryBreakdown({
 }: {
   categories: CategoryTotal[];
 }) {
+  const t = useTranslations("dashboard.categories");
+  const locale = useLocale();
+  const categoryLabel = useCategoryLabel();
   const monthTotal = categories.reduce((acc, c) => acc + c.total, 0);
 
   return (
     <DashboardCard
-      title="Per kategori"
-      description="Porsi pengeluaran bulan ini"
+      title={t("title")}
+      description={t("description")}
       className="lg:col-span-5"
     >
       {categories.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Belum ada pengeluaran bulan ini.
+          {t("empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3.5">
@@ -45,10 +50,10 @@ export function CategoryBreakdown({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="truncate font-medium text-foreground">
-                      {meta.label}
+                      {categoryLabel(c.category)}
                     </span>
                     <span className="shrink-0 font-semibold tabular-nums text-foreground">
-                      {formatCurrency(c.total)}
+                      {formatCurrency(c.total, locale)}
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -67,7 +72,10 @@ export function CategoryBreakdown({
                       />
                     </svg>
                     <span className="w-24 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-                      {share.toFixed(0)}% · {c.count} trx
+                      {t("shareDetail", {
+                        share: share.toFixed(0),
+                        count: c.count,
+                      })}
                     </span>
                   </div>
                 </div>

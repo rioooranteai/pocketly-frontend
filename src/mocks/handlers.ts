@@ -23,7 +23,7 @@ import type {
  * - scan a file named "...limit..."        → 429 with Retry-After
  */
 
-const api = (path: string) => `${API_BASE_URL}/api/v1${path}`;
+const api = (path: string) => `${API_BASE_URL}${path}`;
 
 const MOCK_TOKEN = "mock-token";
 const SCAN_RETRY_AFTER_SECONDS = 15;

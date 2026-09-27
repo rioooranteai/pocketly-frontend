@@ -5,15 +5,17 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { transactionsApi } from "@/features/transactions/api";
 import { authApi } from "@/features/auth/api";
 import { dashboardApi } from "@/features/dashboard/api";
-import { ApiError } from "@/lib/api-client";
+import { ApiError, configureApiClient } from "@/lib/api-client";
 import { resetMockDb } from "@/mocks/db";
 import { handlers } from "@/mocks/handlers";
 import { createSeedTransactions } from "@/mocks/seed";
+import { apiClientSession } from "@/stores/api-client-session";
 import { useAuthStore } from "@/stores/auth";
 
 // Exercises the dummy API through the real apiClient, so mock mode and
 // the app agree on URLs, envelopes and shapes.
 const server = setupServer(...handlers);
+configureApiClient(apiClientSession);
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterAll(() => server.close());

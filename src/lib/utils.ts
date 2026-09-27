@@ -1,6 +1,8 @@
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
+import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
+
 /**
  * Custom color tokens defined via `@theme` in globals.css (design
  * system colors like `bg-primary`, `bg-sidebar`, `text-income`, etc).
@@ -84,13 +86,17 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Format currency to IDR (Indonesian Rupiah).
- * Example: 15000 -> "Rp 15.000"
+ * IDR amount in the UI language's number style — always rupiah.
+ * Example: 15000 -> "Rp 15.000" (id), "Rp 15,000" (en)
  */
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
+export function formatCurrency(
+  amount: number,
+  locale: Locale = DEFAULT_LOCALE
+): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: "currency",
     currency: "IDR",
+    currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
@@ -98,43 +104,31 @@ export function formatCurrency(amount: number): string {
 
 /**
  * Short IDR for chart axes and tight tiles.
- * Example: 3250000 -> "Rp 3,3 jt", 850000 -> "Rp 850 rb"
+ * Example: 3250000 -> "Rp 3,3 jt" (id), "Rp 3.3M" (en)
  */
-export function formatCompactCurrency(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
+export function formatCompactCurrency(
+  amount: number,
+  locale: Locale = DEFAULT_LOCALE
+): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: "currency",
     currency: "IDR",
+    currencyDisplay: "narrowSymbol",
     notation: "compact",
     maximumFractionDigits: 1,
   }).format(amount);
 }
 
-/**
- * Format date to readable format.
- * Example: "2024-09-23" -> "23 Sep 2024"
- */
-export function formatDate(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("id-ID", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-/**
- * Format date and time.
- * Example: "2024-09-23T10:30:00Z" -> "23 Sep 2024, 10:30"
- */
-export function formatDateTime(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("id-ID", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+/** A number with a fixed count of decimals, e.g. 12.5 -> "12,5" (id). */
+export function formatDecimal(
+  value: number,
+  locale: Locale = DEFAULT_LOCALE,
+  fractionDigits = 1
+): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(value);
 }
 
 /**

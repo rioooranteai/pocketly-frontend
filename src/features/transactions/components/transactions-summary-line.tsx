@@ -1,6 +1,7 @@
 "use client";
 
 import { TrendingDown, TrendingUp } from "lucide-react";
+import { useLocale, useTranslations } from "use-intl";
 
 import {
   addMonths,
@@ -17,6 +18,16 @@ interface TransactionsSummaryLineProps {
   isLoading: boolean;
   isError: boolean;
 }
+
+/** Markup the summary messages use: the month name and the figures. */
+const RICH_TAGS = {
+  cap: (chunks: React.ReactNode) => (
+    <span className="capitalize">{chunks}</span>
+  ),
+  strong: (chunks: React.ReactNode) => (
+    <span className="font-semibold tabular-nums text-foreground">{chunks}</span>
+  ),
+};
 
 function monthTotal(transactions: TransactionResponse[], month: Date) {
   const list = filterTransactions(transactions, {
@@ -41,6 +52,9 @@ export function TransactionsSummaryLine({
   isLoading,
   isError,
 }: TransactionsSummaryLineProps) {
+  const t = useTranslations("transactions.summary");
+  const locale = useLocale();
+
   if (isLoading) {
     return (
       <div
@@ -52,13 +66,11 @@ export function TransactionsSummaryLine({
 
   if (isError || !transactions) {
     return (
-      <p className="mt-1 text-sm text-muted-foreground">
-        Ringkasan transaksi belum bisa dimuat.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("unavailable")}</p>
     );
   }
 
-  const label = formatMonthLabel(month);
+  const label = formatMonthLabel(month, locale);
   const current = monthTotal(transactions, month);
   const previous = monthTotal(transactions, addMonths(month, -1));
   const isThisMonth =
@@ -67,8 +79,7 @@ export function TransactionsSummaryLine({
   if (current.count === 0) {
     return (
       <p className="mt-1 text-sm text-muted-foreground">
-        Belum ada transaksi di <span className="capitalize">{label}</span>. Yuk
-        mulai catat pengeluaranmu.
+        {t.rich("empty", { month: label, ...RICH_TAGS })}
       </p>
     );
   }
@@ -82,20 +93,12 @@ export function TransactionsSummaryLine({
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
       <p>
-        {isThisMonth ? (
-          "Bulan ini kamu sudah mencatat"
-        ) : (
-          <>
-            Di <span className="capitalize">{label}</span> kamu mencatat
-          </>
-        )}{" "}
-        <span className="font-semibold text-foreground">
-          {current.count} transaksi
-        </span>{" "}
-        senilai{" "}
-        <span className="font-semibold tabular-nums text-foreground">
-          {formatCurrency(current.total)}
-        </span>
+        {t.rich(isThisMonth ? "thisMonth" : "otherMonth", {
+          month: label,
+          count: current.count,
+          total: formatCurrency(current.total, locale),
+          ...RICH_TAGS,
+        })}
       </p>
 
       {change !== null && change !== 0 && (
@@ -106,8 +109,7 @@ export function TransactionsSummaryLine({
           )}
         >
           {isUp ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-          {isUp ? "+" : "−"}
-          {Math.abs(change)}% dari bulan lalu
+          {t("change", { sign: isUp ? "+" : "−", percent: Math.abs(change) })}
         </span>
       )}
     </div>

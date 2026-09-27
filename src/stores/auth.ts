@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { SESSION_COOKIE, STORAGE_KEYS } from "@/lib/constants";
+import { getQueryClient } from "@/lib/query-client";
 import type { User, AuthResponse } from "@/types/api";
 
 interface AuthState {
@@ -64,3 +65,14 @@ function syncSessionCookie(token: string | null | undefined) {
 useAuthStore.subscribe((state, prev) => {
   if (state.token !== prev.token) syncSessionCookie(state.token);
 });
+
+/**
+ * Ends the session (logout, or a 401 on an expired token): drops the
+ * token and every cached query, so the next user on this browser never
+ * sees this one's data. AuthGuard notices the null token and redirects
+ * to /login on its own.
+ */
+export function endSession() {
+  useAuthStore.getState().clearAuth();
+  getQueryClient().clear();
+}

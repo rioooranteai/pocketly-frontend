@@ -1,3 +1,5 @@
+import { useLocale, useTranslations } from "use-intl";
+
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
 import { formatCurrency } from "@/lib/utils";
 import type { TopItem } from "@/types/api";
@@ -7,15 +9,18 @@ import type { TopItem } from "@/types/api";
  * the most this month (from transaction line items, not categories).
  */
 export function TopItemsList({ items }: { items: TopItem[] }) {
+  const t = useTranslations("dashboard.topItems");
+  const locale = useLocale();
+
   return (
     <DashboardCard
-      title="Item paling menguras"
-      description="Total per item bulan ini"
+      title={t("title")}
+      description={t("description")}
       className="lg:col-span-7"
     >
       {items.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Belum ada item tercatat bulan ini.
+          {t("empty")}
         </p>
       ) : (
         <ol className="flex flex-col divide-y divide-border">
@@ -35,11 +40,14 @@ export function TopItemsList({ items }: { items: TopItem[] }) {
                   {item.name}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {item.quantity}× dibeli · {item.transaction_count} transaksi
+                  {t("detail", {
+                    quantity: item.quantity,
+                    count: item.transaction_count,
+                  })}
                 </p>
               </div>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                {formatCurrency(item.total)}
+                {formatCurrency(item.total, locale)}
               </span>
             </li>
           ))}

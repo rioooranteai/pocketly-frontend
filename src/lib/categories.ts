@@ -10,10 +10,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useTranslations } from "use-intl";
+
 import type { Category } from "@/types/api";
 
+/** Look only — the display name comes from the `categories` catalog. */
 export interface CategoryMeta {
-  label: string;
   icon: LucideIcon;
   /** Tile classes: tinted fill + icon color (tokens in globals.css). */
   tileClassName: string;
@@ -21,44 +23,36 @@ export interface CategoryMeta {
 
 export const CATEGORY_META: Record<Category, CategoryMeta> = {
   food: {
-    label: "Makanan",
     icon: Utensils,
     tileClassName: "bg-category-food text-category-food-foreground",
   },
   transportation: {
-    label: "Transportasi",
     icon: Car,
     tileClassName:
       "bg-category-transportation text-category-transportation-foreground",
   },
   shopping: {
-    label: "Belanja",
     icon: ShoppingBag,
     tileClassName: "bg-category-shopping text-category-shopping-foreground",
   },
   entertainment: {
-    label: "Hiburan",
     icon: Ticket,
     tileClassName:
       "bg-category-entertainment text-category-entertainment-foreground",
   },
   bills: {
-    label: "Tagihan",
     icon: Zap,
     tileClassName: "bg-category-bills text-category-bills-foreground",
   },
   health: {
-    label: "Kesehatan",
     icon: HeartPulse,
     tileClassName: "bg-category-health text-category-health-foreground",
   },
   others: {
-    label: "Lainnya",
     icon: Tag,
     tileClassName: "bg-category-others text-category-others-foreground",
   },
   uncategorized: {
-    label: "Belum dikategorikan",
     icon: CircleHelp,
     // Dashed outline makes AI categorization misses easy to spot.
     tileClassName:
@@ -78,15 +72,34 @@ export function isKnownCategory(value: string): value is Category {
 }
 
 /**
- * Display info for any category string. The API contract limits category
- * to TRANSACTION_CATEGORIES, but categorization must never break the UI:
- * an unexpected value keeps its raw name with the "others" look, and an
- * empty one shows as "uncategorized".
+ * Look for any category string. The API contract limits category to
+ * TRANSACTION_CATEGORIES, but categorization must never break the UI: an
+ * unexpected value gets the "others" look, and an empty one shows as
+ * "uncategorized".
  */
 export function getCategoryMeta(
   category: string | null | undefined
 ): CategoryMeta {
   if (!category) return CATEGORY_META.uncategorized;
   if (isKnownCategory(category)) return CATEGORY_META[category];
-  return { ...CATEGORY_META.others, label: category };
+  return CATEGORY_META.others;
+}
+
+/**
+ * Display name for any category string, in the UI language. An unexpected
+ * value keeps its raw name; an empty one reads as "uncategorized".
+ */
+export function getCategoryLabel(
+  category: string | null | undefined,
+  translate: (key: Category) => string
+): string {
+  if (!category) return translate("uncategorized");
+  return isKnownCategory(category) ? translate(category) : category;
+}
+
+/** `getCategoryLabel` bound to the current UI language. */
+export function useCategoryLabel() {
+  const t = useTranslations("categories");
+  return (category: string | null | undefined) =>
+    getCategoryLabel(category, (key) => t(key));
 }
