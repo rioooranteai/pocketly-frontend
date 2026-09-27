@@ -78,8 +78,8 @@ export interface TransactionResponse {
 // ============ Dashboard Types (PROPOSED) ============
 //
 // Draft shape for a dedicated `GET /api/v1/dashboard` — NOT in the backend
-// contract yet. Until it ships, the FE renders it from dummy data
-// (features/dashboard/mock-data.ts). Update these when the contract lands.
+// contract yet. Until it ships, only mock mode serves it (src/mocks/dashboard.ts).
+// Update these when the contract lands.
 // All amounts are expenses in IDR, aggregated in the user's timezone.
 
 export interface DashboardSummary {

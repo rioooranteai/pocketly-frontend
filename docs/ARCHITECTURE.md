@@ -73,8 +73,7 @@ src/
 │       ├── components/           # Widgets, general → specific (see
 │       │                         # dashboard-view.tsx for the grid order)
 │       ├── hooks/                # useDashboard
-│       ├── api.ts                # Dummy data until GET /dashboard ships
-│       ├── mock-data.ts          # Seeded, self-consistent dummy data
+│       ├── api.ts                # GET /dashboard (proposed; mock mode only)
 │       ├── query-keys.ts         # dashboardKeys factory
 │       └── utils.ts              # Chart helpers (calendar, heat levels)
 │
@@ -87,6 +86,7 @@ src/
 ├── mocks/                        # Dummy API (MSW) for dev without backend
 │   ├── handlers.ts               # Mirrors the backend endpoints
 │   ├── seed.ts, db.ts            # Seed data + sessionStorage-backed store
+│   ├── dashboard.ts              # Seeded dummy GET /dashboard response
 │   └── browser.ts
 │
 ├── types/

@@ -9,8 +9,8 @@ import type {
 } from "@/types/api";
 
 /**
- * Dummy data for the dashboard until `GET /api/v1/dashboard` exists.
- * Everything is generated relative to `now` and seeded by date, so the
+ * Dummy data for the proposed `GET /api/v1/dashboard`, served by the MSW
+ * handler in mock mode only — never bundled into production. Everything is generated relative to `now` and seeded by date, so the
  * page always looks current and a given day keeps the same numbers
  * across reloads. Totals are internally consistent (the month total is
  * the sum of this month's days, categories add up to it, etc.).

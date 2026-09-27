@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildDashboardMock } from "@/features/dashboard/mock-data";
+import { buildDashboardMock } from "@/mocks/dashboard";
 import {
   buildCalendarWeeks,
   heatLevel,
