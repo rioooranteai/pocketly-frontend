@@ -147,3 +147,134 @@ export interface DashboardResponse {
   /** This month, highest total first, at most 5. */
   top_items: TopItem[];
 }
+
+// ============ Home / Beranda Types (PROPOSED) ============
+//
+// Draft shape for a dedicated `GET /api/v1/home` — NOT in the backend
+// contract yet. Until it ships, only mock mode serves it (src/mocks/home.ts).
+// Amounts are IDR; dates are local calendar dates (yyyy-mm-dd).
+//
+// Nothing here carries a ready-made sentence: the UI is bilingual, so the
+// server sends facts and the catalog phrases them. Names that come from
+// the user's own data (a bill, a wishlist item) are the exception.
+
+/** The colour band of the whole screen: Aman / Waspada / Stop. */
+export type FinancialStatus = "safe" | "warning" | "stop";
+
+/**
+ * The finer step inside a band; picks the banner's wording. Two steps
+ * share the safe band and two share the stop band, so the colour stays
+ * a three-step scale while the sentence can be more precise.
+ */
+export type FinancialStatusLevel =
+  | "healthy" // safe  — nothing is squeezing the day
+  | "enough" // safe  — covered, but only just, until payday
+  | "tight" // warn  — money is thinning out
+  | "short" // stop  — not enough to reach payday
+  | "empty"; // stop  — balance is gone
+
+/** Why today's allowance looks the way it does. */
+export type AllowanceReason =
+  | { kind: "all_covered" }
+  | { kind: "bill_due"; bill_name: string; amount: number; due_date: string }
+  | {
+      kind: "shortfall";
+      bill_name: string;
+      shortfall: number;
+      due_date: string;
+    };
+
+export interface HomeAllowance {
+  status: FinancialStatus;
+  level: FinancialStatusLevel;
+  /**
+   * Safe to spend today: income this month, minus unpaid bills, savings
+   * deposits and money already budgeted, divided by the days left until
+   * payday. Money that is spoken for is never counted here.
+   */
+  daily_limit: number;
+  /** Spent today. May exceed `daily_limit` — the day went over. */
+  spent_today: number;
+  reason: AllowanceReason;
+}
+
+export interface HomeHealth {
+  /** 0–100. */
+  score: number;
+  /** Change against last month, in points; negative means it fell. */
+  score_delta: number;
+  /** Days until the next payday. */
+  days_to_payday: number;
+  /** Consecutive days, ending today, that stayed inside the allowance. */
+  days_within_limit: number;
+  /** Progress on the main savings target, 0–100. */
+  savings_progress: number;
+}
+
+export interface HomeBill {
+  id: string;
+  /** The user's own wording, e.g. "Sewa kos". Not translated. */
+  name: string;
+  category: Category;
+  amount: number;
+  /** yyyy-mm-dd */
+  due_date: string;
+}
+
+/** One budget envelope and how much of it is gone this month. */
+export interface HomeBudgetUsage {
+  category: Category;
+  spent: number;
+  /** The month's cap for this category. */
+  limit: number;
+}
+
+/** A spending habit worth flagging before it costs the user money. */
+export interface HomePattern {
+  /** What is being bought, from the user's own items, e.g. "Jajan kopi". */
+  item: string;
+  category: Category;
+  /** How much higher than usual, in percent. */
+  increase_percent: number;
+  /** This period's spend on it. */
+  current_amount: number;
+  /** What the user normally spends over the same span. */
+  usual_amount: number;
+  /** Budget that runs dry if this keeps up. */
+  projected_budget: Category;
+  /** When that budget would run dry; yyyy-mm-dd. */
+  projected_empty_date: string;
+  /** Weekly cap the card offers to set. */
+  suggested_limit: number;
+}
+
+/** Something the user chose not to buy yet, parked until payday. */
+export interface HomeWishlistItem {
+  id: string;
+  /** The user's own wording, e.g. "Sepatu lari". Not translated. */
+  name: string;
+  amount: number;
+  /** When Pocketly checks it again — usually payday; yyyy-mm-dd. */
+  recheck_date: string;
+}
+
+export interface HomeWishlist {
+  /** How many items are waiting, including `next`. */
+  total: number;
+  /** The one the card shows, or null when the list is empty. */
+  next: HomeWishlistItem | null;
+}
+
+export interface HomeResponse {
+  /** RFC 3339 */
+  generated_at: string;
+  allowance: HomeAllowance;
+  health: HomeHealth;
+  /** Soonest first, at most 4. */
+  upcoming_bills: HomeBill[];
+  /** This month's biggest budgets by spend, highest first, at most 3. */
+  top_budgets: HomeBudgetUsage[];
+  /** The strongest pattern found, or null when nothing stands out. */
+  pattern: HomePattern | null;
+  wishlist: HomeWishlist;
+}
