@@ -1,6 +1,8 @@
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
+import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
+
 /**
  * Custom color tokens defined via `@theme` in globals.css (design
  * system colors like `bg-primary`, `bg-sidebar`, `text-income`, etc).
@@ -41,6 +43,11 @@ const twMerge = extendTailwindMerge({
         "chart-3",
         "chart-4",
         "chart-5",
+        "heat-0",
+        "heat-1",
+        "heat-2",
+        "heat-3",
+        "heat-4",
         "sidebar",
         "sidebar-foreground",
         "sidebar-primary",
@@ -57,14 +64,12 @@ const twMerge = extendTailwindMerge({
         "category-shopping-foreground",
         "category-entertainment",
         "category-entertainment-foreground",
-        "category-utilities",
-        "category-utilities-foreground",
+        "category-bills",
+        "category-bills-foreground",
         "category-health",
         "category-health-foreground",
-        "category-education",
-        "category-education-foreground",
-        "category-other",
-        "category-other-foreground",
+        "category-others",
+        "category-others-foreground",
         "btn-dark",
         "btn-dark-hover",
       ],
@@ -81,44 +86,49 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Format currency to IDR (Indonesian Rupiah).
- * Example: 15000 -> "Rp 15.000"
+ * IDR amount in the UI language's number style — always rupiah.
+ * Example: 15000 -> "Rp 15.000" (id), "Rp 15,000" (en)
  */
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
+export function formatCurrency(
+  amount: number,
+  locale: Locale = DEFAULT_LOCALE
+): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: "currency",
     currency: "IDR",
+    currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
 }
 
 /**
- * Format date to readable format.
- * Example: "2024-09-23" -> "23 Sep 2024"
+ * Short IDR for chart axes and tight tiles.
+ * Example: 3250000 -> "Rp 3,3 jt" (id), "Rp 3.3M" (en)
  */
-export function formatDate(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("id-ID", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+export function formatCompactCurrency(
+  amount: number,
+  locale: Locale = DEFAULT_LOCALE
+): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: "currency",
+    currency: "IDR",
+    currencyDisplay: "narrowSymbol",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(amount);
 }
 
-/**
- * Format date and time.
- * Example: "2024-09-23T10:30:00Z" -> "23 Sep 2024, 10:30"
- */
-export function formatDateTime(date: Date | string): string {
-  const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("id-ID", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+/** A number with a fixed count of decimals, e.g. 12.5 -> "12,5" (id). */
+export function formatDecimal(
+  value: number,
+  locale: Locale = DEFAULT_LOCALE,
+  fractionDigits = 1
+): string {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(value);
 }
 
 /**
@@ -131,6 +141,20 @@ export function toDateInputValue(date: Date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+/**
+ * Full RFC 3339 timestamp in the user's LOCAL timezone, with its offset —
+ * the format the API requires for dates (a bare yyyy-mm-dd is rejected).
+ * Example: "2026-09-25T12:30:00+07:00"
+ */
+export function toRfc3339(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  const abs = Math.abs(offset);
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return `${toDateInputValue(date)}T${time}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
 }
 
 /**

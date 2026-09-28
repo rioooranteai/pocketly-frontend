@@ -1,11 +1,9 @@
 "use client";
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale, useTranslations } from "use-intl";
 
-import {
-  CATEGORY_META,
-  PRIMARY_FILTER_CATEGORIES,
-} from "@/features/transactions/categories";
+import { PRIMARY_FILTER_CATEGORIES, useCategoryLabel } from "@/lib/categories";
 import {
   addMonths,
   formatMonthLabel,
@@ -37,13 +35,16 @@ export function TransactionsToolbar({
   category,
   onCategoryChange,
 }: TransactionsToolbarProps) {
+  const t = useTranslations("transactions.toolbar");
+  const locale = useLocale();
+  const categoryLabel = useCategoryLabel();
   const secondaryActive = SECONDARY_CATEGORIES.includes(category as Category);
 
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-card p-1">
         <MonthButton
-          label="Bulan sebelumnya"
+          label={t("previousMonth")}
           onClick={() => onMonthChange(addMonths(month, -1))}
         >
           <ChevronLeft size={18} />
@@ -52,10 +53,10 @@ export function TransactionsToolbar({
           aria-live="polite"
           className="min-w-[124px] px-2 text-center text-sm font-semibold capitalize"
         >
-          {formatMonthLabel(month)}
+          {formatMonthLabel(month, locale)}
         </span>
         <MonthButton
-          label="Bulan berikutnya"
+          label={t("nextMonth")}
           onClick={() => onMonthChange(addMonths(month, 1))}
         >
           <ChevronRight size={18} />
@@ -65,14 +66,14 @@ export function TransactionsToolbar({
       {/* Chips scroll sideways when the row is too narrow to fit them all. */}
       <div
         role="group"
-        aria-label="Filter kategori"
+        aria-label={t("categoryFilter")}
         className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto scrollbar-none"
       >
         <FilterChip
           active={category === "all"}
           onClick={() => onCategoryChange("all")}
         >
-          Semua
+          {t("all")}
         </FilterChip>
         {PRIMARY_FILTER_CATEGORIES.map((c) => (
           <FilterChip
@@ -80,12 +81,12 @@ export function TransactionsToolbar({
             active={category === c}
             onClick={() => onCategoryChange(c)}
           >
-            {CATEGORY_META[c].label}
+            {categoryLabel(c)}
           </FilterChip>
         ))}
         <div className="relative shrink-0">
           <label htmlFor="category-more" className="sr-only">
-            Kategori lainnya
+            {t("moreCategoriesLabel")}
           </label>
           <select
             id="category-more"
@@ -99,10 +100,10 @@ export function TransactionsToolbar({
               secondaryActive ? pillActive : pillIdle
             )}
           >
-            <option value="">Kategori lain</option>
+            <option value="">{t("moreCategories")}</option>
             {SECONDARY_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {CATEGORY_META[c].label}
+                {categoryLabel(c)}
               </option>
             ))}
           </select>

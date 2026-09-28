@@ -1,22 +1,27 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { TransactionsToolbar } from "@/features/transactions/components/transactions-toolbar";
 import type { CategoryFilter } from "@/features/transactions/list-utils";
+import { renderWithIntl } from "@/lib/i18n/testing";
 
 const SEPT = new Date(2026, 8, 1);
 
-function renderToolbar(category: CategoryFilter = "all") {
+function renderToolbar(
+  category: CategoryFilter = "all",
+  locale: "id" | "en" = "id"
+) {
   const onMonthChange = vi.fn();
   const onCategoryChange = vi.fn();
-  render(
+  renderWithIntl(
     <TransactionsToolbar
       month={SEPT}
       onMonthChange={onMonthChange}
       category={category}
       onCategoryChange={onCategoryChange}
-    />
+    />,
+    { locale }
   );
   return { onMonthChange, onCategoryChange };
 }
@@ -60,5 +65,21 @@ describe("TransactionsToolbar", () => {
 
     expect(onCategoryChange).toHaveBeenNthCalledWith(1, "transportation");
     expect(onCategoryChange).toHaveBeenNthCalledWith(2, "health");
+  });
+});
+
+describe("TransactionsToolbar in English", () => {
+  it("labels months, controls and categories in English", () => {
+    renderToolbar("all", "en");
+
+    expect(screen.getByText("September 2026")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Previous month" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Food" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
   });
 });

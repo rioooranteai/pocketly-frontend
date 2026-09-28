@@ -1,6 +1,5 @@
-"use client";
-
 import { useRef, useState, type ChangeEvent } from "react";
+import { useTranslations } from "use-intl";
 import { VALIDATION } from "@/lib/constants";
 
 /**
@@ -13,6 +12,7 @@ export function useReceiptFile() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("transactions.add");
 
   function select(e: ChangeEvent<HTMLInputElement>) {
     const selected = e.target.files?.[0];
@@ -20,7 +20,7 @@ export function useReceiptFile() {
     if (!selected) return;
 
     if (selected.size > VALIDATION.MAX_FILE_SIZE) {
-      setError("Ukuran gambar maksimal 10MB.");
+      setError(t("imageTooLarge"));
       return;
     }
 

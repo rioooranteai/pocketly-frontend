@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "use-intl";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { getErrorMessage } from "@/lib/api-client";
+import { ApiError, getErrorMessage } from "@/lib/api-client";
 import type { TransactionResponse } from "@/types/api";
-import { useScanReceipt } from "@/features/transactions/hooks";
+import { useScanReceipt } from "@/features/transactions/hooks/use-transaction-mutations";
 import { useReceiptFile } from "@/features/transactions/hooks/use-receipt-file";
+import { useCooldown } from "@/features/transactions/hooks/use-cooldown";
 import { ChooseMethodStep } from "@/features/transactions/components/add-transaction-steps/choose-method-step";
 import { ManualEntryStep } from "@/features/transactions/components/add-transaction-steps/manual-entry-step";
 import { ScanUploadStep } from "@/features/transactions/components/add-transaction-steps/scan-upload-step";
@@ -50,8 +52,12 @@ export function AddTransactionModal({
   const [scanResult, setScanResult] = useState<TransactionResponse | null>(
     null
   );
+  // Set when the receipt couldn't be read (422): offer manual entry too.
+  const [unreadable, setUnreadable] = useState(false);
   const receipt = useReceiptFile();
   const scanReceipt = useScanReceipt();
+  const cooldown = useCooldown();
+  const t = useTranslations("transactions.add");
 
   function handleOpenChange(open: boolean) {
     // Locked while processing — ignore ESC / outside click / close button.
@@ -62,10 +68,11 @@ export function AddTransactionModal({
 
   function handleScanSubmit() {
     if (!receipt.file) {
-      receipt.setError("Pilih gambar struk dulu.");
+      receipt.setError(t("chooseImageFirst"));
       return;
     }
     receipt.setError(null);
+    setUnreadable(false);
     setStep("processing");
 
     scanReceipt.mutate(receipt.file, {
@@ -74,14 +81,18 @@ export function AddTransactionModal({
         setStep("review");
       },
       onError: (err) => {
-        receipt.setError(getErrorMessage(err, "Gagal memproses struk."));
+        receipt.setError(getErrorMessage(err, t("scanFailed")));
+        if (err instanceof ApiError) {
+          setUnreadable(err.status === 422);
+          if (err.status === 429) cooldown.start(err.retryAfter ?? 60);
+        }
         setStep("scan-upload");
       },
     });
   }
 
   const close = () => handleOpenChange(false);
-  // Only offer "Kembali" when the person actually came from the picker.
+  // Only offer "Back" when the person actually came from the picker.
   const backToChoose =
     startAt === "choose" ? () => setStep("choose") : undefined;
 
@@ -90,7 +101,11 @@ export function AddTransactionModal({
       <DialogContent
         showClose={step !== "processing"}
         preventOutsideClose
-        className={step === "review" ? "max-w-4xl p-0" : undefined}
+        className={
+          step === "review"
+            ? "max-w-4xl p-0 md:flex md:flex-col md:overflow-hidden"
+            : undefined
+        }
       >
         {step === "choose" && (
           <ChooseMethodStep
@@ -106,6 +121,8 @@ export function AddTransactionModal({
             receipt={receipt}
             onBack={backToChoose}
             onSubmit={handleScanSubmit}
+            onManual={unreadable ? () => setStep("manual") : undefined}
+            cooldownSeconds={cooldown.secondsLeft}
           />
         )}
         {step === "processing" && <ScanProcessingStep />}

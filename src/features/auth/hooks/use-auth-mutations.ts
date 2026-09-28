@@ -1,5 +1,3 @@
-"use client";
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/features/auth/api";
@@ -46,20 +44,4 @@ export function useRegister() {
       router.push(ROUTES.DASHBOARD);
     },
   });
-}
-
-/**
- * useLogout — ends the session and wipes every cached query, so the next
- * user logging in on this browser never sees the previous user's data.
- */
-export function useLogout() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const clearAuth = useAuthStore((s) => s.clearAuth);
-
-  return () => {
-    clearAuth();
-    queryClient.clear();
-    router.replace(ROUTES.AUTH.LOGIN);
-  };
 }

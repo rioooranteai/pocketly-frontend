@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "use-intl";
+
 import {
   Dialog,
   DialogContent,
@@ -36,6 +38,8 @@ export function ConfirmDialog({
   isPending = false,
   errorMessage,
 }: ConfirmDialogProps) {
+  const t = useTranslations("common");
+
   function handleOpenChange(next: boolean) {
     if (!next && isPending) return;
     onOpenChange(next);
@@ -61,14 +65,14 @@ export function ConfirmDialog({
             onClick={() => handleOpenChange(false)}
             disabled={isPending}
           >
-            Batal
+            {t("cancel")}
           </Button>
           <Button
             variant="destructive"
             onClick={onConfirm}
             disabled={isPending}
           >
-            {isPending ? "Memproses..." : confirmLabel}
+            {isPending ? t("processing") : confirmLabel}
           </Button>
         </div>
       </DialogContent>

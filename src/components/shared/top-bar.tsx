@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Search } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import { useAuthStore } from "@/stores/auth";
 
@@ -27,9 +28,10 @@ function getInitials(name: string) {
 export function TopBar({
   search,
   onSearchChange,
-  searchPlaceholder = "Cari…",
+  searchPlaceholder,
 }: TopBarProps) {
   const user = useAuthStore((s) => s.user);
+  const t = useTranslations("topBar");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -47,13 +49,13 @@ export function TopBar({
     <div className="flex items-center justify-between gap-4 rounded-[20px] bg-card p-3 lg:px-4">
       <label className="flex h-11 w-full min-w-0 items-center gap-2.5 rounded-full bg-background px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring sm:max-w-sm">
         <Search size={17} aria-hidden="true" />
-        <span className="sr-only">Cari</span>
+        <span className="sr-only">{t("search")}</span>
         <input
           ref={inputRef}
           type="search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={searchPlaceholder}
+          placeholder={searchPlaceholder ?? t("searchPlaceholder")}
           className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
         <kbd className="hidden shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground sm:inline">

@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Camera, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "use-intl";
 
+import { DocumentTitle } from "@/components/shared/document-title";
 import { TopBar } from "@/components/shared/top-bar";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,36 +15,44 @@ import { TransactionDetailSheet } from "@/features/transactions/components/trans
 import { TransactionList } from "@/features/transactions/components/transaction-list";
 import { TransactionsToolbar } from "@/features/transactions/components/transactions-toolbar";
 import { TransactionsSummaryLine } from "@/features/transactions/components/transactions-summary-line";
-import { useTransactions } from "@/features/transactions/hooks";
+import { useTransactionListParams } from "@/features/transactions/hooks/use-transaction-list-params";
+import { useTransactions } from "@/features/transactions/hooks/use-transactions";
 import {
   filterTransactions,
   formatMonthLabel,
   groupByDay,
-  startOfMonth,
   TRANSACTIONS_PAGE_SIZE,
-  type CategoryFilter,
 } from "@/features/transactions/list-utils";
 import { paginate } from "@/lib/pagination";
 import { useAuthStore } from "@/stores/auth";
 
-/** Greeting by local time of day. */
-function getGreeting(date = new Date()) {
+/** Part of the day for the greeting, by local time. */
+function getDayPart(date = new Date()) {
   const hour = date.getHours();
-  if (hour >= 4 && hour < 11) return "Selamat pagi";
-  if (hour >= 11 && hour < 15) return "Selamat siang";
-  if (hour >= 15 && hour < 18) return "Selamat sore";
-  return "Selamat malam";
+  if (hour >= 4 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 15) return "midday";
+  if (hour >= 15 && hour < 18) return "afternoon";
+  return "night";
 }
 
 export function TransactionsView() {
+  const t = useTranslations("transactions");
+  const locale = useLocale();
   const firstName =
-    useAuthStore((s) => s.user?.name?.trim().split(/\s+/)[0]) ?? "kamu";
+    useAuthStore((s) => s.user?.name?.trim().split(/\s+/)[0]) ??
+    t("greeting.fallbackName");
   const { data, isLoading, isError, refetch } = useTransactions();
 
-  const [month, setMonth] = useState(() => startOfMonth(new Date()));
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<CategoryFilter>("all");
-  const [page, setPage] = useState(1);
+  const {
+    month,
+    search,
+    category,
+    page,
+    setMonth,
+    setSearch,
+    setCategory,
+    setPage,
+  } = useTransactionListParams();
   const listTopRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addStart, setAddStart] = useState<AddTransactionStart | null>(null);
@@ -51,17 +61,9 @@ export function TransactionsView() {
   const visible = filterTransactions(data ?? [], { month, search, category });
   // paginate() clamps the page, e.g. after deleting a page's last row.
   const pageSlice = paginate(visible, page, TRANSACTIONS_PAGE_SIZE);
-  const groups = groupByDay(pageSlice.items, new Date(), visible);
+  const groups = groupByDay(pageSlice.items, new Date(), visible, locale);
   // Read from the query cache so edits/deletes refresh the open sheet.
   const selected = data?.find((tx) => tx.id === selectedId) ?? null;
-
-  // Any filter change starts over at page 1.
-  function withPageReset<T>(setter: (value: T) => void) {
-    return (value: T) => {
-      setter(value);
-      setPage(1);
-    };
-  }
 
   function changePage(next: number) {
     setPage(next);
@@ -73,10 +75,11 @@ export function TransactionsView() {
     // main area, level with the sidebar — even when the list is empty.
     // No bottom padding on lg, so scrolling ends flush with the sidebar too.
     <div className="flex min-h-full min-w-0 flex-col gap-5 pb-24 lg:pb-0">
+      <DocumentTitle page="transactions" />
       <TopBar
         search={search}
-        onSearchChange={withPageReset(setSearch)}
-        searchPlaceholder="Cari deskripsi atau item…"
+        onSearchChange={setSearch}
+        searchPlaceholder={t("searchPlaceholder")}
       />
 
       {/* Header, filters and list share one card.
@@ -88,7 +91,7 @@ export function TransactionsView() {
         <div className="flex items-center justify-between gap-4 px-4 pt-5 md:px-6">
           <div className="min-w-0">
             <h1 className="text-[26px] font-medium tracking-tight text-foreground lg:text-[32px]">
-              {getGreeting()}, {firstName}!
+              {t(`greeting.${getDayPart()}`, { name: firstName })}
             </h1>
             <TransactionsSummaryLine
               transactions={data}
@@ -104,7 +107,7 @@ export function TransactionsView() {
               onClick={() => setAddStart("scan")}
             >
               <Camera size={16} />
-              Scan Struk
+              {t("scanReceipt")}
             </Button>
             <Button
               variant="outline"
@@ -113,7 +116,7 @@ export function TransactionsView() {
               onClick={() => setAddStart("manual")}
             >
               <Plus size={16} />
-              Tambah Manual
+              {t("addManual")}
             </Button>
           </div>
         </div>
@@ -121,9 +124,9 @@ export function TransactionsView() {
         <div className="px-4 pb-4 pt-5 md:px-6">
           <TransactionsToolbar
             month={month}
-            onMonthChange={withPageReset(setMonth)}
+            onMonthChange={setMonth}
             category={category}
-            onCategoryChange={withPageReset(setCategory)}
+            onCategoryChange={setCategory}
           />
         </div>
         {/* Inset frame, a lighter tint of the page background, holding the list. */}
@@ -135,7 +138,7 @@ export function TransactionsView() {
               isError={isError}
               onRetry={() => refetch()}
               onSelect={(tx) => setSelectedId(tx.id)}
-              monthLabel={formatMonthLabel(month)}
+              monthLabel={formatMonthLabel(month, locale)}
               isFiltered={isFiltered}
               pagination={{ ...pageSlice, onPageChange: changePage }}
             />
@@ -149,7 +152,7 @@ export function TransactionsView() {
         onClick={() => setAddStart("choose")}
       >
         <Plus size={18} />
-        Tambah
+        {t("addButton")}
       </Button>
 
       <TransactionDetailSheet

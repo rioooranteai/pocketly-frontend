@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { TransactionList } from "@/features/transactions/components/transaction-list";
 import type { DayGroup } from "@/features/transactions/list-utils";
 import type { TransactionResponse } from "@/types/api";
+import { renderWithIntl } from "@/lib/i18n/testing";
 
 const coffee: TransactionResponse = {
   id: "tx-1",
@@ -43,7 +44,7 @@ function renderList(overrides: Partial<Parameters<typeof TransactionList>[0]>) {
     },
     ...overrides,
   };
-  render(<TransactionList {...props} />);
+  renderWithIntl(<TransactionList {...props} />);
   return props;
 }
 

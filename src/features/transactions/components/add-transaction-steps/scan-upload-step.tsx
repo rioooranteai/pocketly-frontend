@@ -1,6 +1,7 @@
 "use client";
 
-import { Camera, X, ArrowRight } from "lucide-react";
+import { Camera, X, ArrowRight, PencilLine } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import {
   DialogHeader,
@@ -16,29 +17,34 @@ interface ScanUploadStepProps {
   /** Shown only when the modal started at the method picker. */
   onBack?: () => void;
   onSubmit: () => void;
+  /** Offered after a 422 (receipt unreadable): switch to manual entry. */
+  onManual?: () => void;
+  /** Seconds until scanning is allowed again after a 429. */
+  cooldownSeconds?: number;
 }
 
 export function ScanUploadStep({
   receipt,
   onBack,
   onSubmit,
+  onManual,
+  cooldownSeconds = 0,
 }: ScanUploadStepProps) {
   const { file, previewUrl, error, inputRef, select, clear } = receipt;
+  const t = useTranslations("transactions.add");
 
   return (
     <>
       <DialogHeader>
         {onBack && <BackButton onClick={onBack} />}
-        <DialogTitle>Scan Struk</DialogTitle>
-        <DialogDescription>
-          Upload foto struk, AI akan baca deskripsi & item-nya otomatis.
-        </DialogDescription>
+        <DialogTitle>{t("scanTitle")}</DialogTitle>
+        <DialogDescription>{t("scanDescription")}</DialogDescription>
       </DialogHeader>
 
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         onChange={select}
         className="hidden"
       />
@@ -54,11 +60,9 @@ export function ScanUploadStep({
           </div>
           <div>
             <p className="text-sm font-medium text-foreground">
-              Upload foto struk
+              {t("uploadPrompt")}
             </p>
-            <p className="text-xs text-muted-foreground">
-              PNG atau JPG, maksimal 10MB
-            </p>
+            <p className="text-xs text-muted-foreground">{t("uploadHint")}</p>
           </div>
         </button>
       ) : (
@@ -67,14 +71,14 @@ export function ScanUploadStep({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
-            alt="Preview struk"
+            alt={t("previewAlt")}
             className="max-h-72 w-full object-contain bg-muted"
           />
           <button
             type="button"
             onClick={clear}
             className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-foreground/70 text-white hover:bg-foreground/90"
-            aria-label="Hapus gambar"
+            aria-label={t("removeImage")}
           >
             <X size={16} />
           </button>
@@ -87,12 +91,31 @@ export function ScanUploadStep({
         type="button"
         size="lg"
         onClick={onSubmit}
-        disabled={!file}
+        disabled={!file || cooldownSeconds > 0}
         className="mt-5 w-full gap-2 rounded-full"
       >
-        Scan Sekarang
-        <ArrowRight size={16} />
+        {cooldownSeconds > 0 ? (
+          t("retryIn", { seconds: cooldownSeconds })
+        ) : (
+          <>
+            {onManual ? t("scanAgain") : t("scanNow")}
+            <ArrowRight size={16} />
+          </>
+        )}
       </Button>
+
+      {onManual && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          onClick={onManual}
+          className="mt-2 w-full gap-2 rounded-full"
+        >
+          <PencilLine size={16} />
+          {t("fillManually")}
+        </Button>
+      )}
     </>
   );
 }

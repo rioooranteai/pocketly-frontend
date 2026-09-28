@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "use-intl";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export function SidebarNavItem({
   comingSoon = false,
 }: SidebarNavItemProps) {
   const isIcon = variant === "icon";
+  const t = useTranslations("nav");
 
   const className = cn(
     "flex items-center rounded-lg text-sm font-medium transition-colors",
@@ -45,7 +47,7 @@ export function SidebarNavItem({
       {!isIcon && <span className="truncate">{label}</span>}
       {!isIcon && comingSoon && (
         <span className="ml-auto rounded-md bg-sidebar-accent px-1.5 py-0.5 text-[10px] font-semibold text-sidebar-foreground">
-          Segera
+          {t("comingSoon")}
         </span>
       )}
     </>
@@ -55,7 +57,7 @@ export function SidebarNavItem({
     return (
       <span
         aria-disabled="true"
-        title={`${label} (segera hadir)`}
+        title={t("comingSoonTitle", { label })}
         className={className}
       >
         {content}

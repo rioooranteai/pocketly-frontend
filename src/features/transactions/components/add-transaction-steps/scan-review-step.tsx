@@ -2,11 +2,12 @@
 
 import { Info, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "use-intl";
 
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { getErrorMessage } from "@/lib/api-client";
 import type { TransactionResponse } from "@/types/api";
-import { useUpdateTransaction } from "@/features/transactions/hooks";
+import { useUpdateTransaction } from "@/features/transactions/hooks/use-transaction-mutations";
 import { CategoryChip } from "@/features/transactions/components/category-badge";
 import { TransactionFieldsForm } from "@/features/transactions/components/transaction-fields-form";
 import {
@@ -31,38 +32,42 @@ export function ScanReviewStep({
   onDone,
 }: ScanReviewStepProps) {
   const updateTransaction = useUpdateTransaction();
+  const t = useTranslations("transactions");
 
   return (
-    <div className="grid md:grid-cols-[340px_minmax(0,1fr)]">
-      <div className="flex flex-col gap-3.5 bg-background p-6 md:p-7">
+    // From md up the modal is capped at the viewport height: the receipt
+    // stays put and only the item list scrolls, so the bottom items can be
+    // checked against the image.
+    <div className="grid md:min-h-0 md:flex-1 md:grid-cols-[340px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
+      <div className="flex flex-col gap-3.5 bg-background p-6 md:min-h-0 md:p-7">
         <p className="text-xs font-semibold text-muted-foreground">
-          Struk yang kamu upload
+          {t("review.uploadedReceipt")}
         </p>
         {receiptPreviewUrl ? (
           // Local blob: preview — next/image can't optimize object URLs.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={receiptPreviewUrl}
-            alt="Foto struk yang diupload"
-            className="max-h-64 w-full rounded-md bg-card object-contain shadow-sm md:max-h-[560px]"
+            alt={t("review.receiptAlt")}
+            className="max-h-64 w-full rounded-md bg-card object-contain shadow-sm md:max-h-[560px] md:min-h-0 md:flex-1"
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            Pratinjau tidak tersedia.
+            {t("review.noPreview")}
           </p>
         )}
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Cocokkan setiap item dengan struk sebelum menyimpan.
+          {t("review.matchHint")}
         </p>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-[18px] p-6 md:px-8 md:py-7">
+      <div className="flex min-w-0 flex-col gap-[18px] p-6 md:min-h-0 md:px-8 md:py-7">
         <div className="pr-12">
           <DialogTitle className="text-[22px] font-semibold tracking-tight">
-            Cek hasil scan
+            {t("review.title")}
           </DialogTitle>
           <DialogDescription className="mt-1 text-sm text-muted-foreground">
-            AI sudah membaca {transaction.items.length} item dari struk kamu.
+            {t("review.description", { count: transaction.items.length })}
           </DialogDescription>
         </div>
 
@@ -72,22 +77,22 @@ export function ScanReviewStep({
         >
           <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>
-            <strong className="font-semibold">
-              Transaksi sudah tersimpan.
-            </strong>{" "}
-            Perubahan di sini akan memperbarui transaksi tersebut, bukan membuat
-            yang baru.
+            {t.rich("review.savedNotice", {
+              strong: (chunks) => (
+                <strong className="font-semibold">{chunks}</strong>
+              ),
+            })}
           </span>
         </div>
 
         <div className="flex items-center gap-2.5">
           <span className="text-xs font-medium text-muted-foreground">
-            Kategori
+            {t("review.category")}
           </span>
           <CategoryChip category={transaction.category} />
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Sparkles size={13} aria-hidden="true" />
-            dipilih AI
+            {t("review.pickedByAi")}
           </span>
         </div>
 
@@ -95,25 +100,26 @@ export function ScanReviewStep({
           initialValues={toTransactionFieldsValue(transaction)}
           onSubmit={(value) =>
             updateTransaction.mutate(
-              { id: transaction.id, data: toTransactionPayload(value) },
+              {
+                id: transaction.id,
+                data: toTransactionPayload(value, transaction),
+              },
               {
                 onSuccess: () => {
-                  toast.success("Perubahan disimpan.");
+                  toast.success(t("detail.saved"));
                   onDone();
                 },
               }
             )
           }
           isSubmitting={updateTransaction.isPending}
-          submitLabel="Simpan perubahan"
+          submitLabel={t("detail.saveChanges")}
+          scrollItems
           onCancel={onDone}
-          cancelLabel="Selesai tanpa perubahan"
+          cancelLabel={t("review.doneWithoutChanges")}
           errorMessage={
             updateTransaction.isError
-              ? getErrorMessage(
-                  updateTransaction.error,
-                  "Gagal menyimpan perubahan."
-                )
+              ? getErrorMessage(updateTransaction.error, t("detail.saveFailed"))
               : null
           }
         />

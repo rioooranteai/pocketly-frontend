@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import { getPageItems } from "@/lib/pagination";
 import { cn } from "@/lib/utils";
@@ -21,14 +22,16 @@ export function Pagination({
   onPageChange,
   className,
 }: PaginationProps) {
+  const t = useTranslations("pagination");
+
   return (
     <nav
-      aria-label="Paginasi"
+      aria-label={t("label")}
       className={cn("flex items-center gap-1", className)}
     >
       <button
         type="button"
-        aria-label="Halaman sebelumnya"
+        aria-label={t("previous")}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
         className={cn(control, "hover:bg-muted")}
@@ -46,7 +49,7 @@ export function Pagination({
             <li key={item}>
               <button
                 type="button"
-                aria-label={`Halaman ${item}`}
+                aria-label={t("page", { page: item })}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange(item)}
                 className={cn(
@@ -73,7 +76,7 @@ export function Pagination({
 
       <button
         type="button"
-        aria-label="Halaman berikutnya"
+        aria-label={t("next")}
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
         className={cn(control, "hover:bg-muted")}

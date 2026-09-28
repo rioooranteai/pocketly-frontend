@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import { StatusScreen } from "@/components/shared/status-screen";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 interface RouteErrorProps {
   error: Error & { digest?: string };
   retry: () => void;
-  /** Where "Kembali" leads, e.g. the dashboard inside the app shell. */
+  /** Where the back link leads, e.g. the dashboard inside the app shell. */
   homeHref: string;
   className?: string;
 }
@@ -22,6 +23,8 @@ export function RouteError({
   homeHref,
   className,
 }: RouteErrorProps) {
+  const t = useTranslations();
+
   useEffect(() => {
     // Hook an error reporting service (e.g. Sentry) in here once there is one.
     console.error(error);
@@ -32,19 +35,19 @@ export function RouteError({
       className={className}
       icon={<AlertTriangle size={28} />}
       iconClassName="bg-category-health text-category-health-foreground"
-      title="Terjadi kesalahan"
-      description="Halaman ini gagal dimuat. Coba lagi, atau kembali ke halaman sebelumnya."
+      title={t("status.errorTitle")}
+      description={t("status.errorDescription")}
     >
       <Button className="gap-2 rounded-full px-5" onClick={() => retry()}>
         <RefreshCw size={16} />
-        Coba lagi
+        {t("common.tryAgain")}
       </Button>
       <Button asChild variant="outline" className="rounded-full px-5">
-        <Link href={homeHref}>Kembali</Link>
+        <Link href={homeHref}>{t("common.back")}</Link>
       </Button>
       {error.digest && (
         <p className="w-full text-xs text-muted-foreground">
-          Kode error: {error.digest}
+          {t("status.errorCode", { digest: error.digest })}
         </p>
       )}
     </StatusScreen>

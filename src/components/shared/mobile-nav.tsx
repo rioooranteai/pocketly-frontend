@@ -2,6 +2,7 @@
 
 import { useState, type MouseEvent } from "react";
 import { Menu, Wallet } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import {
   Sheet,
@@ -15,10 +16,14 @@ import { cn } from "@/lib/utils";
 /** Top bar for small screens; the menu opens the sidebar as a drawer. */
 export function MobileNav({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("nav");
 
-  // Close after any nav link / logout click inside the drawer.
+  // Close after a nav link / logout click inside the drawer. Toggles
+  // (aria-pressed, e.g. the language switch) change a setting in place,
+  // so the drawer stays open for them.
   function closeOnNavigate(e: MouseEvent<HTMLDivElement>) {
-    if ((e.target as HTMLElement).closest("a, button")) setOpen(false);
+    const target = e.target as HTMLElement;
+    if (target.closest("a, button:not([aria-pressed])")) setOpen(false);
   }
 
   return (
@@ -34,7 +39,7 @@ export function MobileNav({ className }: { className?: string }) {
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
-          aria-label="Buka menu"
+          aria-label={t("openMenu")}
           className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Menu size={18} />
@@ -45,7 +50,7 @@ export function MobileNav({ className }: { className?: string }) {
           aria-describedby={undefined}
           className="bg-transparent shadow-none"
         >
-          <SheetTitle className="sr-only">Menu navigasi</SheetTitle>
+          <SheetTitle className="sr-only">{t("menuTitle")}</SheetTitle>
           <div className="h-full" onClick={closeOnNavigate}>
             <Sidebar variant="drawer" />
           </div>

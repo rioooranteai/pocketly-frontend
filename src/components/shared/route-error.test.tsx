@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RouteError } from "@/components/shared/route-error";
+import { renderWithIntl } from "@/lib/i18n/testing";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -17,7 +18,9 @@ describe("RouteError", () => {
     const retry = vi.fn();
     const error = Object.assign(new Error("boom"), { digest: "abc123" });
 
-    render(<RouteError error={error} retry={retry} homeHref="/dashboard" />);
+    renderWithIntl(
+      <RouteError error={error} retry={retry} homeHref="/dashboard" />
+    );
 
     expect(consoleError).toHaveBeenCalledWith(error);
     expect(screen.getByText("Kode error: abc123")).toBeInTheDocument();

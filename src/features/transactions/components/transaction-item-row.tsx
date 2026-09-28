@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -18,21 +19,23 @@ export function TransactionItemRow({
   onRemove,
   canRemove,
 }: TransactionItemRowProps) {
+  const t = useTranslations("transactions.form");
+
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Input
-        placeholder="Nama item"
-        aria-label="Nama item"
+        placeholder={t("itemName")}
+        aria-label={t("itemName")}
         value={item.name}
         onChange={(e) => onChange({ name: e.target.value })}
         className="min-w-0 flex-1 px-4"
       />
       <Input
         type="number"
-        min={1}
+        min={0}
         step={1}
-        placeholder="Qty"
-        aria-label="Jumlah"
+        placeholder={t("quantityPlaceholder")}
+        aria-label={t("quantity")}
         value={item.quantity}
         onChange={(e) => onChange({ quantity: e.target.value })}
         className="w-16 shrink-0 px-3 text-center sm:w-20"
@@ -40,8 +43,8 @@ export function TransactionItemRow({
       <Input
         type="number"
         min={0}
-        placeholder="Harga"
-        aria-label="Harga"
+        placeholder={t("price")}
+        aria-label={t("price")}
         value={item.price}
         onChange={(e) => onChange({ price: e.target.value })}
         className="w-24 shrink-0 px-3 text-right sm:w-32"
@@ -54,7 +57,7 @@ export function TransactionItemRow({
           "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors",
           "hover:bg-destructive/10 hover:text-destructive disabled:opacity-30 disabled:hover:bg-transparent"
         )}
-        aria-label="Hapus item"
+        aria-label={t("removeItem")}
       >
         <Trash2 size={15} />
       </button>

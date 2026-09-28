@@ -1,10 +1,60 @@
+import { readdirSync } from "node:fs";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+/**
+ * Layer boundaries (docs/ARCHITECTURE.md): app → features → components →
+ * stores → lib/types. A layer may only import the layers below it, and a
+ * feature never imports another feature. Tests are exempt so they can
+ * wire real pieces together.
+ */
+const restrictLayers = (files, group, message) => ({
+  files,
+  ignores: ["**/*.test.ts", "**/*.test.tsx"],
+  rules: {
+    "no-restricted-imports": ["error", { patterns: [{ group, message }] }],
+  },
+});
+
+const FEATURES = readdirSync("src/features", { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+const layerBoundaries = [
+  restrictLayers(
+    ["src/lib/**", "src/types/**"],
+    ["@/app/*", "@/features/*", "@/components/*", "@/stores/*"],
+    "lib/ and types/ are the bottom layer: inject what they need instead."
+  ),
+  restrictLayers(
+    ["src/stores/**"],
+    ["@/app/*", "@/features/*", "@/components/*"],
+    "Stores may only import lib/ and types/."
+  ),
+  restrictLayers(
+    ["src/components/**"],
+    ["@/app/*", "@/features/*"],
+    "Shared components can't depend on a feature: compose it in app/."
+  ),
+  ...FEATURES.map((feature) =>
+    restrictLayers(
+      [`src/features/${feature}/**`],
+      [
+        "@/app/*",
+        ...FEATURES.filter((other) => other !== feature).map(
+          (other) => `@/features/${other}/*`
+        ),
+      ],
+      "Features can't import each other: move shared code to lib/ or components/."
+    )
+  ),
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  ...layerBoundaries,
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

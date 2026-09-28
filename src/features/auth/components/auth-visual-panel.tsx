@@ -20,7 +20,7 @@ export function AuthVisualPanel() {
       {/* Login image */}
       <Image
         src={IMAGES.login}
-        alt="Login background"
+        alt=""
         fill
         sizes="60vw"
         className={cn(
@@ -32,7 +32,7 @@ export function AuthVisualPanel() {
       {/* Register image */}
       <Image
         src={IMAGES.register}
-        alt="Register background"
+        alt=""
         fill
         sizes="60vw"
         className={cn(

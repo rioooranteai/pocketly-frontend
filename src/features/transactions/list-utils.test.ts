@@ -5,7 +5,9 @@ import {
   filterTransactions,
   formatDayLabel,
   groupByDay,
+  parseListParams,
   startOfMonth,
+  toListSearch,
 } from "@/features/transactions/list-utils";
 import type { TransactionResponse } from "@/types/api";
 
@@ -32,11 +34,12 @@ const NOW = new Date(2026, 8, 24, 10, 0);
 
 const data = [
   tx("a", "2026-09-24T08:00:00", 86500, { description: "Indomaret Kemang" }),
-  tx("b", "2026-09-23T12:00:00", 200000, { category: "utilities" }),
+  tx("b", "2026-09-23T12:00:00", 200000, { category: "bills" }),
   tx("c", "2026-09-24T19:00:00", 38000, { category: "transportation" }),
   tx("d", "2026-08-31T20:00:00", 50000),
   tx("e", "2026-09-21T09:00:00", 57800, {
-    category: "",
+    // Off-contract, but categorization must never break the list.
+    category: "" as TransactionResponse["category"],
     items: [{ name: "Telur ayam", quantity: 1, price: 57800 }],
   }),
 ];
@@ -129,5 +132,49 @@ describe("groupByDay", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0].transactions).toHaveLength(1);
     expect(groups[0].total).toBe(86500 + 38000);
+  });
+});
+
+describe("list URL params", () => {
+  const now = new Date(2026, 8, 24, 10, 0);
+
+  it("defaults to this month, no filters, page 1", () => {
+    expect(parseListParams(new URLSearchParams(), now)).toEqual({
+      month: new Date(2026, 8, 1),
+      search: "",
+      category: "all",
+      page: 1,
+    });
+  });
+
+  it("round-trips a full state through the URL", () => {
+    const state = {
+      month: new Date(2026, 5, 1),
+      search: "kopi susu",
+      category: "food" as const,
+      page: 3,
+    };
+    const query = toListSearch(state, now);
+    expect(query).toBe("?month=2026-06&q=kopi+susu&category=food&page=3");
+    expect(parseListParams(new URLSearchParams(query), now)).toEqual(state);
+  });
+
+  it("leaves defaults out of the URL", () => {
+    expect(
+      toListSearch(
+        { month: new Date(2026, 8, 1), search: "  ", category: "all", page: 1 },
+        now
+      )
+    ).toBe("");
+  });
+
+  it("ignores malformed or unknown values", () => {
+    const params = new URLSearchParams("month=2026-13&category=crypto&page=-2");
+    expect(parseListParams(params, now)).toMatchObject({
+      month: new Date(2026, 8, 1),
+      category: "all",
+      page: 1,
+    });
+    expect(parseListParams(new URLSearchParams("page=2.5"), now).page).toBe(1);
   });
 });

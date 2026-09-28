@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "use-intl";
 
 import {
   Sheet,
@@ -15,7 +16,7 @@ import { TransactionFieldsForm } from "@/features/transactions/components/transa
 import {
   useDeleteTransaction,
   useUpdateTransaction,
-} from "@/features/transactions/hooks";
+} from "@/features/transactions/hooks/use-transaction-mutations";
 import {
   toTransactionFieldsValue,
   toTransactionPayload,
@@ -45,6 +46,7 @@ export function TransactionDetailSheet({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const updateTransaction = useUpdateTransaction();
   const deleteTransaction = useDeleteTransaction();
+  const t = useTranslations("transactions.detail");
   // Keep the last transaction on screen while the sheet animates out —
   // `transaction` turns null the moment it closes.
   const [shown, setShown] = useState(transaction);
@@ -62,7 +64,7 @@ export function TransactionDetailSheet({
     deleteTransaction.mutate(transaction.id, {
       onSuccess: () => {
         setConfirmingDelete(false);
-        toast.success("Transaksi dihapus.");
+        toast.success(t("deleted"));
         onClose();
       },
     });
@@ -93,36 +95,36 @@ export function TransactionDetailSheet({
               )}
             >
               <SheetTitle className="text-lg font-semibold">
-                Edit transaksi
+                {t("edit")}
               </SheetTitle>
               <SheetDescription className="mb-5 mt-1 text-sm text-muted-foreground">
-                Total dihitung ulang otomatis dari item.
+                {t("editDescription")}
               </SheetDescription>
               <TransactionFieldsForm
                 initialValues={toTransactionFieldsValue(shown)}
                 onSubmit={(value) =>
                   updateTransaction.mutate(
-                    { id: shown.id, data: toTransactionPayload(value) },
+                    {
+                      id: shown.id,
+                      data: toTransactionPayload(value, shown),
+                    },
                     {
                       onSuccess: () => {
-                        toast.success("Perubahan disimpan.");
+                        toast.success(t("saved"));
                         setMode("view");
                       },
                     }
                   )
                 }
                 isSubmitting={updateTransaction.isPending}
-                submitLabel="Simpan perubahan"
+                submitLabel={t("saveChanges")}
                 onCancel={() => {
                   updateTransaction.reset();
                   setMode("view");
                 }}
                 errorMessage={
                   updateTransaction.isError
-                    ? getErrorMessage(
-                        updateTransaction.error,
-                        "Gagal menyimpan perubahan."
-                      )
+                    ? getErrorMessage(updateTransaction.error, t("saveFailed"))
                     : null
                 }
               />
@@ -134,17 +136,16 @@ export function TransactionDetailSheet({
       <ConfirmDialog
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}
-        title="Hapus transaksi?"
-        description={`"${shown?.description ?? ""}" akan dihapus permanen.`}
-        confirmLabel="Hapus"
+        title={t("deleteTitle")}
+        description={t("deleteDescription", {
+          description: shown?.description ?? "",
+        })}
+        confirmLabel={t("delete")}
         onConfirm={handleDelete}
         isPending={deleteTransaction.isPending}
         errorMessage={
           deleteTransaction.isError
-            ? getErrorMessage(
-                deleteTransaction.error,
-                "Gagal menghapus transaksi."
-              )
+            ? getErrorMessage(deleteTransaction.error, t("deleteFailed"))
             : null
         }
       />

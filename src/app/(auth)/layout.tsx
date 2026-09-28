@@ -1,4 +1,5 @@
 import { Wallet } from "lucide-react";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { AuthVisualPanel } from "@/features/auth/components/auth-visual-panel";
 
 export default function AuthLayout({
@@ -10,11 +11,14 @@ export default function AuthLayout({
     <div className="flex h-screen gap-4 bg-background p-4">
       {/* Left — form panel */}
       <div className="flex flex-1 flex-col overflow-y-auto scrollbar-none rounded-3xl bg-card p-8">
-        <div className="flex items-center gap-2">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Wallet size={22} />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Wallet size={22} />
+            </div>
+            <span className="text-2xl font-bold text-foreground">Pocketly</span>
           </div>
-          <span className="text-2xl font-bold text-foreground">Pocketly</span>
+          <LanguageSwitcher />
         </div>
 
         <div className="flex flex-1 items-center justify-center">

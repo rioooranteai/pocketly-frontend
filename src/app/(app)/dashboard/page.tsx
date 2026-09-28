@@ -1,20 +1,11 @@
-import type { Metadata } from "next";
-
-import { MonthlySummaryCards } from "@/features/dashboard/components/monthly-summary-cards";
-
-export const metadata: Metadata = { title: "Dashboard" };
+import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
+import { DashboardView } from "@/features/dashboard/components/dashboard-view";
 
 export default function DashboardPage() {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          Ringkasan pengeluaran kamu bulan ini.
-        </p>
-      </div>
-
-      <MonthlySummaryCards />
+    <div className="space-y-4 pb-24 lg:pb-0">
+      <DashboardHeader />
+      <DashboardView />
     </div>
   );
 }

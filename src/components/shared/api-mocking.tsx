@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FlaskConical } from "lucide-react";
+import { useTranslations } from "use-intl";
 
 import { env } from "@/lib/env";
 
@@ -33,6 +34,7 @@ function startMocking() {
  */
 export function ApiMocking({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(!MOCKING_ENABLED);
+  const t = useTranslations("status");
 
   useEffect(() => {
     if (!MOCKING_ENABLED) return;
@@ -56,7 +58,7 @@ export function ApiMocking({ children }: { children: React.ReactNode }) {
           className="pointer-events-none fixed bottom-3 left-1/2 z-[60] -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-lg"
         >
           <FlaskConical size={13} aria-hidden="true" />
-          Mode data dummy
+          {t("mockMode")}
         </div>
       )}
     </>
