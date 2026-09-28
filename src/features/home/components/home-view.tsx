@@ -67,7 +67,7 @@ export function HomeView() {
           <div className="flex min-w-0 flex-col gap-4 lg:flex-[8]">
             <AllowanceBanner allowance={data.allowance} />
             <TopBudgetsCard budgets={data.top_budgets} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid flex-1 gap-4 sm:grid-cols-2">
               <PatternCard pattern={data.pattern} />
               <WishlistCard wishlist={data.wishlist} />
             </div>
