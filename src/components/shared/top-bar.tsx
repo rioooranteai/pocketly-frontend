@@ -10,6 +10,13 @@ interface TopBarProps {
   search: string;
   onSearchChange: (search: string) => void;
   searchPlaceholder?: string;
+  /** Runs on Enter, for pages whose search leads somewhere else. */
+  onSubmit?: () => void;
+  /**
+   * Right side of the bar. Defaults to the signed-in user; Beranda puts
+   * the money status there instead, since identity sits in the sidebar.
+   */
+  right?: React.ReactNode;
 }
 
 function getInitials(name: string) {
@@ -22,13 +29,15 @@ function getInitials(name: string) {
 }
 
 /**
- * Page top bar: search on the left (⌘K / Ctrl+K focuses it),
- * signed-in user on the right.
+ * Page top bar: search on the left (⌘K / Ctrl+K focuses it), and on the
+ * right either the signed-in user or whatever the page passes in.
  */
 export function TopBar({
   search,
   onSearchChange,
   searchPlaceholder,
+  onSubmit,
+  right,
 }: TopBarProps) {
   const user = useAuthStore((s) => s.user);
   const t = useTranslations("topBar");
@@ -55,6 +64,12 @@ export function TopBar({
           type="search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && onSubmit) {
+              e.preventDefault();
+              onSubmit();
+            }
+          }}
           placeholder={searchPlaceholder ?? t("searchPlaceholder")}
           className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
@@ -63,23 +78,27 @@ export function TopBar({
         </kbd>
       </label>
 
-      {user && (
-        <div className="hidden shrink-0 items-center gap-3 md:flex">
-          <div
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
-          >
-            {getInitials(user.name)}
+      {right ? (
+        <div className="hidden shrink-0 sm:block">{right}</div>
+      ) : (
+        user && (
+          <div className="hidden shrink-0 items-center gap-3 md:flex">
+            <div
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+            >
+              {getInitials(user.name)}
+            </div>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {user.name}
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-sm font-semibold text-foreground">
-              {user.name}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {user.email}
-            </p>
-          </div>
-        </div>
+        )
       )}
     </div>
   );
