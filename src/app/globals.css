@@ -90,6 +90,33 @@
   --category-others: #e4ded6;
   --category-others-foreground: #4a4642;
 
+  /* Financial status — Aman / Waspada / Stop. Colour never travels
+     alone: the status word is always shown with it. Each status has a
+     mark (dot), a quiet pill (tint + strong text on that tint), and a
+     loud banner (hero fill + the progress bar drawn on it). */
+  --status-safe: #22a06b;
+  --status-safe-tint: #e3f4ec;
+  --status-safe-strong: #17774f;
+  --status-safe-hero: #1e7a53;
+  --status-safe-bar: #9be7c4;
+
+  --status-warning: #d08a11;
+  --status-warning-tint: #fbefd5;
+  --status-warning-strong: #8a5a00;
+  --status-warning-hero: #a35f0a;
+  --status-warning-bar: #ffd08a;
+
+  --status-stop: #e5484d;
+  --status-stop-tint: #fbe3e4;
+  --status-stop-strong: #b4262c;
+  --status-stop-hero: #c2372e;
+  --status-stop-bar: #ffb3b0;
+
+  /* Full-bleed card fills for the two highlight cards on Beranda.
+     Both carry --foreground text (>= 7:1). */
+  --surface-warning: #f4be55;
+  --surface-safe: #cde8d8;
+
   /* Button dark variant */
   --btn-dark: #1a1a1a;
   --btn-dark-hover: #3a3a3a;
@@ -168,6 +195,27 @@
   --color-category-health-foreground: var(--category-health-foreground);
   --color-category-others: var(--category-others);
   --color-category-others-foreground: var(--category-others-foreground);
+
+  --color-status-safe: var(--status-safe);
+  --color-status-safe-tint: var(--status-safe-tint);
+  --color-status-safe-strong: var(--status-safe-strong);
+  --color-status-safe-hero: var(--status-safe-hero);
+  --color-status-safe-bar: var(--status-safe-bar);
+
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-tint: var(--status-warning-tint);
+  --color-status-warning-strong: var(--status-warning-strong);
+  --color-status-warning-hero: var(--status-warning-hero);
+  --color-status-warning-bar: var(--status-warning-bar);
+
+  --color-status-stop: var(--status-stop);
+  --color-status-stop-tint: var(--status-stop-tint);
+  --color-status-stop-strong: var(--status-stop-strong);
+  --color-status-stop-hero: var(--status-stop-hero);
+  --color-status-stop-bar: var(--status-stop-bar);
+
+  --color-surface-warning: var(--surface-warning);
+  --color-surface-safe: var(--surface-safe);
 
   --color-btn-dark: var(--btn-dark);
   --color-btn-dark-hover: var(--btn-dark-hover);
