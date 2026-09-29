@@ -49,7 +49,8 @@ src/
 │   └── shared/                   # App-wide composite components, by role
 │       ├── layout/               # The app frame around protected pages
 │       │   ├── mobile-nav.tsx    # Top bar + sidebar drawer below lg
-│       │   ├── top-bar.tsx       # Page header: search + status/user
+│       │   ├── top-bar.tsx       # Page header: search + signed-in user
+│       │   ├── top-bar-user.tsx  # Avatar, name, email (same on every page)
 │       │   └── sidebar/
 │       │       ├── sidebar.tsx   # Shell — variant: rail (desktop) | drawer
 │       │       ├── sidebar-nav.tsx # NAV_ITEMS (max. 4) + the nav list
@@ -91,7 +92,7 @@ src/
 │   │   └── utils.ts              # Form <-> API payload mapping
 │   ├── home/                     # Beranda (served at /dashboard)
 │   │   ├── components/           # home-view (layout), skeleton, error,
-│   │   │   │                     # status-pill, then one folder per section:
+│   │   │   │                     # then one folder per section:
 │   │   │   ├── allowance/        # Banner: verdict, reason, progress pill
 │   │   │   ├── budgets/          # Top 3 budgets card + tiles
 │   │   │   ├── passes/           # Pattern + wishlist ("wallet pass" cards)

@@ -300,7 +300,6 @@ export const id = {
       warning: "Waspada",
       stop: "Stop",
     },
-    statusPill: "Status keuangan: {status}",
     greeting: {
       morning: "Selamat pagi, {name}",
       afternoon: "Selamat siang, {name}",

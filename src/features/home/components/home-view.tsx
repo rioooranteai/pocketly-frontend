@@ -13,7 +13,6 @@ import { HomeError } from "@/features/home/components/home-error";
 import { HomeSkeleton } from "@/features/home/components/home-skeleton";
 import { PatternCard } from "@/features/home/components/passes/pattern-card";
 import { WishlistCard } from "@/features/home/components/passes/wishlist-card";
-import { StatusPill } from "@/features/home/components/status-pill";
 import { useHome } from "@/features/home/hooks/use-home";
 import { ROUTES } from "@/lib/constants";
 
@@ -49,7 +48,6 @@ export function HomeView() {
         onSearchChange={setSearch}
         searchPlaceholder={t("searchPlaceholder")}
         onSubmit={openSearch}
-        right={data ? <StatusPill status={data.allowance.status} /> : undefined}
       />
 
       {isError ? (

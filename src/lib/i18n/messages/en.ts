@@ -295,7 +295,6 @@ export const en: Messages = {
       warning: "Careful",
       stop: "Stop",
     },
-    statusPill: "Money status: {status}",
     greeting: {
       morning: "Good morning, {name}",
       afternoon: "Good afternoon, {name}",
