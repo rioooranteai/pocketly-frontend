@@ -49,9 +49,16 @@ src/
 │   └── shared/                   # App-wide composite components
 │       ├── auth-guard.tsx
 │       ├── confirm-dialog.tsx
-│       ├── mobile-nav.tsx        # Top bar + sidebar drawer below md
-│       ├── sidebar.tsx           # variant: rail (desktop) | drawer (mobile)
-│       ├── sidebar-nav-item.tsx
+│       ├── mobile-nav.tsx        # Top bar + sidebar drawer below lg
+│       ├── sidebar/
+│       │   ├── sidebar.tsx       # Shell — variant: rail (desktop) | drawer
+│       │   ├── sidebar-nav.tsx   # NAV_ITEMS (max. 4) + the nav list
+│       │   ├── sidebar-nav-item.tsx
+│       │   ├── sidebar-collapse-toggle.tsx
+│       │   ├── sidebar-avatar.tsx
+│       │   ├── buy-action.tsx    # "Mau beli sesuatu?" (global action)
+│       │   ├── account-menu.tsx  # Account button + open/close state
+│       │   └── account-menu-panel.tsx # Profil · Bahasa · Keluar
 │       ├── i18n-provider.tsx     # IntlProvider for the saved language
 │       ├── language-switcher.tsx # Segmented ID | EN toggle
 │       └── document-title.tsx    # Translated <title> per page
@@ -272,7 +279,7 @@ Hanya aktif di development; badge "Mode data dummy" tampil di bawah layar.
 ## 🌐 Internationalization (ID / EN)
 
 The UI is fully bilingual — Indonesian (default) and English — switched
-with the ID | EN toggle in the sidebar rail and on the auth pages.
+with the ID | EN toggle in the sidebar's account menu and on the auth pages.
 
 - **Library:** `use-intl` (the core of next-intl), client-side. URLs are the
   same in every language; the choice lives in localStorage

@@ -12,10 +12,10 @@ const TONES = {
     active: "bg-foreground text-background",
     idle: "text-muted-foreground hover:text-foreground",
   },
-  // For the always-dark sidebar.
-  dark: {
+  // Inside the sidebar's account menu (itself sidebar-accent).
+  menu: {
     group: "bg-white/5",
-    active: "bg-sidebar-accent text-white",
+    active: "bg-white text-foreground",
     idle: "text-sidebar-foreground hover:text-white",
   },
 } as const;

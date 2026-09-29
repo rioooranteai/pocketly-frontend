@@ -27,6 +27,8 @@ export const ROUTES = {
   },
   CHATBOT: "/chatbot",
   SETTINGS: "/settings",
+  PLAN: "/plan",
+  REPORTS: "/reports",
 } as const;
 
 /**

@@ -56,6 +56,7 @@ const twMerge = extendTailwindMerge({
         "sidebar-accent-foreground",
         "sidebar-border",
         "sidebar-ring",
+        "sidebar-destructive",
         "category-food",
         "category-food-foreground",
         "category-transportation",

@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Sidebar } from "@/components/shared/sidebar";
+import { Sidebar } from "@/components/shared/sidebar/sidebar";
 import { cn } from "@/lib/utils";
 
 /** Top bar for small screens; the menu opens the sidebar as a drawer. */
@@ -18,12 +18,12 @@ export function MobileNav({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("nav");
 
-  // Close after a nav link / logout click inside the drawer. Toggles
-  // (aria-pressed, e.g. the language switch) change a setting in place,
-  // so the drawer stays open for them.
+  // Close after following a link inside the drawer. Every button in it
+  // acts in place (language switch, account menu, disabled "coming soon"
+  // actions), so they keep it open. Log out needs no case of its own:
+  // AuthGuard unmounts the whole app shell, drawer included.
   function closeOnNavigate(e: MouseEvent<HTMLDivElement>) {
-    const target = e.target as HTMLElement;
-    if (target.closest("a, button:not([aria-pressed])")) setOpen(false);
+    if ((e.target as HTMLElement).closest("a[href]")) setOpen(false);
   }
 
   return (

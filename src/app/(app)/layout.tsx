@@ -1,4 +1,4 @@
-import { Sidebar } from "@/components/shared/sidebar";
+import { Sidebar } from "@/components/shared/sidebar/sidebar";
 import { MobileNav } from "@/components/shared/mobile-nav";
 import { AuthGuard } from "@/components/shared/auth-guard";
 
