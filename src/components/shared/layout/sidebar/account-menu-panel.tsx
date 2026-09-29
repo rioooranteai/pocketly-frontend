@@ -13,12 +13,20 @@ const ITEM_CLASS =
  * than an ARIA `role="menu"`: that role promises arrow-key navigation and
  * allows only menu items inside, and the language switch is a toggle
  * group, not a menu item. `className` positions it next to its trigger.
+ *
+ * Always mounted, so closing can animate too: it grows out of the gear
+ * (bottom-left origin) with the app's sheet easing and shrinks back a
+ * little faster. `invisible` joins the transition, so it only flips at
+ * the end of the fade-out — and while hidden, nothing inside can be
+ * clicked, tabbed to or read out.
  */
 export function AccountMenuPanel({
   id,
+  open,
   className,
 }: {
   id: string;
+  open: boolean;
   className?: string;
 }) {
   const t = useTranslations("nav");
@@ -31,6 +39,12 @@ export function AccountMenuPanel({
       aria-label={t("accountMenu")}
       className={cn(
         "absolute z-30 flex flex-col gap-0.5 rounded-2xl border border-white/10 bg-sidebar-accent p-1.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.45)]",
+        // Tailwind 4's scale-*/translate-* set the `scale`/`translate`
+        // properties, not `transform`, so those are what transition.
+        "origin-bottom-left transition-[opacity,translate,scale,visibility] motion-reduce:transition-none",
+        open
+          ? "visible translate-x-0 scale-100 opacity-100 duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]"
+          : "invisible -translate-x-1.5 scale-95 opacity-0 duration-150 ease-in",
         className
       )}
     >

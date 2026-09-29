@@ -47,18 +47,26 @@ export function AccountMenu() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
+        aria-controls={panelId}
         aria-label={t("accountMenu")}
         title={t("accountMenu")}
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-full transition-colors",
+          "flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
           open
             ? "bg-sidebar-accent text-white"
             : "text-sidebar-foreground hover:bg-white/5 hover:text-white"
         )}
       >
-        <Settings size={19} aria-hidden="true" />
+        {/* A quarter turn while open — the gear "clicks" into place. */}
+        <Settings
+          size={19}
+          aria-hidden="true"
+          className={cn(
+            "transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+            open && "rotate-90"
+          )}
+        />
       </button>
 
       {/* After the trigger in the DOM, so Tab moves from the button into
@@ -66,12 +74,11 @@ export function AccountMenu() {
           Width: the mobile drawer clips its content and is only
           100vw − 32px wide, so on narrow phones the popup gives way
           (98px = drawer inset + rail up to the popup's left edge). */}
-      {open && (
-        <AccountMenuPanel
-          id={panelId}
-          className="bottom-0 left-full ml-3 w-[min(232px,calc(100vw_-_98px))]"
-        />
-      )}
+      <AccountMenuPanel
+        id={panelId}
+        open={open}
+        className="bottom-0 left-full ml-3 w-[min(232px,calc(100vw_-_98px))]"
+      />
     </div>
   );
 }
