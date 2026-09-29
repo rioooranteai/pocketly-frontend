@@ -4,7 +4,7 @@ import { ArrowRightLeft, ChartColumn, House, Target } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
-import { SidebarNavItem } from "@/components/shared/sidebar/sidebar-nav-item";
+import { SidebarNavItem } from "@/components/shared/layout/sidebar/sidebar-nav-item";
 
 // At most four destinations. `comingSoon`: the page isn't built yet —
 // shown disabled instead of linking to a 404. Drop the flag once the

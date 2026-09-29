@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useTranslations } from "use-intl";
 
-import { StatusScreen } from "@/components/shared/status-screen";
+import { StatusScreen } from "@/components/shared/feedback/status-screen";
 import { Button } from "@/components/ui/button";
 
 interface RouteErrorProps {

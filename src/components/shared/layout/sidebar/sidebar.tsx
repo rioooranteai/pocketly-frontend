@@ -4,11 +4,11 @@ import { Wallet } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
-import { AccountMenu } from "@/components/shared/sidebar/account-menu";
-import { BuyAction } from "@/components/shared/sidebar/buy-action";
-import { SidebarAvatar } from "@/components/shared/sidebar/sidebar-avatar";
-import { SidebarCollapseToggle } from "@/components/shared/sidebar/sidebar-collapse-toggle";
-import { SidebarNav } from "@/components/shared/sidebar/sidebar-nav";
+import { AccountMenu } from "@/components/shared/layout/sidebar/account-menu";
+import { BuyAction } from "@/components/shared/layout/sidebar/buy-action";
+import { SidebarAvatar } from "@/components/shared/layout/sidebar/sidebar-avatar";
+import { SidebarCollapseToggle } from "@/components/shared/layout/sidebar/sidebar-collapse-toggle";
+import { SidebarNav } from "@/components/shared/layout/sidebar/sidebar-nav";
 
 /**
  * Sidebar — fixed dark theme regardless of app color mode.

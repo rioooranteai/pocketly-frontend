@@ -1,4 +1,4 @@
-import { NotFoundScreen } from "@/components/shared/not-found-screen";
+import { NotFoundScreen } from "@/components/shared/feedback/not-found-screen";
 
 /**
  * 404 for unmatched URLs. Sits outside the (app) group because it can't

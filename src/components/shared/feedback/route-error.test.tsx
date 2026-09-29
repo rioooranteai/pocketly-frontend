@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RouteError } from "@/components/shared/route-error";
+import { RouteError } from "@/components/shared/feedback/route-error";
 import { renderWithIntl } from "@/lib/i18n/testing";
 
 afterEach(() => {

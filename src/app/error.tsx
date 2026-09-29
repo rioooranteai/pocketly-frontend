@@ -1,6 +1,6 @@
 "use client";
 
-import { RouteError } from "@/components/shared/route-error";
+import { RouteError } from "@/components/shared/feedback/route-error";
 import { ROUTES } from "@/lib/constants";
 
 /** Catches render errors outside the app shell (auth pages, root redirects). */

@@ -1,6 +1,6 @@
 "use client";
 
-import { RouteError } from "@/components/shared/route-error";
+import { RouteError } from "@/components/shared/feedback/route-error";
 import { ROUTES } from "@/lib/constants";
 
 /** Renders inside the app shell, so the sidebar stays usable after a crash. */

@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Sidebar } from "@/components/shared/sidebar/sidebar";
+import { Sidebar } from "@/components/shared/layout/sidebar/sidebar";
 import { cn } from "@/lib/utils";
 
 /** Top bar for small screens; the menu opens the sidebar as a drawer. */

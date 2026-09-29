@@ -2,7 +2,7 @@
 
 import { useTranslations } from "use-intl";
 
-import { DocumentTitle } from "@/components/shared/document-title";
+import { DocumentTitle } from "@/components/shared/i18n/document-title";
 
 export function DashboardHeader() {
   const t = useTranslations("dashboard");

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { FieldError } from "@/components/ui/field-error";
-import { DocumentTitle } from "@/components/shared/document-title";
+import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { useLogin } from "@/features/auth/hooks/use-auth-mutations";
 import {
   createLoginSchema,

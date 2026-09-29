@@ -1,7 +1,7 @@
 import { Languages, LogOut, User } from "lucide-react";
 import { useTranslations } from "use-intl";
 
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { LanguageSwitcher } from "@/components/shared/i18n/language-switcher";
 import { cn } from "@/lib/utils";
 import { endSession } from "@/stores/auth";
 

@@ -10,7 +10,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ConfirmDialog } from "@/components/shared/feedback/confirm-dialog";
 import { TransactionDetailView } from "@/features/transactions/components/transaction-detail-view";
 import { TransactionFieldsForm } from "@/features/transactions/components/transaction-fields-form";
 import {

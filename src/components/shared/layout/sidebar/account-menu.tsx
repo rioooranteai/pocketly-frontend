@@ -4,8 +4,8 @@ import { useTranslations } from "use-intl";
 
 import { cn, getInitials } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
-import { AccountMenuPanel } from "@/components/shared/sidebar/account-menu-panel";
-import { AVATAR_CLASS } from "@/components/shared/sidebar/sidebar-avatar";
+import { AccountMenuPanel } from "@/components/shared/layout/sidebar/account-menu-panel";
+import { AVATAR_CLASS } from "@/components/shared/layout/sidebar/sidebar-avatar";
 
 /**
  * The account button at the foot of the sidebar and the small popup it

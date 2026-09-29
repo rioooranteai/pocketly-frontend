@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "use-intl";
 
-import { DocumentTitle } from "@/components/shared/document-title";
-import { TopBar } from "@/components/shared/top-bar";
+import { DocumentTitle } from "@/components/shared/i18n/document-title";
+import { TopBar } from "@/components/shared/layout/top-bar";
 import { Button } from "@/components/ui/button";
 import { AllowanceBanner } from "@/features/home/components/allowance-banner";
 import { HealthPanel } from "@/features/home/components/health-panel";

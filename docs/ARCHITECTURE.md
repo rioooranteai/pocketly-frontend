@@ -46,22 +46,31 @@ src/
 │   │   ├── label.tsx
 │   │   ├── dialog.tsx
 │   │   └── sheet.tsx             # Side panel (Radix Dialog docked to an edge)
-│   └── shared/                   # App-wide composite components
-│       ├── auth-guard.tsx
-│       ├── confirm-dialog.tsx
-│       ├── mobile-nav.tsx        # Top bar + sidebar drawer below lg
-│       ├── sidebar/
-│       │   ├── sidebar.tsx       # Shell — variant: rail (desktop) | drawer
-│       │   ├── sidebar-nav.tsx   # NAV_ITEMS (max. 4) + the nav list
-│       │   ├── sidebar-nav-item.tsx
-│       │   ├── sidebar-collapse-toggle.tsx
-│       │   ├── sidebar-avatar.tsx
-│       │   ├── buy-action.tsx    # "Mau beli sesuatu?" (global action)
-│       │   ├── account-menu.tsx  # Account button + open/close state
-│       │   └── account-menu-panel.tsx # Profil · Bahasa · Keluar
-│       ├── i18n-provider.tsx     # IntlProvider for the saved language
-│       ├── language-switcher.tsx # Segmented ID | EN toggle
-│       └── document-title.tsx    # Translated <title> per page
+│   └── shared/                   # App-wide composite components, by role
+│       ├── layout/               # The app frame around protected pages
+│       │   ├── mobile-nav.tsx    # Top bar + sidebar drawer below lg
+│       │   ├── top-bar.tsx       # Page header: search + status/user
+│       │   └── sidebar/
+│       │       ├── sidebar.tsx   # Shell — variant: rail (desktop) | drawer
+│       │       ├── sidebar-nav.tsx # NAV_ITEMS (max. 4) + the nav list
+│       │       ├── sidebar-nav-item.tsx
+│       │       ├── sidebar-collapse-toggle.tsx
+│       │       ├── sidebar-avatar.tsx
+│       │       ├── buy-action.tsx # "Mau beli sesuatu?" (global action)
+│       │       ├── account-menu.tsx # Account button + open/close state
+│       │       └── account-menu-panel.tsx # Profil · Bahasa · Keluar
+│       ├── providers/            # Wrappers that gate/feed their children
+│       │   ├── auth-guard.tsx    # Protected pages: token or → /login
+│       │   ├── i18n-provider.tsx # IntlProvider for the saved language
+│       │   └── api-mocking.tsx   # Starts MSW in dummy-data mode (dev)
+│       ├── feedback/             # Full-screen states and confirmations
+│       │   ├── status-screen.tsx # Base layout of the two below
+│       │   ├── not-found-screen.tsx
+│       │   ├── route-error.tsx   # error.tsx boundaries
+│       │   └── confirm-dialog.tsx
+│       └── i18n/
+│           ├── language-switcher.tsx # Segmented ID | EN toggle
+│           └── document-title.tsx    # Translated <title> per page
 │
 ├── features/                     # Feature-based organization
 │   ├── auth/
