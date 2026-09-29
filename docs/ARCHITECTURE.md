@@ -57,7 +57,7 @@ src/
 │       │       ├── sidebar-collapse-toggle.tsx
 │       │       ├── sidebar-avatar.tsx
 │       │       ├── buy-action.tsx # "Mau beli sesuatu?" (global action)
-│       │       ├── account-menu.tsx # Account button + open/close state
+│       │       ├── account-menu.tsx # Gear button (rail) + popup state
 │       │       └── account-menu-panel.tsx # Profil · Bahasa · Keluar
 │       ├── providers/            # Wrappers that gate/feed their children
 │       │   ├── auth-guard.tsx    # Protected pages: token or → /login

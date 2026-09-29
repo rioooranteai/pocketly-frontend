@@ -1,28 +1,21 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronsUpDown } from "lucide-react";
+import { Settings } from "lucide-react";
 import { useTranslations } from "use-intl";
 
-import { cn, getInitials } from "@/lib/utils";
-import { useAuthStore } from "@/stores/auth";
+import { cn } from "@/lib/utils";
 import { AccountMenuPanel } from "@/components/shared/layout/sidebar/account-menu-panel";
-import { AVATAR_CLASS } from "@/components/shared/layout/sidebar/sidebar-avatar";
 
 /**
- * The account button at the foot of the sidebar and the small popup it
- * opens: Profil · Bahasa · Keluar. These used to be separate rail icons;
- * gathering them here leaves the sidebar with one job — getting around.
- *
- * `variant="row"`: name + email, the popup opens upward over the panel.
- * `variant="icon"`: avatar only (collapsed rail), it opens to the right.
+ * The settings (gear) button in the rail, just above the avatar, and the
+ * small popup it opens: Profil · Bahasa · Keluar. It opens to the right
+ * of the rail, over the panel when that is open.
  */
-export function AccountMenu({ variant }: { variant: "row" | "icon" }) {
+export function AccountMenu() {
   const t = useTranslations("nav");
-  const user = useAuthStore((s) => s.user);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const isIcon = variant === "icon";
 
   // Close on a click outside or Escape, the way any popup is expected to.
   useEffect(() => {
@@ -55,49 +48,28 @@ export function AccountMenu({ variant }: { variant: "row" | "icon" }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={isIcon ? t("accountMenu") : undefined}
-        title={isIcon ? user?.name : undefined}
+        aria-label={t("accountMenu")}
+        title={t("accountMenu")}
         className={cn(
-          "flex items-center text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-          isIcon
-            ? cn(AVATAR_CLASS, "hover:bg-white/15")
-            : cn(
-                "h-[52px] w-full gap-2.5 rounded-xl pr-2 pl-1 text-left hover:bg-sidebar-accent",
-                open && "bg-sidebar-accent"
-              )
+          "flex h-10 w-10 items-center justify-center rounded-full transition-colors",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+          open
+            ? "bg-sidebar-accent text-white"
+            : "text-sidebar-foreground hover:bg-white/5 hover:text-white"
         )}
       >
-        {isIcon ? (
-          getInitials(user?.name)
-        ) : (
-          <>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-sm font-semibold">
-                {user?.name}
-              </span>
-              <span className="truncate text-xs text-sidebar-foreground">
-                {user?.email}
-              </span>
-            </span>
-            <ChevronsUpDown
-              size={16}
-              aria-hidden="true"
-              className="shrink-0 text-sidebar-foreground"
-            />
-          </>
-        )}
+        <Settings size={19} aria-hidden="true" />
       </button>
 
       {/* After the trigger in the DOM, so Tab moves from the button into
-          the popup; where it shows is up to the absolute positioning. */}
+          the popup; where it shows is up to the absolute positioning.
+          Width: the mobile drawer clips its content and is only
+          100vw − 32px wide, so on narrow phones the popup gives way
+          (98px = drawer inset + rail up to the popup's left edge). */}
       {open && (
         <AccountMenuPanel
           id={panelId}
-          className={
-            isIcon
-              ? "bottom-0 left-full ml-4 w-[232px]"
-              : "-inset-x-1.5 bottom-full mb-1"
-          }
+          className="bottom-0 left-full ml-3 w-[min(232px,calc(100vw_-_98px))]"
         />
       )}
     </div>

@@ -12,11 +12,11 @@ import { SidebarNav } from "@/components/shared/layout/sidebar/sidebar-nav";
 
 /**
  * Sidebar — fixed dark theme regardless of app color mode.
- * A narrow icon rail on the left (logo on top, avatar at the bottom) and,
- * when expanded, an inset panel with the labeled nav, the one global
- * action ("Mau beli sesuatu?") and the account button. Collapsed: the
- * panel slides away and the nav, the action and the account menu move
- * into the rail.
+ * A narrow icon rail on the left — logo on top; the settings button
+ * (account menu) and the avatar at the bottom — and, when expanded, an
+ * inset panel with the labeled nav and, at its foot, the one global
+ * action ("Mau beli sesuatu?"). Collapsed: the panel slides away and the
+ * nav and the action move into the rail.
  *
  * `variant="drawer"`: rendered inside the mobile menu sheet — always
  * expanded, fills its container, no collapse toggle.
@@ -49,16 +49,9 @@ export function Sidebar({
           {collapsed && <SidebarNav variant="icon" />}
 
           <div className="mt-auto mb-1 flex flex-col items-center gap-3">
-            {collapsed ? (
-              <>
-                <BuyAction variant="icon" />
-                <AccountMenu variant="icon" />
-              </>
-            ) : (
-              // Just a face while the panel is open; the account button
-              // with the menu is in the panel.
-              <SidebarAvatar />
-            )}
+            {collapsed && <BuyAction variant="icon" />}
+            <AccountMenu />
+            <SidebarAvatar />
           </div>
         </div>
 
@@ -88,9 +81,6 @@ export function Sidebar({
 
             <div className="mt-auto">
               <BuyAction variant="row" />
-              <div className="mt-3">
-                <AccountMenu variant="row" />
-              </div>
             </div>
           </div>
         </div>
