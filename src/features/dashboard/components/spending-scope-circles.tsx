@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "use-intl";
 
 import { DashboardCard } from "@/features/dashboard/components/dashboard-card";
-import { cn, formatCompactCurrency, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import type { DashboardScopes } from "@/types/api";
 
 /*
@@ -75,7 +75,7 @@ export function SpendingScopeCircles({ scopes }: { scopes: DashboardScopes }) {
             >
               <p className="text-[11px]">{t(ring.key)}</p>
               <p className="text-sm font-semibold">
-                {formatCompactCurrency(scopes[ring.key], locale)}
+                {formatCurrency(scopes[ring.key], locale)}
               </p>
             </div>
           </div>

@@ -2,7 +2,7 @@ import { MoreVertical } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { getCategoryMeta, useCategoryLabel } from "@/lib/categories";
-import { cn, formatCompactCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import type { HomeBudgetUsage } from "@/types/api";
 
 /** One budget envelope: what it is, and how much of it is already gone. */
@@ -29,8 +29,8 @@ export function BudgetTile({ budget }: { budget: HomeBudgetUsage }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs text-muted-foreground tabular-nums">
           {t("usage", {
-            spent: formatCompactCurrency(budget.spent, locale),
-            limit: formatCompactCurrency(budget.limit, locale),
+            spent: formatCurrency(budget.spent, locale),
+            limit: formatCurrency(budget.limit, locale),
           })}
         </p>
         <p className="truncate text-[15px] font-semibold">{name}</p>

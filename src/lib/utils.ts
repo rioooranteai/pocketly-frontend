@@ -91,6 +91,12 @@ const twMerge = extendTailwindMerge({
         "status-stop-bar",
         "surface-warning",
         "surface-safe",
+        "stat-payday",
+        "stat-payday-foreground",
+        "stat-streak",
+        "stat-streak-foreground",
+        "stat-savings",
+        "stat-savings-foreground",
       ],
     },
   },
@@ -118,23 +124,6 @@ export function formatCurrency(
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-/**
- * Short IDR for chart axes and tight tiles.
- * Example: 3250000 -> "Rp 3,3 jt" (id), "Rp 3.3M" (en)
- */
-export function formatCompactCurrency(
-  amount: number,
-  locale: Locale = DEFAULT_LOCALE
-): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    style: "currency",
-    currency: "IDR",
-    currencyDisplay: "narrowSymbol",
-    notation: "compact",
-    maximumFractionDigits: 1,
   }).format(amount);
 }
 

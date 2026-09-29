@@ -8,32 +8,34 @@ const SURFACES = {
     card: "bg-surface-warning pb-5",
     badge: "text-surface-warning",
     action: "bg-white/35",
-    watermark: "-right-6 top-10",
   },
   safe: {
     card: "bg-surface-safe pb-4",
     badge: "text-surface-safe",
     action: "bg-white/45",
-    watermark: "-right-5 top-8",
   },
 } as const;
 
 /**
  * The "wallet pass" frame shared by the pattern and wishlist cards: a
- * tinted card, a large faint icon behind it, and a header row — dark
- * badge, label, and a ⋮ actions button (disabled until its menu exists).
+ * tinted card, a geometric illustration panel on its right, and a header
+ * row — dark badge, label, and a ⋮ actions button (disabled until its
+ * menu exists). The card positions the `illustration` itself.
+ *
+ * min-h: leaves the illustration room between the header and the bottom
+ * row even where the card is only as tall as its text (phones).
  */
 export function PassCard({
   surface,
   icon: Icon,
-  watermark: Watermark,
+  illustration,
   label,
   actionsLabel,
   children,
 }: {
   surface: keyof typeof SURFACES;
   icon: LucideIcon;
-  watermark: LucideIcon;
+  illustration: ReactNode;
   label: string;
   actionsLabel: string;
   children: ReactNode;
@@ -43,18 +45,11 @@ export function PassCard({
   return (
     <section
       className={cn(
-        "relative flex min-w-0 flex-col overflow-hidden rounded-[20px] px-5 pt-[18px] text-foreground",
+        "relative flex min-h-[244px] min-w-0 flex-col overflow-hidden rounded-[20px] px-5 pt-[18px] text-foreground",
         style.card
       )}
     >
-      <Watermark
-        aria-hidden="true"
-        strokeWidth={1.2}
-        className={cn(
-          "pointer-events-none absolute h-36 w-36 opacity-10",
-          style.watermark
-        )}
-      />
+      {illustration}
 
       <div className="relative flex items-center gap-2.5">
         <span

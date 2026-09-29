@@ -1,13 +1,14 @@
-import { Coffee, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import {
   PassCard,
   PassCardEmpty,
 } from "@/features/home/components/passes/pass-card";
+import { PatternIllustration } from "@/features/home/components/passes/pattern-illustration";
 import { formatShortDate } from "@/features/home/utils";
 import { useCategoryLabel } from "@/lib/categories";
-import { formatCompactCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import type { HomePattern } from "@/types/api";
 
 /**
@@ -24,7 +25,10 @@ export function PatternCard({ pattern }: { pattern: HomePattern | null }) {
     <PassCard
       surface="warning"
       icon={TrendingUp}
-      watermark={Coffee}
+      // Between the header row and the "Kalau lanjut" row.
+      illustration={
+        <PatternIllustration className="-right-2 top-[54px] bottom-[68px]" />
+      }
       label={t("label")}
       actionsLabel={t("actions")}
     >
@@ -38,8 +42,8 @@ export function PatternCard({ pattern }: { pattern: HomePattern | null }) {
           </p>
           <p className="relative mt-1 text-[13px] text-foreground/70">
             {t("comparison", {
-              current: formatCompactCurrency(pattern.current_amount, locale),
-              usual: formatCompactCurrency(pattern.usual_amount, locale),
+              current: formatCurrency(pattern.current_amount, locale),
+              usual: formatCurrency(pattern.usual_amount, locale),
             })}
           </p>
 

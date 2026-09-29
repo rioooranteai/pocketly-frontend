@@ -18,7 +18,11 @@ export function TopBarUser() {
         <p className="truncate text-sm font-semibold text-foreground">
           {user.name}
         </p>
-        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+        {/* normal-case: emails keep their exact casing (see the trial
+            capitalize rule in globals.css). */}
+        <p className="truncate text-xs text-muted-foreground normal-case">
+          {user.email}
+        </p>
       </div>
     </div>
   );

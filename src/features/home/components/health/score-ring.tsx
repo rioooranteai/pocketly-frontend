@@ -20,7 +20,9 @@ export function ScoreRing({
   const style = STATUS_STYLE[status];
 
   return (
-    <div className="relative h-22 w-22 shrink-0">
+    // 160px. The SVG scales through its viewBox, so the ring and its
+    // stroke follow the box; only the text inside needs its own sizes.
+    <div className="relative h-40 w-40 shrink-0">
       <svg aria-hidden="true" viewBox="0 0 120 120" className="h-full w-full">
         <circle
           cx="60"
@@ -50,17 +52,19 @@ export function ScoreRing({
         aria-hidden="true"
         className="absolute inset-0 flex flex-col items-center justify-center"
       >
-        <span className="text-2xl leading-none font-semibold tabular-nums">
+        <span className="text-[44px] leading-none font-semibold tracking-tight tabular-nums">
           {score}
         </span>
-        <span className="mt-0.5 text-[10px] text-muted-foreground">
+        <span className="mt-1.5 text-[13px] text-muted-foreground">
           {t("scoreOf")}
         </span>
       </div>
 
+      {/* Sits on the ring's top-right shoulder (≈45°). The box corner
+          itself is empty space at this size, so the badge moves in a bit. */}
       <span
         className={cn(
-          "absolute -top-0.5 -right-1.5 flex h-[22px] items-center rounded-full px-2.5 text-[11px] font-bold shadow-[0_0_0_3px_var(--card)]",
+          "absolute top-2 -right-1 flex h-[26px] items-center rounded-full px-3 text-xs font-bold shadow-[0_0_0_3px_var(--card)]",
           style.pill
         )}
       >

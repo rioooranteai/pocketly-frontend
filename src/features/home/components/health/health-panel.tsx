@@ -41,19 +41,25 @@ export function HealthPanel({
         </p>
       </div>
 
-      <div className="mt-4 flex justify-between gap-2 border-t border-border px-3 pt-4">
+      {/* Three equal columns, each centred: the figures sit at the same
+          spots whatever their width ("27" vs "62%"), which justify-between
+          plus side padding can't promise. */}
+      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-6">
         <StatFigure
           icon={CalendarDays}
+          tone="payday"
           value={String(health.days_to_payday)}
           label={t("stats.payday")}
         />
         <StatFigure
           icon={Flame}
+          tone="streak"
           value={String(health.days_within_limit)}
           label={t("stats.withinLimit")}
         />
         <StatFigure
           icon={Target}
+          tone="savings"
           value={`${health.savings_progress}%`}
           label={t("stats.savings")}
         />

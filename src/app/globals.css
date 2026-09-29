@@ -120,6 +120,17 @@
   --surface-warning: #f4be55;
   --surface-safe: #cde8d8;
 
+  /* The three figures under the health score, one hue each — kept apart
+     from the category colours (the bill list sits right below) and from
+     the status colours (which mean Aman / Waspada / Stop). Icon on its
+     tint >= 4.5:1. */
+  --stat-payday: #e0e9fb;
+  --stat-payday-foreground: #2f5aa8;
+  --stat-streak: #fde3cf;
+  --stat-streak-foreground: #a54614;
+  --stat-savings: #d5efec;
+  --stat-savings-foreground: #17706a;
+
   /* Button dark variant */
   --btn-dark: #1a1a1a;
   --btn-dark-hover: #3a3a3a;
@@ -221,6 +232,12 @@
 
   --color-surface-warning: var(--surface-warning);
   --color-surface-safe: var(--surface-safe);
+  --color-stat-payday: var(--stat-payday);
+  --color-stat-payday-foreground: var(--stat-payday-foreground);
+  --color-stat-streak: var(--stat-streak);
+  --color-stat-streak-foreground: var(--stat-streak-foreground);
+  --color-stat-savings: var(--stat-savings);
+  --color-stat-savings-foreground: var(--stat-savings-foreground);
 
   --color-btn-dark: var(--btn-dark);
   --color-btn-dark-hover: var(--btn-dark-hover);
@@ -230,13 +247,34 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 0.5rem);
 
-  --font-sans: var(--font-roboto);
+  --font-sans: var(--font-google-sans);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * TRIAL (2026-09-30): Capitalize Each Word on every UI text, to see how it
+ * looks. Delete this block to go back to the catalog's own casing.
+ * - Browsers give button/select `text-transform: none`, so they're told
+ *   to inherit it here.
+ * - What the user types (input/textarea) keeps its real casing, or the
+ *   field would show "Kopi" while saving "kopi"; placeholders do follow.
+ * - Text that must stay exact (emails) opts out with `normal-case`.
+ */
+body {
+  text-transform: capitalize;
+}
+button,
+select {
+  text-transform: inherit;
+}
+input::placeholder,
+textarea::placeholder {
+  text-transform: capitalize;
 }
 
 /* Auth page transition */
@@ -268,6 +306,7 @@ body {
     both;
   --animate-sheet-out-left: sheet-out-left 0.25s cubic-bezier(0.4, 0, 1, 1) both;
   --animate-content-in: content-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-drift: drift 7s ease-in-out infinite;
 
   @keyframes overlay-in {
     from {
@@ -307,6 +346,18 @@ body {
     from {
       opacity: 0;
       transform: translateY(12px);
+    }
+  }
+
+  /* Slow float for decorative motifs. Moves `translate`, not `transform`,
+     so it stacks with a motif's own `rotate-*` instead of replacing it. */
+  @keyframes drift {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -6px;
     }
   }
 }

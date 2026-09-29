@@ -1,10 +1,11 @@
-import { ArrowRight, Bookmark, ShoppingBag } from "lucide-react";
+import { ArrowRight, Bookmark } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import {
   PassCard,
   PassCardEmpty,
 } from "@/features/home/components/passes/pass-card";
+import { WishlistIllustration } from "@/features/home/components/passes/wishlist-illustration";
 import { daysUntil, formatShortDate } from "@/features/home/utils";
 import { formatCurrency } from "@/lib/utils";
 import type { HomeWishlist } from "@/types/api";
@@ -23,7 +24,10 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
     <PassCard
       surface="safe"
       icon={Bookmark}
-      watermark={ShoppingBag}
+      // Between the header row and the "Dicek lagi" box.
+      illustration={
+        <WishlistIllustration className="-right-2 top-[54px] bottom-[80px]" />
+      }
       label={t("label", { count: wishlist.total })}
       actionsLabel={t("actions")}
     >
