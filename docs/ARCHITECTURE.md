@@ -89,7 +89,19 @@ src/
 │   │   ├── schemas.ts            # zod form validation
 │   │   ├── types.ts              # Form-side types
 │   │   └── utils.ts              # Form <-> API payload mapping
-│   └── dashboard/
+│   ├── home/                     # Beranda (served at /dashboard)
+│   │   ├── components/           # home-view (layout), skeleton, error,
+│   │   │   │                     # status-pill, then one folder per section:
+│   │   │   ├── allowance/        # Banner: verdict, reason, progress pill
+│   │   │   ├── budgets/          # Top 3 budgets card + tiles
+│   │   │   ├── passes/           # Pattern + wishlist ("wallet pass" cards)
+│   │   │   └── health/           # Score ring, figures, upcoming bills
+│   │   ├── hooks/                # use-home (?status= preview in mock mode)
+│   │   ├── api.ts                # GET /home (proposed; mock mode only)
+│   │   ├── query-keys.ts         # homeKeys factory
+│   │   ├── status.ts             # Status colours + level → band guard
+│   │   └── utils.ts              # Percent, dates, ring, greeting
+│   └── dashboard/                # Old charts — moving to Laporan
 │       ├── components/           # Widgets, general → specific (see
 │       │                         # dashboard-view.tsx for the grid order)
 │       ├── hooks/                # use-dashboard

@@ -24,6 +24,8 @@
   --primary: #e8684a;
   --primary-hover: #d65a3d;
   --primary-foreground: #ffffff;
+  /* Coral for small text on white/cream — passes 4.5:1 where --primary doesn't */
+  --primary-strong: #c9502f;
 
   --secondary: #ece6df;
   --secondary-foreground: #1a1a1a;
@@ -135,6 +137,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);

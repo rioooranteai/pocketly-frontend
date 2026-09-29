@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl";
 
-import { BillRow } from "@/features/home/components/bill-row";
+import { BillRow } from "@/features/home/components/health/bill-row";
 import type { HomeBill } from "@/types/api";
 
 /**

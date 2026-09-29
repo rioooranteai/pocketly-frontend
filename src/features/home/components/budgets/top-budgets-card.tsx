@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl";
 
-import { BudgetTile } from "@/features/home/components/budget-tile";
+import { BudgetTile } from "@/features/home/components/budgets/budget-tile";
 import type { HomeBudgetUsage } from "@/types/api";
 
 /**
@@ -14,10 +14,11 @@ export function TopBudgetsCard({ budgets }: { budgets: HomeBudgetUsage[] }) {
     <section className="min-w-0 rounded-[20px] bg-card px-5 pt-4 pb-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold">{t("title")}</h2>
+        {/* Leads to the budgets page (Rencana), which isn't built yet. */}
         <button
           type="button"
           disabled
-          className="text-[13px] font-medium text-primary"
+          className="text-[13px] font-medium text-primary-strong"
         >
           {t("viewAll")}
         </button>

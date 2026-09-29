@@ -23,6 +23,7 @@ const twMerge = extendTailwindMerge({
         "primary",
         "primary-hover",
         "primary-foreground",
+        "primary-strong",
         "secondary",
         "secondary-foreground",
         "muted",

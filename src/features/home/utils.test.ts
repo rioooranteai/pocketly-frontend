@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { STATUS_OF_LEVEL } from "@/features/home/status";
+import { STATUS_OF_LEVEL, headlineLevel } from "@/features/home/status";
 import {
   daysUntil,
   formatDueDate,
@@ -18,6 +18,19 @@ describe("STATUS_OF_LEVEL", () => {
     expect(STATUS_OF_LEVEL.tight).toBe("warning");
     expect(STATUS_OF_LEVEL.short).toBe("stop");
     expect(STATUS_OF_LEVEL.empty).toBe("stop");
+  });
+});
+
+describe("headlineLevel", () => {
+  it("keeps a level that belongs to the status's band", () => {
+    expect(headlineLevel("safe", "enough")).toBe("enough");
+    expect(headlineLevel("stop", "empty")).toBe("empty");
+  });
+
+  it("falls back to the band's default when the two disagree", () => {
+    expect(headlineLevel("safe", "empty")).toBe("healthy");
+    expect(headlineLevel("warning", "healthy")).toBe("tight");
+    expect(headlineLevel("stop", "tight")).toBe("short");
   });
 });
 

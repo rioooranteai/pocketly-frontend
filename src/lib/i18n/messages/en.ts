@@ -355,8 +355,7 @@ export const en: Messages = {
     },
     wishlist: {
       label: "Wishlist · {count, plural, one {# item} other {# items}}",
-      from: "TODAY",
-      to: "{date}",
+      from: "Today",
       item: "{name} · {amount}",
       recheckLabel: "Checked again",
       recheckValue: "On payday",

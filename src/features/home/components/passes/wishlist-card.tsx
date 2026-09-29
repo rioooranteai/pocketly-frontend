@@ -1,6 +1,10 @@
-import { ArrowRight, Bookmark, MoreVertical, ShoppingBag } from "lucide-react";
+import { ArrowRight, Bookmark, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
+import {
+  PassCard,
+  PassCardEmpty,
+} from "@/features/home/components/passes/pass-card";
 import { daysUntil, formatShortDate } from "@/features/home/utils";
 import { formatCurrency } from "@/lib/utils";
 import type { HomeWishlist } from "@/types/api";
@@ -16,41 +20,21 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
   const next = wishlist.next;
 
   return (
-    <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-surface-safe px-5 pt-4 pb-4 text-foreground">
-      <ShoppingBag
-        aria-hidden="true"
-        strokeWidth={1.2}
-        className="pointer-events-none absolute -right-5 top-8 h-36 w-36 opacity-10"
-      />
-
-      <div className="relative flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-btn-dark text-surface-safe"
-        >
-          <Bookmark size={15} />
-        </span>
-        <span className="flex-1 text-[13px] font-semibold">
-          {t("label", { count: wishlist.total })}
-        </span>
-        <button
-          type="button"
-          disabled
-          aria-label={t("actions")}
-          className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-white/45"
-        >
-          <MoreVertical size={16} aria-hidden="true" />
-        </button>
-      </div>
-
+    <PassCard
+      surface="safe"
+      icon={Bookmark}
+      watermark={ShoppingBag}
+      label={t("label", { count: wishlist.total })}
+      actionsLabel={t("actions")}
+    >
       {next ? (
         <>
-          <p className="relative mt-3 flex items-center gap-2.5 text-2xl font-bold tracking-tight">
+          {/* Upper case is styling, so the catalog keeps normal case and
+              screen readers don't spell the words out letter by letter. */}
+          <p className="relative mt-3 flex items-center gap-2.5 text-2xl font-bold tracking-tight uppercase">
             {t("from")}
             <ArrowRight aria-hidden="true" size={22} strokeWidth={2.2} />
-            <span className="uppercase">
-              {t("to", { date: formatShortDate(next.recheck_date, locale) })}
-            </span>
+            {formatShortDate(next.recheck_date, locale)}
           </p>
           <p className="relative mt-0.5 text-[13px] text-foreground/70">
             {t("item", {
@@ -81,15 +65,8 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
           </div>
         </>
       ) : (
-        <div className="relative mt-3">
-          <p className="text-[22px] leading-tight font-bold tracking-tight">
-            {t("empty")}
-          </p>
-          <p className="mt-1 text-[13px] text-foreground/70">
-            {t("emptyHint")}
-          </p>
-        </div>
+        <PassCardEmpty title={t("empty")} hint={t("emptyHint")} />
       )}
-    </section>
+    </PassCard>
   );
 }

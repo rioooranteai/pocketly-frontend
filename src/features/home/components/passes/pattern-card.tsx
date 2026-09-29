@@ -1,6 +1,10 @@
-import { Coffee, MoreVertical, TrendingUp } from "lucide-react";
+import { Coffee, TrendingUp } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
+import {
+  PassCard,
+  PassCardEmpty,
+} from "@/features/home/components/passes/pass-card";
 import { formatShortDate } from "@/features/home/utils";
 import { useCategoryLabel } from "@/lib/categories";
 import { formatCompactCurrency } from "@/lib/utils";
@@ -17,31 +21,13 @@ export function PatternCard({ pattern }: { pattern: HomePattern | null }) {
   const categoryLabel = useCategoryLabel();
 
   return (
-    <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-surface-warning px-5 pt-4 pb-5 text-foreground">
-      <Coffee
-        aria-hidden="true"
-        strokeWidth={1.2}
-        className="pointer-events-none absolute -right-6 top-10 h-36 w-36 opacity-10"
-      />
-
-      <div className="relative flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-btn-dark text-surface-warning"
-        >
-          <TrendingUp size={16} />
-        </span>
-        <span className="flex-1 text-[13px] font-semibold">{t("label")}</span>
-        <button
-          type="button"
-          disabled
-          aria-label={t("actions")}
-          className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-white/35"
-        >
-          <MoreVertical size={16} aria-hidden="true" />
-        </button>
-      </div>
-
+    <PassCard
+      surface="warning"
+      icon={TrendingUp}
+      watermark={Coffee}
+      label={t("label")}
+      actionsLabel={t("actions")}
+    >
       {pattern ? (
         <>
           <p className="relative mt-3.5 text-[26px] leading-tight font-bold tracking-tight">
@@ -67,6 +53,7 @@ export function PatternCard({ pattern }: { pattern: HomePattern | null }) {
                 })}
               </p>
             </div>
+            {/* Setting a limit needs the budgets page (Rencana). */}
             <button
               type="button"
               disabled
@@ -77,15 +64,8 @@ export function PatternCard({ pattern }: { pattern: HomePattern | null }) {
           </div>
         </>
       ) : (
-        <div className="relative mt-3.5">
-          <p className="text-[22px] leading-tight font-bold tracking-tight">
-            {t("empty")}
-          </p>
-          <p className="mt-1 text-[13px] text-foreground/70">
-            {t("emptyHint")}
-          </p>
-        </div>
+        <PassCardEmpty title={t("empty")} hint={t("emptyHint")} />
       )}
-    </section>
+    </PassCard>
   );
 }

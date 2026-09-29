@@ -1,7 +1,7 @@
 import { MoreVertical } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { CATEGORY_META, useCategoryLabel } from "@/lib/categories";
+import { getCategoryMeta, useCategoryLabel } from "@/lib/categories";
 import { cn, formatCompactCurrency } from "@/lib/utils";
 import type { HomeBudgetUsage } from "@/types/api";
 
@@ -10,8 +10,9 @@ export function BudgetTile({ budget }: { budget: HomeBudgetUsage }) {
   const t = useTranslations("home.budgets");
   const locale = useLocale();
   const categoryLabel = useCategoryLabel();
-  const meta = CATEGORY_META[budget.category];
-  const Icon = meta.icon;
+  // getCategoryMeta, not CATEGORY_META[…]: an unexpected category from
+  // the server gets the "others" look instead of crashing the page.
+  const { icon: Icon, tileClassName } = getCategoryMeta(budget.category);
   const name = categoryLabel(budget.category);
 
   return (
@@ -20,7 +21,7 @@ export function BudgetTile({ budget }: { budget: HomeBudgetUsage }) {
         aria-hidden="true"
         className={cn(
           "flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]",
-          meta.tileClassName
+          tileClassName
         )}
       >
         <Icon size={19} />
@@ -34,6 +35,7 @@ export function BudgetTile({ budget }: { budget: HomeBudgetUsage }) {
         </p>
         <p className="truncate text-[15px] font-semibold">{name}</p>
       </div>
+      {/* Per-budget actions come with the budgets page (Rencana). */}
       <button
         type="button"
         disabled

@@ -2,19 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle } from "lucide-react";
 import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
-import { Button } from "@/components/ui/button";
-import { AllowanceBanner } from "@/features/home/components/allowance-banner";
-import { HealthPanel } from "@/features/home/components/health-panel";
+import { AllowanceBanner } from "@/features/home/components/allowance/allowance-banner";
+import { TopBudgetsCard } from "@/features/home/components/budgets/top-budgets-card";
+import { HealthPanel } from "@/features/home/components/health/health-panel";
+import { HomeError } from "@/features/home/components/home-error";
 import { HomeSkeleton } from "@/features/home/components/home-skeleton";
-import { PatternCard } from "@/features/home/components/pattern-card";
+import { PatternCard } from "@/features/home/components/passes/pattern-card";
+import { WishlistCard } from "@/features/home/components/passes/wishlist-card";
 import { StatusPill } from "@/features/home/components/status-pill";
-import { TopBudgetsCard } from "@/features/home/components/top-budgets-card";
-import { WishlistCard } from "@/features/home/components/wishlist-card";
 import { useHome } from "@/features/home/hooks/use-home";
 import { ROUTES } from "@/lib/constants";
 
@@ -26,9 +25,19 @@ import { ROUTES } from "@/lib/constants";
 export function HomeView() {
   const { data, isLoading, isError, refetch } = useHome();
   const t = useTranslations("home");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const [search, setSearch] = useState("");
+
+  // Beranda has nothing of its own to search, so Enter hands the query
+  // to the transaction list, which does. An empty query just opens it.
+  function openSearch() {
+    const query = search.trim();
+    router.push(
+      query
+        ? `${ROUTES.TRANSACTIONS.LIST}?q=${encodeURIComponent(query)}`
+        : ROUTES.TRANSACTIONS.LIST
+    );
+  }
 
   return (
     // min-h-full + flex-1 content: the tall card always reaches the
@@ -39,27 +48,12 @@ export function HomeView() {
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder={t("searchPlaceholder")}
-        // Beranda has nothing of its own to search, so Enter hands the
-        // query to the transaction list, which does.
-        onSubmit={() =>
-          router.push(
-            `${ROUTES.TRANSACTIONS.LIST}?q=${encodeURIComponent(search.trim())}`
-          )
-        }
+        onSubmit={openSearch}
         right={data ? <StatusPill status={data.allowance.status} /> : undefined}
       />
 
       {isError ? (
-        <div
-          role="alert"
-          className="flex flex-col items-center gap-3 rounded-[20px] bg-card px-6 py-12 text-center"
-        >
-          <AlertCircle className="text-expense" aria-hidden="true" />
-          <p className="text-sm text-foreground">{t("loadFailed")}</p>
-          <Button variant="outline" size="sm" onClick={() => void refetch()}>
-            {tCommon("tryAgain")}
-          </Button>
-        </div>
+        <HomeError onRetry={() => void refetch()} />
       ) : isLoading || !data ? (
         <HomeSkeleton />
       ) : (

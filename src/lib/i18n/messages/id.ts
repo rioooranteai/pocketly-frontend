@@ -362,8 +362,7 @@ export const id = {
     },
     wishlist: {
       label: "Wishlist · {count, plural, other {# barang}}",
-      from: "HARI INI",
-      to: "{date}",
+      from: "Hari ini",
       item: "{name} · {amount}",
       recheckLabel: "Dicek lagi",
       recheckValue: "Saat gajian",

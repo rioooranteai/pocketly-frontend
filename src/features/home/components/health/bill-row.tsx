@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "use-intl";
 
 import { daysUntil, formatDueDate } from "@/features/home/utils";
-import { CATEGORY_META } from "@/lib/categories";
+import { getCategoryMeta } from "@/lib/categories";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { HomeBill } from "@/types/api";
 
@@ -9,8 +9,8 @@ import type { HomeBill } from "@/types/api";
 export function BillRow({ bill }: { bill: HomeBill }) {
   const t = useTranslations("home.bills");
   const locale = useLocale();
-  const meta = CATEGORY_META[bill.category];
-  const Icon = meta.icon;
+  // Safe for a category this client doesn't know (see BudgetTile).
+  const { icon: Icon, tileClassName } = getCategoryMeta(bill.category);
 
   const days = daysUntil(bill.due_date);
   const left =
@@ -26,7 +26,7 @@ export function BillRow({ bill }: { bill: HomeBill }) {
         aria-hidden="true"
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
-          meta.tileClassName
+          tileClassName
         )}
       >
         <Icon size={17} />
