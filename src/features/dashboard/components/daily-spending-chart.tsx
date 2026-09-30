@@ -18,7 +18,7 @@ import {
   DashboardCard,
 } from "@/features/dashboard/components/dashboard-card";
 import { formatDayLong, parseLocalDate } from "@/features/dashboard/utils";
-import { formatCompactCurrency, formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import type { DailyTotal } from "@/types/api";
 
 const DAYS_SHOWN = 14;
@@ -87,13 +87,11 @@ export function DailySpendingChart({
               dy={6}
             />
             <YAxis
-              width={72}
+              width={96}
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}
-              tickFormatter={(value: number) =>
-                formatCompactCurrency(value, locale)
-              }
+              tickFormatter={(value: number) => formatCurrency(value, locale)}
             />
             <Tooltip
               cursor={{ fill: "var(--muted)", opacity: 0.6 }}

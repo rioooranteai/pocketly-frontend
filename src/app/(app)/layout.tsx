@@ -1,6 +1,6 @@
-import { Sidebar } from "@/components/shared/sidebar";
-import { MobileNav } from "@/components/shared/mobile-nav";
-import { AuthGuard } from "@/components/shared/auth-guard";
+import { Sidebar } from "@/components/shared/layout/sidebar/sidebar";
+import { MobileNav } from "@/components/shared/layout/mobile-nav";
+import { AuthGuard } from "@/components/shared/providers/auth-guard";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (

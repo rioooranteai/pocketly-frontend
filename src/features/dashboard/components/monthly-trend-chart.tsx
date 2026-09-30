@@ -16,7 +16,7 @@ import {
   DashboardCard,
 } from "@/features/dashboard/components/dashboard-card";
 import { formatMonthLong, formatMonthShort } from "@/features/dashboard/utils";
-import { formatCompactCurrency, formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import type { MonthlyTotal } from "@/types/api";
 
 interface TrendRow {
@@ -54,7 +54,7 @@ export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
             {t("averagePerMonth")}
           </p>
           <p className="text-sm font-semibold text-foreground">
-            {formatCompactCurrency(average, locale)}
+            {formatCurrency(average, locale)}
           </p>
         </div>
       }
@@ -74,13 +74,11 @@ export function MonthlyTrendChart({ trend }: { trend: MonthlyTotal[] }) {
               dy={6}
             />
             <YAxis
-              width={72}
+              width={96}
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}
-              tickFormatter={(value: number) =>
-                formatCompactCurrency(value, locale)
-              }
+              tickFormatter={(value: number) => formatCurrency(value, locale)}
             />
             <Tooltip
               cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }}

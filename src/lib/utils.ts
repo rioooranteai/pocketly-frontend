@@ -23,6 +23,7 @@ const twMerge = extendTailwindMerge({
         "primary",
         "primary-hover",
         "primary-foreground",
+        "primary-strong",
         "secondary",
         "secondary-foreground",
         "muted",
@@ -56,6 +57,7 @@ const twMerge = extendTailwindMerge({
         "sidebar-accent-foreground",
         "sidebar-border",
         "sidebar-ring",
+        "sidebar-destructive",
         "category-food",
         "category-food-foreground",
         "category-transportation",
@@ -72,6 +74,29 @@ const twMerge = extendTailwindMerge({
         "category-others-foreground",
         "btn-dark",
         "btn-dark-hover",
+        "status-safe",
+        "status-safe-tint",
+        "status-safe-strong",
+        "status-safe-hero",
+        "status-safe-bar",
+        "status-warning",
+        "status-warning-tint",
+        "status-warning-strong",
+        "status-warning-hero",
+        "status-warning-bar",
+        "status-stop",
+        "status-stop-tint",
+        "status-stop-strong",
+        "status-stop-hero",
+        "status-stop-bar",
+        "surface-warning",
+        "surface-safe",
+        "stat-payday",
+        "stat-payday-foreground",
+        "stat-streak",
+        "stat-streak-foreground",
+        "stat-savings",
+        "stat-savings-foreground",
       ],
     },
   },
@@ -99,23 +124,6 @@ export function formatCurrency(
     currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-/**
- * Short IDR for chart axes and tight tiles.
- * Example: 3250000 -> "Rp 3,3 jt" (id), "Rp 3.3M" (en)
- */
-export function formatCompactCurrency(
-  amount: number,
-  locale: Locale = DEFAULT_LOCALE
-): string {
-  return new Intl.NumberFormat(INTL_LOCALE[locale], {
-    style: "currency",
-    currency: "IDR",
-    currencyDisplay: "narrowSymbol",
-    notation: "compact",
-    maximumFractionDigits: 1,
   }).format(amount);
 }
 

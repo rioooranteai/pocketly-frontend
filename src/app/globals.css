@@ -24,6 +24,8 @@
   --primary: #e8684a;
   --primary-hover: #d65a3d;
   --primary-foreground: #ffffff;
+  /* Coral for small text on white/cream — passes 4.5:1 where --primary doesn't */
+  --primary-strong: #c9502f;
 
   --secondary: #ece6df;
   --secondary-foreground: #1a1a1a;
@@ -72,6 +74,7 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #2a2a2a;
   --sidebar-ring: #e8684a;
+  --sidebar-destructive: #ff9a9d; /* Log out text on the dark sidebar */
 
   /* Category tiles — tinted fill + icon color (icon passes 4.5:1 on its fill).
      Fills are deep enough to stay distinct on --background, not just --card. */
@@ -90,6 +93,44 @@
   --category-others: #e4ded6;
   --category-others-foreground: #4a4642;
 
+  /* Financial status — Aman / Waspada / Stop. Colour never travels
+     alone: the status word is always shown with it. Each status has a
+     mark (dot), a quiet pill (tint + strong text on that tint), and a
+     loud banner (hero fill + the progress bar drawn on it). */
+  --status-safe: #22a06b;
+  --status-safe-tint: #e3f4ec;
+  --status-safe-strong: #17774f;
+  --status-safe-hero: #1e7a53;
+  --status-safe-bar: #9be7c4;
+
+  --status-warning: #d08a11;
+  --status-warning-tint: #fbefd5;
+  --status-warning-strong: #8a5a00;
+  --status-warning-hero: #a35f0a;
+  --status-warning-bar: #ffd08a;
+
+  --status-stop: #e5484d;
+  --status-stop-tint: #fbe3e4;
+  --status-stop-strong: #b4262c;
+  --status-stop-hero: #c2372e;
+  --status-stop-bar: #ffb3b0;
+
+  /* Full-bleed card fills for the two highlight cards on Beranda.
+     Both carry --foreground text (>= 7:1). */
+  --surface-warning: #f4be55;
+  --surface-safe: #cde8d8;
+
+  /* The three figures under the health score, one hue each — kept apart
+     from the category colours (the bill list sits right below) and from
+     the status colours (which mean Aman / Waspada / Stop). Icon on its
+     tint >= 4.5:1. */
+  --stat-payday: #e0e9fb;
+  --stat-payday-foreground: #2f5aa8;
+  --stat-streak: #fde3cf;
+  --stat-streak-foreground: #a54614;
+  --stat-savings: #d5efec;
+  --stat-savings-foreground: #17706a;
+
   /* Button dark variant */
   --btn-dark: #1a1a1a;
   --btn-dark-hover: #3a3a3a;
@@ -107,6 +148,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -149,6 +191,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-destructive: var(--sidebar-destructive);
 
   --color-category-food: var(--category-food);
   --color-category-food-foreground: var(--category-food-foreground);
@@ -169,6 +212,33 @@
   --color-category-others: var(--category-others);
   --color-category-others-foreground: var(--category-others-foreground);
 
+  --color-status-safe: var(--status-safe);
+  --color-status-safe-tint: var(--status-safe-tint);
+  --color-status-safe-strong: var(--status-safe-strong);
+  --color-status-safe-hero: var(--status-safe-hero);
+  --color-status-safe-bar: var(--status-safe-bar);
+
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-tint: var(--status-warning-tint);
+  --color-status-warning-strong: var(--status-warning-strong);
+  --color-status-warning-hero: var(--status-warning-hero);
+  --color-status-warning-bar: var(--status-warning-bar);
+
+  --color-status-stop: var(--status-stop);
+  --color-status-stop-tint: var(--status-stop-tint);
+  --color-status-stop-strong: var(--status-stop-strong);
+  --color-status-stop-hero: var(--status-stop-hero);
+  --color-status-stop-bar: var(--status-stop-bar);
+
+  --color-surface-warning: var(--surface-warning);
+  --color-surface-safe: var(--surface-safe);
+  --color-stat-payday: var(--stat-payday);
+  --color-stat-payday-foreground: var(--stat-payday-foreground);
+  --color-stat-streak: var(--stat-streak);
+  --color-stat-streak-foreground: var(--stat-streak-foreground);
+  --color-stat-savings: var(--stat-savings);
+  --color-stat-savings-foreground: var(--stat-savings-foreground);
+
   --color-btn-dark: var(--btn-dark);
   --color-btn-dark-hover: var(--btn-dark-hover);
 
@@ -177,13 +247,34 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 0.5rem);
 
-  --font-sans: var(--font-roboto);
+  --font-sans: var(--font-google-sans);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * TRIAL (2026-09-30): Capitalize Each Word on every UI text, to see how it
+ * looks. Delete this block to go back to the catalog's own casing.
+ * - Browsers give button/select `text-transform: none`, so they're told
+ *   to inherit it here.
+ * - What the user types (input/textarea) keeps its real casing, or the
+ *   field would show "Kopi" while saving "kopi"; placeholders do follow.
+ * - Text that must stay exact (emails) opts out with `normal-case`.
+ */
+body {
+  text-transform: capitalize;
+}
+button,
+select {
+  text-transform: inherit;
+}
+input::placeholder,
+textarea::placeholder {
+  text-transform: capitalize;
 }
 
 /* Auth page transition */
@@ -215,6 +306,7 @@ body {
     both;
   --animate-sheet-out-left: sheet-out-left 0.25s cubic-bezier(0.4, 0, 1, 1) both;
   --animate-content-in: content-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-drift: drift 7s ease-in-out infinite;
 
   @keyframes overlay-in {
     from {
@@ -254,6 +346,18 @@ body {
     from {
       opacity: 0;
       transform: translateY(12px);
+    }
+  }
+
+  /* Slow float for decorative motifs. Moves `translate`, not `transform`,
+     so it stacks with a motif's own `rotate-*` instead of replacing it. */
+  @keyframes drift {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -6px;
     }
   }
 }

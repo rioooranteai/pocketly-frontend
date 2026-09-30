@@ -2,6 +2,7 @@ import { delay, http, HttpResponse } from "msw";
 
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
 import { buildDashboardMock } from "@/mocks/dashboard";
+import { buildHomeMock } from "@/mocks/home";
 import { mockDb } from "@/mocks/db";
 import { buildTransaction, TEMPLATES } from "@/mocks/seed";
 import type {
@@ -9,6 +10,7 @@ import type {
   AuthRegisterRequest,
   Category,
   CreateTransactionRequest,
+  FinancialStatus,
   TransactionResponse,
 } from "@/types/api";
 
@@ -172,6 +174,19 @@ export const handlers = [
     const unauthorized = authError(request);
     if (unauthorized) return unauthorized;
     return HttpResponse.json({ data: buildDashboardMock() });
+  }),
+
+  // Proposed endpoint, not in the backend contract yet (see HomeResponse).
+  // `?status=` is a dummy-mode convenience so Beranda can be reviewed in
+  // all three states; the real backend works the status out itself.
+  http.get(api("/home"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const requested = new URL(request.url).searchParams.get("status");
+    const status: FinancialStatus =
+      requested === "warning" || requested === "stop" ? requested : "safe";
+    return HttpResponse.json({ data: buildHomeMock(status) });
   }),
 
   http.get(api("/transactions/:id"), async ({ request, params }) => {

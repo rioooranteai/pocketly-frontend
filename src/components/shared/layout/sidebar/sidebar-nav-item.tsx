@@ -30,7 +30,7 @@ export function SidebarNavItem({
   const className = cn(
     "flex items-center rounded-lg text-sm font-medium transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-    isIcon ? "h-10 w-10 justify-center" : "h-9 w-full gap-2.5 px-2.5",
+    isIcon ? "h-10 w-10 justify-center" : "h-[38px] w-full gap-2.5 px-2.5",
     isActive
       ? "bg-sidebar-accent text-white"
       : "text-sidebar-foreground hover:bg-white/5 hover:text-white",
@@ -42,9 +42,12 @@ export function SidebarNavItem({
     <>
       <Icon
         size={isIcon ? 19 : 17}
+        aria-hidden="true"
         className={cn("shrink-0", isActive && "text-sidebar-primary")}
       />
-      {!isIcon && <span className="truncate">{label}</span>}
+      {/* Icon-only in the rail, but the label stays as screen-reader
+          text — for the disabled <span> too, which can't take aria-label. */}
+      <span className={isIcon ? "sr-only" : "truncate"}>{label}</span>
       {!isIcon && comingSoon && (
         <span className="ml-auto rounded-md bg-sidebar-accent px-1.5 py-0.5 text-[10px] font-semibold text-sidebar-foreground">
           {t("comingSoon")}
@@ -69,7 +72,6 @@ export function SidebarNavItem({
     <Link
       href={href}
       title={isIcon ? label : undefined}
-      aria-label={isIcon ? label : undefined}
       aria-current={isActive ? "page" : undefined}
       className={className}
     >

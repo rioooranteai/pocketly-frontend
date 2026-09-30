@@ -46,15 +46,32 @@ src/
 │   │   ├── label.tsx
 │   │   ├── dialog.tsx
 │   │   └── sheet.tsx             # Side panel (Radix Dialog docked to an edge)
-│   └── shared/                   # App-wide composite components
-│       ├── auth-guard.tsx
-│       ├── confirm-dialog.tsx
-│       ├── mobile-nav.tsx        # Top bar + sidebar drawer below md
-│       ├── sidebar.tsx           # variant: rail (desktop) | drawer (mobile)
-│       ├── sidebar-nav-item.tsx
-│       ├── i18n-provider.tsx     # IntlProvider for the saved language
-│       ├── language-switcher.tsx # Segmented ID | EN toggle
-│       └── document-title.tsx    # Translated <title> per page
+│   └── shared/                   # App-wide composite components, by role
+│       ├── layout/               # The app frame around protected pages
+│       │   ├── mobile-nav.tsx    # Top bar + sidebar drawer below lg
+│       │   ├── top-bar.tsx       # Page header: search + signed-in user
+│       │   ├── top-bar-user.tsx  # Avatar, name, email (same on every page)
+│       │   └── sidebar/
+│       │       ├── sidebar.tsx   # Shell — variant: rail (desktop) | drawer
+│       │       ├── sidebar-nav.tsx # NAV_ITEMS (max. 4) + the nav list
+│       │       ├── sidebar-nav-item.tsx
+│       │       ├── sidebar-collapse-toggle.tsx
+│       │       ├── sidebar-avatar.tsx
+│       │       ├── buy-action.tsx # "Mau beli sesuatu?" (global action)
+│       │       ├── account-menu.tsx # Gear button (rail) + popup state
+│       │       └── account-menu-panel.tsx # Profil · Bahasa · Keluar
+│       ├── providers/            # Wrappers that gate/feed their children
+│       │   ├── auth-guard.tsx    # Protected pages: token or → /login
+│       │   ├── i18n-provider.tsx # IntlProvider for the saved language
+│       │   └── api-mocking.tsx   # Starts MSW in dummy-data mode (dev)
+│       ├── feedback/             # Full-screen states and confirmations
+│       │   ├── status-screen.tsx # Base layout of the two below
+│       │   ├── not-found-screen.tsx
+│       │   ├── route-error.tsx   # error.tsx boundaries
+│       │   └── confirm-dialog.tsx
+│       └── i18n/
+│           ├── language-switcher.tsx # Segmented ID | EN toggle
+│           └── document-title.tsx    # Translated <title> per page
 │
 ├── features/                     # Feature-based organization
 │   ├── auth/
@@ -73,7 +90,19 @@ src/
 │   │   ├── schemas.ts            # zod form validation
 │   │   ├── types.ts              # Form-side types
 │   │   └── utils.ts              # Form <-> API payload mapping
-│   └── dashboard/
+│   ├── home/                     # Beranda (served at /dashboard)
+│   │   ├── components/           # home-view (layout), skeleton, error,
+│   │   │   │                     # then one folder per section:
+│   │   │   ├── allowance/        # Banner: verdict, reason, progress pill
+│   │   │   ├── budgets/          # Top 3 budgets card + tiles
+│   │   │   ├── passes/           # Pattern + wishlist ("wallet pass" cards)
+│   │   │   └── health/           # Score ring, figures, upcoming bills
+│   │   ├── hooks/                # use-home (?status= preview in mock mode)
+│   │   ├── api.ts                # GET /home (proposed; mock mode only)
+│   │   ├── query-keys.ts         # homeKeys factory
+│   │   ├── status.ts             # Status colours + level → band guard
+│   │   └── utils.ts              # Percent, dates, ring, greeting
+│   └── dashboard/                # Old charts — moving to Laporan
 │       ├── components/           # Widgets, general → specific (see
 │       │                         # dashboard-view.tsx for the grid order)
 │       ├── hooks/                # use-dashboard
@@ -272,7 +301,7 @@ Hanya aktif di development; badge "Mode data dummy" tampil di bawah layar.
 ## 🌐 Internationalization (ID / EN)
 
 The UI is fully bilingual — Indonesian (default) and English — switched
-with the ID | EN toggle in the sidebar rail and on the auth pages.
+with the ID | EN toggle in the sidebar's account menu and on the auth pages.
 
 - **Library:** `use-intl` (the core of next-intl), client-side. URLs are the
   same in every language; the choice lives in localStorage

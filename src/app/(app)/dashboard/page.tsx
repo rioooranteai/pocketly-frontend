@@ -1,11 +1,18 @@
-import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
-import { DashboardView } from "@/features/dashboard/components/dashboard-view";
+import { Suspense } from "react";
 
-export default function DashboardPage() {
+import { HomeView } from "@/features/home/components/home-view";
+
+/**
+ * Beranda. Still served at /dashboard so existing links and the sign-in
+ * redirect keep working; the charts that used to live here move to
+ * Laporan (src/features/dashboard).
+ *
+ * Suspense: HomeView reads the URL for its dummy-data state preview.
+ */
+export default function HomePage() {
   return (
-    <div className="space-y-4 pb-24 lg:pb-0">
-      <DashboardHeader />
-      <DashboardView />
-    </div>
+    <Suspense fallback={null}>
+      <HomeView />
+    </Suspense>
   );
 }

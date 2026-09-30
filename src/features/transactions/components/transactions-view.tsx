@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import { Camera, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { DocumentTitle } from "@/components/shared/document-title";
-import { TopBar } from "@/components/shared/top-bar";
+import { DocumentTitle } from "@/components/shared/i18n/document-title";
+import { TopBar } from "@/components/shared/layout/top-bar";
 import { Button } from "@/components/ui/button";
 import {
   AddTransactionModal,

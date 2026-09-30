@@ -4,7 +4,7 @@ import "./globals.css";
 
 import { useEffect } from "react";
 
-import { useSavedLocale } from "@/components/shared/i18n-provider";
+import { useSavedLocale } from "@/components/shared/providers/i18n-provider";
 import { getTranslator } from "@/lib/i18n/translator";
 
 /**

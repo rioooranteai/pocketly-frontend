@@ -4,8 +4,8 @@ import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { useTranslations } from "use-intl";
 
-import { DocumentTitle } from "@/components/shared/document-title";
-import { StatusScreen } from "@/components/shared/status-screen";
+import { DocumentTitle } from "@/components/shared/i18n/document-title";
+import { StatusScreen } from "@/components/shared/feedback/status-screen";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/lib/constants";
 

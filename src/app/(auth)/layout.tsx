@@ -1,5 +1,5 @@
 import { Wallet } from "lucide-react";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { LanguageSwitcher } from "@/components/shared/i18n/language-switcher";
 import { AuthVisualPanel } from "@/features/auth/components/auth-visual-panel";
 
 export default function AuthLayout({
