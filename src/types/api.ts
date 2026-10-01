@@ -278,3 +278,101 @@ export interface HomeResponse {
   pattern: HomePattern | null;
   wishlist: HomeWishlist;
 }
+
+// ============ Plan / Rencana Types (PROPOSED) ============
+//
+// Draft shape for a dedicated `GET /api/v1/plan` — NOT in the backend
+// contract yet. Until it ships, only mock mode serves it (src/mocks/plan.ts).
+// Like Beranda, the server sends facts and the catalog phrases them;
+// names the user typed (an income source, a target, a wishlist item) are
+// the exception. Amounts are IDR; dates are local calendar dates
+// (yyyy-mm-dd); months are yyyy-mm.
+
+/** Money that came in this cycle, and whether it comes back every month. */
+export interface PlanIncomeEntry {
+  id: string;
+  /** The user's own wording, e.g. "Freelance desain". Not translated. */
+  name: string;
+  /** "recurring" repeats every cycle (salary); "one_off" happened once. */
+  kind: "recurring" | "one_off";
+  amount: number;
+  /** When it came in this cycle; yyyy-mm-dd. */
+  received_on: string;
+  /** Day of the month a recurring entry lands on; null for one-offs. */
+  day_of_month: number | null;
+}
+
+export interface PlanIncome {
+  /** Sum of `entries`. */
+  total: number;
+  entries: PlanIncomeEntry[];
+}
+
+/**
+ * How this cycle's income is spoken for, in the order the daily
+ * allowance formula takes it apart:
+ * `daily_limit = (income − bills − savings) ÷ days_to_payday`.
+ * There are no per-category budgets: every day-to-day purchase — food,
+ * transport, anything — comes out of the one daily allowance.
+ */
+export interface PlanAllocation {
+  income: number;
+  /** Bills, subscriptions, installments and debt payments due this cycle. */
+  bills: number;
+  /** This cycle's deposits into savings targets. */
+  savings: number;
+  /** What is left for the day-to-day; negative when over-committed. */
+  free: number;
+  daily_limit: number;
+  /** Same three bands as Beranda. */
+  status: FinancialStatus;
+}
+
+export interface PlanTarget {
+  id: string;
+  /** The user's own wording, e.g. "Liburan Bali". Not translated. */
+  name: string;
+  /** "emergency" is the emergency fund: no deadline, sized in months. */
+  kind: "goal" | "emergency";
+  /** The one Beranda shows as "Target tabungan". */
+  is_primary: boolean;
+  saved: number;
+  goal: number;
+  /** yyyy-mm; null when there is none (the emergency fund). */
+  deadline: string | null;
+  monthly_deposit: number;
+  /** When the goal is reached at the current deposit; yyyy-mm. */
+  projected_month: string;
+  /** Emergency fund only: how many months of spending `saved` covers. */
+  months_covered: number | null;
+}
+
+/** Something the assistant talked the user out of buying, for now. */
+export interface PlanWishlistItem {
+  id: string;
+  /** The user's own wording, e.g. "Sepatu lari". Not translated. */
+  name: string;
+  amount: number;
+  /** yyyy-mm-dd */
+  deferred_on: string;
+  /** The assistant's verdict at the time. */
+  verdict: FinancialStatus;
+}
+
+export interface PlanResponse {
+  /** RFC 3339 */
+  generated_at: string;
+  /** The pay cycle the plan covers; yyyy-mm-dd. */
+  cycle_start: string;
+  cycle_end: string;
+  next_payday: string;
+  days_to_payday: number;
+  income: PlanIncome;
+  allocation: PlanAllocation;
+  targets: PlanTarget[];
+  wishlist: {
+    items: PlanWishlistItem[];
+    /** When every item is checked again — the next payday. */
+    recheck_date: string;
+  };
+}

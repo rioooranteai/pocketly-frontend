@@ -3,6 +3,7 @@ import { delay, http, HttpResponse } from "msw";
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { buildHomeMock } from "@/mocks/home";
+import { buildPlanMock } from "@/mocks/plan";
 import { mockDb } from "@/mocks/db";
 import { buildTransaction, TEMPLATES } from "@/mocks/seed";
 import type {
@@ -187,6 +188,18 @@ export const handlers = [
     const status: FinancialStatus =
       requested === "warning" || requested === "stop" ? requested : "safe";
     return HttpResponse.json({ data: buildHomeMock(status) });
+  }),
+
+  // Proposed endpoint, not in the backend contract yet (see PlanResponse).
+  // `?status=` mirrors /home so Rencana and Beranda tell the same story.
+  http.get(api("/plan"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const requested = new URL(request.url).searchParams.get("status");
+    const status: FinancialStatus =
+      requested === "warning" || requested === "stop" ? requested : "safe";
+    return HttpResponse.json({ data: buildPlanMock(status) });
   }),
 
   http.get(api("/transactions/:id"), async ({ request, params }) => {

@@ -5,8 +5,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { transactionsApi } from "@/features/transactions/api";
 import { authApi } from "@/features/auth/api";
 import { dashboardApi } from "@/features/dashboard/api";
+import { planApi } from "@/features/plan/api";
 import { ApiError, configureApiClient } from "@/lib/api-client";
 import { resetMockDb } from "@/mocks/db";
+import { buildHomeMock } from "@/mocks/home";
+import { buildPlanMock } from "@/mocks/plan";
 import { handlers } from "@/mocks/handlers";
 import { createSeedTransactions } from "@/mocks/seed";
 import { apiClientSession } from "@/stores/api-client-session";
@@ -128,5 +131,32 @@ describe("mock API", () => {
     const dashboard = await dashboardApi.get();
     expect(dashboard.daily).toHaveLength(35);
     expect(dashboard.summary.month_total).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("plan mock", () => {
+  it("adds up, and lands on Beranda's daily allowance in every state", () => {
+    const now = new Date(2026, 8, 28, 9, 0);
+    for (const status of ["safe", "warning", "stop"] as const) {
+      const plan = buildPlanMock(status, now);
+      const home = buildHomeMock(status, now);
+      const a = plan.allocation;
+
+      expect(a.income).toBe(plan.income.total);
+      expect(a.savings).toBe(
+        plan.targets.reduce((s, t) => s + t.monthly_deposit, 0)
+      );
+      expect(a.free).toBe(a.income - a.bills - a.savings);
+      expect(a.daily_limit).toBe(home.allowance.daily_limit);
+      expect(plan.days_to_payday).toBe(home.health.days_to_payday);
+      expect(plan.wishlist.items).toHaveLength(home.wishlist.total);
+    }
+  });
+
+  it("serves the proposed plan, with ?status= as a preview", async () => {
+    const plan = await planApi.get("stop");
+    expect(plan.allocation.status).toBe("stop");
+    expect(plan.allocation.daily_limit).toBe(0);
+    expect((await planApi.get()).allocation.status).toBe("safe");
   });
 });
