@@ -134,7 +134,8 @@ const SCANNABLE = TEMPLATES.filter(
   (t) => t.items.length > 1 && t.category !== "uncategorized"
 );
 
-export const handlers = [
+/** Sign-in and sign-up. Left out in "data" mode, so they reach the backend. */
+export const authHandlers = [
   http.post(api("/login"), async ({ request }) => {
     await delay(400);
     const { email, password } = (await request.json()) as AuthLoginRequest;
@@ -156,7 +157,10 @@ export const handlers = [
     }
     return authResponse(name, email, 201);
   }),
+];
 
+/** Everything else: transactions, Beranda, the dashboard, … */
+export const dataHandlers = [
   http.get(api("/transactions"), async ({ request }) => {
     await delay(500); // long enough to see the loading skeleton
     const unauthorized = authError(request);
@@ -280,3 +284,6 @@ export const handlers = [
     );
   }),
 ];
+
+/** Every dummy endpoint — the "enabled" mode and the tests. */
+export const handlers = [...authHandlers, ...dataHandlers];

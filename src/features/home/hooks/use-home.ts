@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation";
 
 import { homeApi } from "@/features/home/api";
 import { homeKeys } from "@/features/home/query-keys";
-import { env } from "@/lib/env";
+import { isApiMocking } from "@/lib/env";
 import type { FinancialStatus } from "@/types/api";
 
 const PREVIEWABLE: FinancialStatus[] = ["safe", "warning", "stop"];
@@ -17,8 +17,7 @@ export function useHome() {
   const params = useSearchParams();
   const requested = params.get("status");
   const previewStatus =
-    env.NEXT_PUBLIC_API_MOCKING === "enabled" &&
-    PREVIEWABLE.includes(requested as FinancialStatus)
+    isApiMocking && PREVIEWABLE.includes(requested as FinancialStatus)
       ? (requested as FinancialStatus)
       : undefined;
 
