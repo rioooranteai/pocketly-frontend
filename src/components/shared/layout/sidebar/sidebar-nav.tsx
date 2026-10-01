@@ -17,7 +17,7 @@ const NAV_ITEMS = [
     href: ROUTES.TRANSACTIONS.LIST,
     icon: ArrowRightLeft,
   },
-  { labelKey: "plan", href: ROUTES.PLAN, icon: Target, comingSoon: true },
+  { labelKey: "plan", href: ROUTES.PLAN, icon: Target },
   {
     labelKey: "reports",
     href: ROUTES.REPORTS,
