@@ -143,6 +143,7 @@ export const id = {
   status: {
     loadingPage: "Memuat halaman",
     mockMode: "Mode data dummy",
+    mockModeData: "Mode data dummy · login asli",
     errorTitle: "Terjadi kesalahan",
     errorDescription:
       "Halaman ini gagal dimuat. Coba lagi, atau kembali ke halaman sebelumnya.",
