@@ -14,9 +14,7 @@ function countOf(tab: PlanTab, plan: PlanResponse): number | null {
     case "income":
       return plan.income.entries.length;
     case "targets":
-      return plan.targets.length;
-    case "wishlist":
-      return plan.wishlist.items.length;
+      return plan.targets.length + plan.wishlist.items.length;
   }
 }
 

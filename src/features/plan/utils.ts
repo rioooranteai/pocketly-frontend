@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import type { PlanTarget } from "@/types/api";
 
 /** The four tabs, in the order they sit on the page. */
-export const PLAN_TABS = ["income", "targets", "wishlist"] as const;
+export const PLAN_TABS = ["income", "targets"] as const;
 export type PlanTab = (typeof PLAN_TABS)[number];
 
 /** The tab a page opens on. */

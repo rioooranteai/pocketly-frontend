@@ -407,13 +407,11 @@ export const en: Messages = {
     tabs: {
       label: "Plan sections",
       income: "Income",
-      targets: "Savings goals",
-      wishlist: "Wishlist",
+      targets: "Goals & wishlist",
     },
     actions: {
       income: "Add income",
       targets: "Add goal",
-      wishlist: "Add item",
     },
     verdict: {
       safe: "Safe",

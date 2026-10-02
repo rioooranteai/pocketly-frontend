@@ -26,9 +26,10 @@ const target = (fields: Partial<PlanTarget>): PlanTarget => ({
 });
 
 describe("parsePlanTab", () => {
-  it("accepts the three tabs and falls back to income", () => {
+  it("accepts the two tabs and falls back to income", () => {
     expect(parsePlanTab("income")).toBe("income");
-    expect(parsePlanTab("wishlist")).toBe("wishlist");
+    expect(parsePlanTab("targets")).toBe("targets");
+    expect(parsePlanTab("wishlist")).toBe("income");
     expect(parsePlanTab(null)).toBe("income");
     expect(parsePlanTab("allocation")).toBe("income");
   });

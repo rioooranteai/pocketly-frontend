@@ -414,13 +414,11 @@ export const id = {
     tabs: {
       label: "Bagian rencana",
       income: "Pemasukan",
-      targets: "Target tabungan",
-      wishlist: "Wishlist",
+      targets: "Target & wishlist",
     },
     actions: {
       income: "Tambah pemasukan",
       targets: "Tambah target",
-      wishlist: "Tambah barang",
     },
     verdict: {
       safe: "Aman",

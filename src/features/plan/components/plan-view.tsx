@@ -21,7 +21,8 @@ import type { PlanTab } from "@/features/plan/utils";
 
 /**
  * Rencana: where the money for the month is decided before it is spent.
- * Three tabs — income, savings goals, the wishlist —
+ * Two tabs — income, and savings goals with the wishlist (both are
+ * money set aside for later) —
  * all read from one `GET /plan`, so switching tabs never waits.
  */
 export function PlanView() {
@@ -67,12 +68,12 @@ export function PlanView() {
 }
 
 function TabContent({ tab, plan }: { tab: PlanTab; plan: PlanResponse }) {
-  switch (tab) {
-    case "targets":
-      return <TargetsTab plan={plan} />;
-    case "wishlist":
-      return <WishlistTab plan={plan} />;
-    default:
-      return <IncomeTab plan={plan} />;
-  }
+  if (tab === "income") return <IncomeTab plan={plan} />;
+  // Goals and the wishlist share a tab: both are things to save up for.
+  return (
+    <div className="flex flex-col gap-4">
+      <TargetsTab plan={plan} />
+      <WishlistTab plan={plan} />
+    </div>
+  );
 }
