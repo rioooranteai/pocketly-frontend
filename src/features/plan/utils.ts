@@ -97,3 +97,15 @@ export function formatMonth(
     year: "numeric",
   });
 }
+
+/** The payday badge: day number, short weekday and month name. */
+export function paydayParts(date: string, locale: Locale = DEFAULT_LOCALE) {
+  const d = toLocalDate(date);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    d.toLocaleDateString(INTL_LOCALE[locale], options);
+  return {
+    day: d.getDate(),
+    weekday: part({ weekday: "short" }),
+    month: part({ month: "long" }),
+  };
+}

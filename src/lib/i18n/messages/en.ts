@@ -402,16 +402,13 @@ export const en: Messages = {
     loading: "Loading plan",
     loadFailed: "Couldn't load your plan.",
     searchPlaceholder: "Search transactions, bills or items…",
-    cycle: "Cycle {start} – {end} · next payday {payday}",
+    cycle: "Cycle {start} – {end}",
+    paydayLabel: "Next payday",
     soon: "Coming soon",
     tabs: {
       label: "Plan sections",
       income: "Income",
       targets: "Goals & wishlist",
-    },
-    actions: {
-      income: "Add income",
-      targets: "Add goal",
     },
     verdict: {
       safe: "Safe",

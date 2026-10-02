@@ -49,7 +49,7 @@ export function PlanTabs({
     <div
       role="tablist"
       aria-label={t("label")}
-      className="flex max-w-full gap-1 self-start overflow-x-auto rounded-full bg-card p-1 scrollbar-none"
+      className="flex max-w-full gap-2 overflow-x-auto scrollbar-none"
     >
       {PLAN_TABS.map((id) => {
         const selected = id === tab;
@@ -68,11 +68,11 @@ export function PlanTabs({
             onClick={() => onTabChange(id)}
             onKeyDown={onKeyDown}
             className={cn(
-              "flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+              "flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               selected
-                ? "bg-btn-dark text-white"
-                : "text-foreground/75 hover:bg-muted"
+                ? "bg-primary text-white"
+                : "border border-border bg-card text-foreground hover:bg-muted"
             )}
           >
             {t(id)}

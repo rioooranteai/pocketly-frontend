@@ -409,16 +409,13 @@ export const id = {
     loading: "Memuat rencana",
     loadFailed: "Gagal memuat rencana.",
     searchPlaceholder: "Cari transaksi, tagihan, atau item…",
-    cycle: "Siklus {start} – {end} · gajian berikutnya {payday}",
+    cycle: "Siklus {start} – {end}",
+    paydayLabel: "Gajian berikutnya",
     soon: "Segera hadir",
     tabs: {
       label: "Bagian rencana",
       income: "Pemasukan",
       targets: "Target & wishlist",
-    },
-    actions: {
-      income: "Tambah pemasukan",
-      targets: "Tambah target",
     },
     verdict: {
       safe: "Aman",

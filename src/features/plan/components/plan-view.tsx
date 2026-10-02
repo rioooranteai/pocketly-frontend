@@ -10,7 +10,6 @@ import { IncomeTab } from "@/features/plan/components/income/income-tab";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
-import { PlanTabs } from "@/features/plan/components/plan-tabs";
 import { TargetsTab } from "@/features/plan/components/targets/targets-tab";
 import { WishlistTab } from "@/features/plan/components/wishlist/wishlist-tab";
 import { usePlan } from "@/features/plan/hooks/use-plan";
@@ -51,8 +50,7 @@ export function PlanView() {
         searchPlaceholder={t("searchPlaceholder")}
         onSubmit={openSearch}
       />
-      <PlanHeader tab={tab} plan={data} />
-      <PlanTabs tab={tab} onTabChange={setTab} plan={data} />
+      <PlanHeader tab={tab} onTabChange={setTab} plan={data} />
 
       <div role="tabpanel" id="plan-panel" aria-labelledby={`plan-tab-${tab}`}>
         {isError ? (
