@@ -407,7 +407,6 @@ export const en: Messages = {
     tabs: {
       label: "Plan sections",
       income: "Income",
-      allocation: "Money split",
       targets: "Savings goals",
       wishlist: "Wishlist",
     },
@@ -439,28 +438,6 @@ export const en: Messages = {
         dayOption: "Day {day, number} of each month",
         hint: "Your daily allowance is spread until this date. Change it if your payday moves.",
         save: "Save",
-      },
-    },
-    allocation: {
-      title: "Money already spoken for this month",
-      ofIncome: "of {income} income",
-      daily: "Safe to spend per day",
-      share: "{percent, number}%",
-      parts: {
-        bills: "Bills & installments",
-        savings: "Savings deposits",
-        free: "Left for daily spending",
-      },
-      manageBills: "Manage in Cash flow",
-      viewTargets: "See goals",
-      dailyHint:
-        "Every day-to-day purchase, from meals to transport, comes out of this allowance.",
-      perDay: "÷ {days, plural, one {# day} other {# days}} = {amount}/day",
-      notice: {
-        safe: "<b>{percent, number}% of your income is spoken for.</b> There's room left until payday.",
-        warning:
-          "<b>{percent, number}% of your income is spoken for.</b> If it goes past your income, your status turns to Stop.",
-        stop: "<b>You've committed {amount} more than you earn.</b> Your daily allowance is zero until something gives.",
       },
     },
     targets: {

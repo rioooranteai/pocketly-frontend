@@ -2,16 +2,11 @@ import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import type { PlanTarget } from "@/types/api";
 
 /** The four tabs, in the order they sit on the page. */
-export const PLAN_TABS = [
-  "income",
-  "allocation",
-  "targets",
-  "wishlist",
-] as const;
+export const PLAN_TABS = ["income", "targets", "wishlist"] as const;
 export type PlanTab = (typeof PLAN_TABS)[number];
 
-/** The tab a page opens on: the allocation is what Rencana is about. */
-export const DEFAULT_PLAN_TAB: PlanTab = "allocation";
+/** The tab a page opens on. */
+export const DEFAULT_PLAN_TAB: PlanTab = "income";
 
 /** `?tab=` from the URL; anything unknown falls back to the default. */
 export function parsePlanTab(value: string | null): PlanTab {

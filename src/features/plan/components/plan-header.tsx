@@ -11,7 +11,7 @@ import type { PlanResponse } from "@/types/api";
 
 /**
  * Page title, the pay cycle the plan covers, and the one action that
- * fits the open tab (the money split is computed, so it has none).
+ * fits the open tab.
  * Adding things comes with editing (not built yet), so the action is
  * shown but disabled, like Beranda's pending buttons.
  */
@@ -44,16 +44,14 @@ export function PlanHeader({
           />
         )}
       </div>
-      {tab !== "allocation" && (
-        <Button
-          disabled
-          title={t("soon")}
-          className="h-11 gap-2 rounded-full px-5 font-semibold"
-        >
-          <Plus size={16} aria-hidden="true" />
-          {t(`actions.${tab}`)}
-        </Button>
-      )}
+      <Button
+        disabled
+        title={t("soon")}
+        className="h-11 gap-2 rounded-full px-5 font-semibold"
+      >
+        <Plus size={16} aria-hidden="true" />
+        {t(`actions.${tab}`)}
+      </Button>
     </div>
   );
 }

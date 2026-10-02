@@ -6,7 +6,6 @@ import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
-import { AllocationTab } from "@/features/plan/components/allocation/allocation-tab";
 import { IncomeTab } from "@/features/plan/components/income/income-tab";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
@@ -22,7 +21,7 @@ import type { PlanTab } from "@/features/plan/utils";
 
 /**
  * Rencana: where the money for the month is decided before it is spent.
- * Four tabs — income, how it is split, savings goals, the wishlist —
+ * Three tabs — income, savings goals, the wishlist —
  * all read from one `GET /plan`, so switching tabs never waits.
  */
 export function PlanView() {
@@ -69,13 +68,11 @@ export function PlanView() {
 
 function TabContent({ tab, plan }: { tab: PlanTab; plan: PlanResponse }) {
   switch (tab) {
-    case "income":
-      return <IncomeTab plan={plan} />;
     case "targets":
       return <TargetsTab plan={plan} />;
     case "wishlist":
       return <WishlistTab plan={plan} />;
     default:
-      return <AllocationTab plan={plan} />;
+      return <IncomeTab plan={plan} />;
   }
 }

@@ -13,8 +13,6 @@ function countOf(tab: PlanTab, plan: PlanResponse): number | null {
   switch (tab) {
     case "income":
       return plan.income.entries.length;
-    case "allocation":
-      return null;
     case "targets":
       return plan.targets.length;
     case "wishlist":

@@ -18,7 +18,7 @@ export function TargetsTab({ plan }: { plan: PlanResponse }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TargetsSummary targets={plan.targets} income={plan.allocation.income} />
+      <TargetsSummary targets={plan.targets} income={plan.income.total} />
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {plan.targets.map((target) => (
           <TargetCard key={target.id} target={target} />

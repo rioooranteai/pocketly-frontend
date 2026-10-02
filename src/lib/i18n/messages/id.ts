@@ -414,7 +414,6 @@ export const id = {
     tabs: {
       label: "Bagian rencana",
       income: "Pemasukan",
-      allocation: "Pembagian kebutuhan",
       targets: "Target tabungan",
       wishlist: "Wishlist",
     },
@@ -446,28 +445,6 @@ export const id = {
         dayOption: "Tiap tanggal {day, number}",
         hint: "Jatah harian dibagi sampai tanggal ini. Ubah kalau gajianmu pindah.",
         save: "Simpan",
-      },
-    },
-    allocation: {
-      title: "Uang yang sudah dipesan bulan ini",
-      ofIncome: "dari {income} pemasukan",
-      daily: "Jatah aman harian",
-      share: "{percent, number}%",
-      parts: {
-        bills: "Tagihan & cicilan",
-        savings: "Setoran tabungan",
-        free: "Sisa untuk jatah harian",
-      },
-      manageBills: "Kelola di Arus Kas",
-      viewTargets: "Lihat target",
-      dailyHint:
-        "Semua belanja harian, dari makan sampai transport, diambil dari jatah ini.",
-      perDay: "÷ {days, plural, other {# hari}} = {amount}/hari",
-      notice: {
-        safe: "<b>{percent, number}% pemasukan sudah dipesan.</b> Masih ada ruang sampai gajian.",
-        warning:
-          "<b>{percent, number}% pemasukan sudah dipesan.</b> Kalau pesanan melewati pemasukan, statusmu berubah jadi Stop.",
-        stop: "<b>Pesananmu {amount} lebih besar dari pemasukan.</b> Jatah harian nol sampai ada yang dikurangi.",
       },
     },
     targets: {

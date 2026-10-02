@@ -5,7 +5,7 @@ import { parsePlanTab, type PlanTab } from "@/features/plan/utils";
 /**
  * The open tab, kept in the URL (`?tab=`) so a reload, a shared link or
  * Back lands on the same one, and so other pages can link straight to a
- * tab (Beranda's "Lihat anggaran" → `?tab=allocation`). Other params —
+ * tab. Other params —
  * the dummy-mode `?status=` — are kept as they are.
  */
 export function usePlanTab() {
