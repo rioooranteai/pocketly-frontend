@@ -15,8 +15,6 @@ import { WishlistTab } from "@/features/plan/components/wishlist/wishlist-tab";
 import { usePlan } from "@/features/plan/hooks/use-plan";
 import { usePlanTab } from "@/features/plan/hooks/use-plan-tab";
 import { ROUTES } from "@/lib/constants";
-import type { PlanResponse } from "@/types/api";
-import type { PlanTab } from "@/features/plan/utils";
 
 /**
  * Rencana: where the money for the month is decided before it is spent.
@@ -57,21 +55,16 @@ export function PlanView() {
           <PlanError onRetry={() => void refetch()} />
         ) : isLoading || !data ? (
           <PlanSkeleton />
+        ) : tab === "income" ? (
+          <IncomeTab plan={data} />
         ) : (
-          <TabContent tab={tab} plan={data} />
+          // Goals and the wishlist share a tab: both are things to save up for.
+          <div className="flex flex-col gap-4">
+            <TargetsTab plan={data} />
+            <WishlistTab plan={data} />
+          </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function TabContent({ tab, plan }: { tab: PlanTab; plan: PlanResponse }) {
-  if (tab === "income") return <IncomeTab plan={plan} />;
-  // Goals and the wishlist share a tab: both are things to save up for.
-  return (
-    <div className="flex flex-col gap-4">
-      <TargetsTab plan={plan} />
-      <WishlistTab plan={plan} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { toDateInputValue, toRfc3339 } from "@/lib/utils";
 import type {
+  CreatePlanIncomeRequest,
   FinancialStatus,
   PlanIncomeEntry,
   PlanResponse,
@@ -23,7 +24,10 @@ import type {
 /** Same anchor as Beranda: payday is 27 days away. */
 const DAYS_TO_PAYDAY = 27;
 
-const SALARY = 3_500_000;
+const SALARY = 2_500_000;
+
+/** A second scheduled income, still on its way this cycle. */
+const ALLOWANCE = 1_000_000;
 
 /** Bills, subscriptions, installments and debt payments this cycle. */
 const BILLS_TOTAL = 2_374_990;
@@ -53,15 +57,117 @@ function addMonths(from: Date, months: number): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
+/**
+ * Changes made through the forms, kept in memory until reload: entries
+ * added, edits by id (seed entries included) and ids deleted.
+ */
+const added: PlanIncomeEntry[] = [];
+const edited = new Map<string, CreatePlanIncomeRequest>();
+const removed = new Set<string>();
+
+export function resetPlanMock() {
+  added.length = 0;
+  edited.clear();
+  removed.clear();
+}
+
+/** An entry with a form's values laid over it. */
+function applyIncome(
+  entry: PlanIncomeEntry,
+  body: CreatePlanIncomeRequest
+): PlanIncomeEntry {
+  const recurring = body.kind === "recurring";
+  return {
+    ...entry,
+    name: body.name,
+    kind: body.kind,
+    source: body.source,
+    amount: body.amount,
+    received_on: body.received_on ?? entry.received_on,
+    day_of_month: recurring
+      ? (body.day_of_month ?? entry.day_of_month ?? 1)
+      : null,
+  };
+}
+
+export function addPlanIncomeMock(
+  body: CreatePlanIncomeRequest,
+  now: Date = new Date()
+): PlanIncomeEntry {
+  const entry = applyIncome(
+    {
+      id: `income-added-${added.length + 1}`,
+      name: "",
+      kind: body.kind,
+      source: body.source,
+      amount: 0,
+      received: true,
+      received_on: toDateInputValue(now),
+      day_of_month: now.getDate(),
+    },
+    body
+  );
+  added.push(entry);
+  return entry;
+}
+
+/** Null when there is no such entry. */
+export function updatePlanIncomeMock(
+  id: string,
+  body: CreatePlanIncomeRequest
+): PlanIncomeEntry | null {
+  const current = buildPlanMock().income.entries.find((e) => e.id === id);
+  if (!current) return null;
+  edited.set(id, body);
+  return applyIncome(current, body);
+}
+
+/** False when there is no such entry. */
+export function removePlanIncomeMock(id: string): boolean {
+  const exists = buildPlanMock().income.entries.some((e) => e.id === id);
+  if (exists) removed.add(id);
+  return exists;
+}
+
+/** Last cycle's income: the seed data is 8% up on it (safe, warning). */
+const PREVIOUS_INCOME: Record<FinancialStatus, number> = {
+  safe: 5_200_000,
+  warning: 4_200_000,
+  stop: 4_100_000,
+};
+
+/** Eleven earlier cycles relative to the last one (the last factor is 1). */
+const HISTORY_SHAPE = [
+  0.72, 0.78, 0.7, 0.83, 0.9, 0.76, 0.86, 0.94, 0.81, 1.05, 1,
+];
+
+/** Scheduled income in those cycles: a raise, then the allowance starts. */
+const HISTORY_SCHEDULED = [
+  2_000_000, 2_000_000, 2_000_000, 2_200_000, 2_200_000, 2_200_000, 2_200_000,
+  2_200_000, 2_500_000, 2_500_000, 3_500_000,
+];
+
 function buildIncome(status: FinancialStatus, cycleStart: Date, now: Date) {
   const entries: PlanIncomeEntry[] = [
     {
       id: "income-salary",
       name: "Gaji",
       kind: "recurring",
+      source: "salary",
       amount: SALARY,
+      received: true,
       received_on: toDateInputValue(cycleStart),
       day_of_month: cycleStart.getDate(),
+    },
+    {
+      id: "income-allowance",
+      name: "Kiriman orang tua",
+      kind: "recurring",
+      source: "allowance",
+      amount: ALLOWANCE,
+      received: false,
+      received_on: toDateInputValue(addDays(now, 5)),
+      day_of_month: addDays(now, 5).getDate(),
     },
   ];
   const { freelance } = BY_STATUS[status];
@@ -70,14 +176,37 @@ function buildIncome(status: FinancialStatus, cycleStart: Date, now: Date) {
       id: "income-freelance",
       name: "Freelance desain",
       kind: "one_off",
+      source: "freelance",
       amount: freelance,
+      received: true,
       received_on: toDateInputValue(addDays(now, -2)),
       day_of_month: null,
     });
   }
+  entries.push(...added);
+  const current = entries
+    .filter((entry) => !removed.has(entry.id))
+    .map((entry) => {
+      const edit = edited.get(entry.id);
+      return edit ? applyIncome(entry, edit) : entry;
+    });
   return {
-    total: entries.reduce((sum, entry) => sum + entry.amount, 0),
-    entries,
+    total: current.reduce((sum, entry) => sum + entry.amount, 0),
+    previous_total: PREVIOUS_INCOME[status],
+    history: HISTORY_SHAPE.map((factor, i) => {
+      const start = new Date(cycleStart);
+      start.setMonth(start.getMonth() - (HISTORY_SHAPE.length - i));
+      const total =
+        Math.round((PREVIOUS_INCOME[status] * factor) / 1000) * 1000;
+      const scheduled = Math.min(total, HISTORY_SCHEDULED[i]);
+      return {
+        cycle_start: toDateInputValue(start),
+        total,
+        scheduled,
+        extra: total - scheduled,
+      };
+    }),
+    entries: current,
   };
 }
 

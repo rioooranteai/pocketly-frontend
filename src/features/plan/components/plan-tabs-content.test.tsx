@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -12,10 +13,16 @@ const now = new Date(2026, 8, 28, 9, 0);
 
 describe("Rencana tabs", () => {
   it("income: recurring and one-off entries", () => {
-    renderWithIntl(<IncomeTab plan={buildPlanMock("warning", now)} />);
+    renderWithIntl(
+      <QueryClientProvider client={new QueryClient()}>
+        <IncomeTab plan={buildPlanMock("warning", now)} />
+      </QueryClientProvider>
+    );
     expect(screen.getByText("Gaji")).toBeInTheDocument();
     expect(screen.getByText("Freelance desain")).toBeInTheDocument();
-    expect(screen.getByLabelText("Gaji per bulan")).toHaveValue("3500000");
+    expect(
+      screen.getByRole("button", { name: "Tambah pemasukan" })
+    ).toBeInTheDocument();
   });
 
   it("targets: the late goal says what it would take", () => {

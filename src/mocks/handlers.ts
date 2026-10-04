@@ -3,13 +3,19 @@ import { delay, http, HttpResponse } from "msw";
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { buildHomeMock } from "@/mocks/home";
-import { buildPlanMock } from "@/mocks/plan";
+import {
+  addPlanIncomeMock,
+  buildPlanMock,
+  removePlanIncomeMock,
+  updatePlanIncomeMock,
+} from "@/mocks/plan";
 import { mockDb } from "@/mocks/db";
 import { buildTransaction, TEMPLATES } from "@/mocks/seed";
 import type {
   AuthLoginRequest,
   AuthRegisterRequest,
   Category,
+  CreatePlanIncomeRequest,
   CreateTransactionRequest,
   FinancialStatus,
   TransactionResponse,
@@ -204,6 +210,41 @@ export const dataHandlers = [
     const status: FinancialStatus =
       requested === "warning" || requested === "stop" ? requested : "safe";
     return HttpResponse.json({ data: buildPlanMock(status) });
+  }),
+
+  http.post(api("/plan/income"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CreatePlanIncomeRequest;
+    if (!body.name?.trim()) return fail(400, "name must not be empty");
+    if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
+    return HttpResponse.json(
+      { message: "income added", data: addPlanIncomeMock(body) },
+      { status: 201 }
+    );
+  }),
+
+  http.put(api("/plan/income/:id"), async ({ request, params }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CreatePlanIncomeRequest;
+    if (!body.name?.trim()) return fail(400, "name must not be empty");
+    if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
+    const entry = updatePlanIncomeMock(String(params.id), body);
+    if (!entry) return fail(404, "income not found");
+    return HttpResponse.json({ message: "income updated", data: entry });
+  }),
+
+  http.delete(api("/plan/income/:id"), async ({ request, params }) => {
+    await delay(300);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    if (!removePlanIncomeMock(String(params.id))) {
+      return fail(404, "income not found");
+    }
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.get(api("/transactions/:id"), async ({ request, params }) => {

@@ -59,7 +59,7 @@ export function requiredMonthlyDeposit(
 }
 
 /** Local calendar date from `yyyy-mm-dd` — never UTC, which shifts the day. */
-function toLocalDate(date: string): Date {
+export function toLocalDate(date: string): Date {
   const [year, month, day] = date.split("-").map(Number);
   return new Date(year, (month ?? 1) - 1, day ?? 1);
 }
@@ -108,4 +108,16 @@ export function paydayParts(date: string, locale: Locale = DEFAULT_LOCALE) {
     weekday: part({ weekday: "short" }),
     month: part({ month: "long" }),
   };
+}
+
+/** Whole calendar days from today to `date`: 0 today, negative past. */
+export function daysUntil(date: string, today: Date = new Date()): number {
+  const start = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  );
+  return Math.round(
+    (toLocalDate(date).getTime() - start.getTime()) / 86_400_000
+  );
 }

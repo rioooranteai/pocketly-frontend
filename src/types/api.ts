@@ -288,6 +288,40 @@ export interface HomeResponse {
 // the exception. Amounts are IDR; dates are local calendar dates
 // (yyyy-mm-dd); months are yyyy-mm.
 
+/**
+ * Where income comes from. The first group can be scheduled (the same
+ * every month); the second is one-off extras. "other" fits both.
+ */
+export type IncomeSource =
+  | "salary"
+  | "allowance"
+  | "scholarship"
+  | "benefit"
+  | "pension"
+  | "rent"
+  | "retainer"
+  | "interest"
+  | "side_job"
+  | "dividend"
+  | "capital_gain"
+  | "freelance"
+  | "bonus"
+  | "gift"
+  | "other";
+
+/** Body of the proposed `POST /plan/income`. */
+export interface CreatePlanIncomeRequest {
+  /** "recurring" for a salary (needs `day_of_month`), else "one_off". */
+  kind: "recurring" | "one_off";
+  source: IncomeSource;
+  name: string;
+  amount: number;
+  /** One-off: when it came in; yyyy-mm-dd. */
+  received_on?: string;
+  /** Recurring: the day of the month it lands on. */
+  day_of_month?: number;
+}
+
 /** Money that came in this cycle, and whether it comes back every month. */
 export interface PlanIncomeEntry {
   id: string;
@@ -295,8 +329,11 @@ export interface PlanIncomeEntry {
   name: string;
   /** "recurring" repeats every cycle (salary); "one_off" happened once. */
   kind: "recurring" | "one_off";
+  source: IncomeSource;
   amount: number;
-  /** When it came in this cycle; yyyy-mm-dd. */
+  /** False while a scheduled income is still expected this cycle. */
+  received: boolean;
+  /** When it came in — or, while not received, when it is due; yyyy-mm-dd. */
   received_on: string;
   /** Day of the month a recurring entry lands on; null for one-offs. */
   day_of_month: number | null;
@@ -305,6 +342,16 @@ export interface PlanIncomeEntry {
 export interface PlanIncome {
   /** Sum of `entries`. */
   total: number;
+  /** The previous cycle's total, for the change line; 0 when there is none. */
+  previous_total: number;
+  /** The cycles before this one, oldest first (at most 11). */
+  history: {
+    cycle_start: string;
+    total: number;
+    /** `total` split into scheduled income and one-off extras. */
+    scheduled: number;
+    extra: number;
+  }[];
   entries: PlanIncomeEntry[];
 }
 

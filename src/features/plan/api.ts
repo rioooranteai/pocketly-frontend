@@ -1,5 +1,10 @@
 import { apiClient } from "@/lib/api-client";
-import type { FinancialStatus, PlanResponse } from "@/types/api";
+import type {
+  CreatePlanIncomeRequest,
+  FinancialStatus,
+  PlanIncomeEntry,
+  PlanResponse,
+} from "@/types/api";
 
 /**
  * Rencana API. `GET /plan` is still a proposal — its shape is drafted as
@@ -16,5 +21,18 @@ export const planApi = {
   get(previewStatus?: FinancialStatus, signal?: AbortSignal) {
     const query = previewStatus ? `?status=${previewStatus}` : "";
     return apiClient.get<PlanResponse>(`/plan${query}`, { signal });
+  },
+
+  /** Adds a salary or an extra income (proposed endpoint, mock only). */
+  addIncome(data: CreatePlanIncomeRequest) {
+    return apiClient.post<PlanIncomeEntry>("/plan/income", data);
+  },
+
+  updateIncome(id: string, data: CreatePlanIncomeRequest) {
+    return apiClient.put<PlanIncomeEntry>(`/plan/income/${id}`, data);
+  },
+
+  removeIncome(id: string) {
+    return apiClient.delete<void>(`/plan/income/${id}`);
   },
 };

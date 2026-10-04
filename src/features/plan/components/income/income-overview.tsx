@@ -1,101 +1,148 @@
+import {
+  CalendarClock,
+  ChartPie,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { IncomeRow } from "@/features/plan/components/income/income-row";
-import { shareOf } from "@/features/plan/utils";
-import { formatCurrency } from "@/lib/utils";
-import type { PlanIncome, PlanIncomeEntry } from "@/types/api";
+import { NextIncomeTile } from "@/features/plan/components/income/income-insights";
+import { IncomeTrendTile } from "@/features/plan/components/income/income-trend-tile";
+import { IncomeSplitRing } from "@/features/plan/components/income/income-split-ring";
+import { StatCard, Tile } from "@/features/plan/components/income/income-tile";
+import { formatDayDate, shareOf } from "@/features/plan/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import type { PlanResponse } from "@/types/api";
 
 /**
- * The cycle's income: the total, how much of it is recurring (the part
- * the allowance can count on), and every entry under its kind.
+ * "Pemasukan bulan ini" at a glance. Left: the total with its change
+ * against the last cycle, the days until the next cycle and the
+ * next income due, over the six-cycle trend. Right: the
+ * ring splitting scheduled income from extras, with its legend.
  */
-export function IncomeOverview({ income }: { income: PlanIncome }) {
-  const t = useTranslations("plan.income");
+export function IncomeOverview({ plan }: { plan: PlanResponse }) {
+  const t = useTranslations("plan");
   const locale = useLocale();
-  const recurring = income.entries.filter((e) => e.kind === "recurring");
-  const oneOff = income.entries.filter((e) => e.kind === "one_off");
-  const sum = (list: PlanIncomeEntry[]) =>
-    list.reduce((total, entry) => total + entry.amount, 0);
-  const recurringShare = shareOf(sum(recurring), income.total);
+  const { income } = plan;
+
+  const sumOf = (kind: "recurring" | "one_off") =>
+    income.entries
+      .filter((e) => e.kind === kind)
+      .reduce((total, entry) => total + entry.amount, 0);
+  const scheduled = sumOf("recurring");
+  const extra = sumOf("one_off");
+  const scheduledShare = shareOf(scheduled, income.total);
+  const extraShare = income.total > 0 ? 100 - scheduledShare : 0;
+
+  const change =
+    income.previous_total > 0
+      ? Math.round(
+          ((income.total - income.previous_total) / income.previous_total) * 100
+        )
+      : null;
+  const TrendIcon = change !== null && change < 0 ? TrendingDown : TrendingUp;
 
   return (
-    <section className="rounded-[20px] bg-card p-5">
-      <h2 className="text-[15px] font-semibold">{t("title")}</h2>
-      <p className="mt-2.5 text-4xl font-semibold tracking-tight tabular-nums">
-        {formatCurrency(income.total, locale)}
-      </p>
+    <section>
+      <h2 className="text-[15px] font-semibold">{t("income.title")}</h2>
 
-      {income.entries.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">{t("empty")}</p>
-      ) : (
-        <>
-          {/* SVG width attributes, not an inline style (ARCHITECTURE.md). */}
-          <svg aria-hidden="true" className="mt-3.5 h-2.5 w-full">
-            <rect
-              width="100%"
-              height="10"
-              rx="5"
-              className="fill-status-safe-bar"
-            />
-            <rect
-              width={`${recurringShare}%`}
-              height="10"
-              rx="5"
-              className="fill-status-safe-hero"
-            />
-          </svg>
-          <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
-            <Legend dot="bg-status-safe-hero" label={t("recurring")}>
-              {formatCurrency(sum(recurring), locale)}
-            </Legend>
-            <Legend dot="bg-status-safe-bar" label={t("oneOff")}>
-              {formatCurrency(sum(oneOff), locale)}
-            </Legend>
+      {/* Left: three small tiles over the wide trend tile. Right: the
+          split ring, as tall as both rows. */}
+      <div className="mt-3.5 grid gap-3 xl:grid-cols-5">
+        <div className="flex min-w-0 flex-col gap-3 xl:col-span-3">
+          <div className="grid gap-3 md:grid-cols-3">
+            <StatCard
+              highlighted
+              icon={Wallet}
+              title={t("income.stats.total")}
+              value={formatCurrency(income.total, locale)}
+            >
+              <TrendIcon size={14} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">
+                {change === null
+                  ? t("income.stats.noPrevious")
+                  : change === 0
+                    ? t("income.stats.flat")
+                    : t(change > 0 ? "income.stats.up" : "income.stats.down", {
+                        percent: Math.abs(change),
+                      })}
+              </span>
+            </StatCard>
+            <StatCard
+              icon={CalendarClock}
+              title={t("income.stats.nextCycle")}
+              value={t("days", { count: plan.days_to_payday })}
+            >
+              <span className="truncate">
+                {t("income.stats.payday", {
+                  date: formatDayDate(plan.next_payday, locale),
+                })}
+              </span>
+            </StatCard>
+            <NextIncomeTile income={income} />
           </div>
+          <IncomeTrendTile
+            income={income}
+            cycleStart={plan.cycle_start}
+            scheduled={scheduled}
+            extra={extra}
+          />
+        </div>
 
-          <EntryGroup title={t("recurring")} entries={recurring} />
-          <EntryGroup title={t("oneOff")} entries={oneOff} />
-        </>
-      )}
+        <Tile
+          icon={ChartPie}
+          title={t("income.stats.split")}
+          className="items-stretch xl:col-span-2"
+        >
+          <div className="flex flex-1 items-center justify-center gap-6 pt-4">
+            <IncomeSplitRing
+              scheduledPercent={scheduledShare}
+              label={t("income.stats.percent", { percent: scheduledShare })}
+              caption={t("income.recurring")}
+            />
+            <dl className="flex shrink-0 flex-col gap-4">
+              <LegendItem
+                dot="bg-primary"
+                label={t("income.recurring")}
+                percent={t("income.stats.percent", { percent: scheduledShare })}
+                amount={formatCurrency(scheduled, locale)}
+              />
+              <LegendItem
+                dot="bg-btn-dark"
+                label={t("income.oneOff")}
+                percent={t("income.stats.percent", { percent: extraShare })}
+                amount={formatCurrency(extra, locale)}
+              />
+            </dl>
+          </div>
+        </Tile>
+      </div>
     </section>
   );
 }
 
-function Legend({
+function LegendItem({
   dot,
   label,
-  children,
+  percent,
+  amount,
 }: {
   dot: string;
   label: string;
-  children: React.ReactNode;
+  percent: string;
+  amount: string;
 }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${dot}`} />
-      {label} <b className="tabular-nums">{children}</b>
-    </span>
-  );
-}
-
-function EntryGroup({
-  title,
-  entries,
-}: {
-  title: string;
-  entries: PlanIncomeEntry[];
-}) {
-  if (entries.length === 0) return null;
-  return (
-    <>
-      <h3 className="mt-5 text-xs font-bold tracking-wider text-muted-foreground uppercase">
-        {title}
-      </h3>
-      <ul className="mt-2 flex flex-col gap-1">
-        {entries.map((entry) => (
-          <IncomeRow key={entry.id} entry={entry} />
-        ))}
-      </ul>
-    </>
+    <div>
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", dot)} />
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-xl leading-tight font-medium tabular-nums">
+        {percent}
+      </dd>
+      <dd className="text-xs text-muted-foreground tabular-nums">{amount}</dd>
+    </div>
   );
 }

@@ -1,23 +1,28 @@
+import { AddIncomeDialog } from "@/features/plan/components/income/add-income-dialog";
+import { IncomeListCard } from "@/features/plan/components/income/income-list-card";
 import { IncomeOverview } from "@/features/plan/components/income/income-overview";
-import { PaydayPanel } from "@/features/plan/components/income/payday-panel";
+import { toLocalDate } from "@/features/plan/utils";
 import type { PlanResponse } from "@/types/api";
 
-/** Pemasukan: what came in this cycle, and when the next salary lands. */
+/**
+ * Pemasukan: the cycle's total on top, then one list in two segments —
+ * scheduled income first, one-off extras under it. New entries of either
+ * kind are added through one modal.
+ */
 export function IncomeTab({ plan }: { plan: PlanResponse }) {
-  const salary = plan.income.entries.find((e) => e.kind === "recurring");
-
   return (
-    <div className="flex flex-col gap-4 lg:flex-row">
-      <div className="min-w-0 lg:flex-[8]">
-        <IncomeOverview income={plan.income} />
+    <div className="flex flex-col gap-4">
+      <div className="rounded-[20px] bg-card p-5">
+        <IncomeOverview plan={plan} />
       </div>
-      <div className="flex min-w-0 lg:flex-[4]">
-        <PaydayPanel
-          nextPayday={plan.next_payday}
-          daysToPayday={plan.days_to_payday}
-          salary={salary}
-        />
-      </div>
+      <IncomeListCard
+        entries={plan.income.entries}
+        action={
+          <AddIncomeDialog
+            defaultDay={toLocalDate(plan.next_payday).getDate()}
+          />
+        }
+      />
     </div>
   );
 }
