@@ -1,10 +1,10 @@
 import { useTranslations } from "use-intl";
 
 import { TargetCard } from "@/features/plan/components/targets/target-card";
-import { TargetsSummary } from "@/features/plan/components/targets/targets-summary";
+import { MoneyMap } from "@/features/plan/components/targets/money-map";
 import type { PlanResponse } from "@/types/api";
 
-/** Target tabungan: the totals across goals, then one card per goal. */
+/** Alokasi: where the money goes until payday, then one card per allocation. */
 export function TargetsTab({ plan }: { plan: PlanResponse }) {
   const t = useTranslations("plan.targets");
 
@@ -18,8 +18,15 @@ export function TargetsTab({ plan }: { plan: PlanResponse }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <TargetsSummary targets={plan.targets} income={plan.income.total} />
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <MoneyMap
+        allocation={plan.allocation}
+        wishlistTotal={plan.wishlist.items.reduce(
+          (sum, i) => sum + i.amount,
+          0
+        )}
+        daysToPayday={plan.days_to_payday}
+      />
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {plan.targets.map((target) => (
           <TargetCard key={target.id} target={target} />
         ))}

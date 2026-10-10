@@ -408,7 +408,7 @@ export const en: Messages = {
     tabs: {
       label: "Plan sections",
       income: "Income",
-      targets: "Goals & wishlist",
+      targets: "Allocations & wishlist",
     },
     verdict: {
       safe: "Safe",
@@ -503,19 +503,49 @@ export const en: Messages = {
         failed: "Couldn't save the income. Try again.",
       },
     },
+    why: {
+      label: "Why?",
+    },
+    map: {
+      title: "Where your money goes until payday",
+      summary: "{percent, number}% of {income} income already has a job",
+      stages: {
+        income: "Income",
+        bills: "After bills",
+        savings: "After allocations",
+        wishlist: "If the wishlist is bought",
+      },
+      tip: {
+        income: "For {days, plural, one {# day} other {# days}} until payday",
+        bills: "−{amount} bills · {percent, number}% left",
+        savings: "−{amount} allocations · {percent, number}% left",
+        wishlist: "−{amount} wishlist · {percent, number}% left",
+      },
+      perDay: "{amount}/day",
+      why: {
+        order:
+          "Your money is mapped in order of priority. Bills and installments come first: they're required and have due dates.",
+        savings:
+          "Allocations are set aside before your daily allowance, so saving doesn't depend on what's left at the end of the month.",
+        wishlist:
+          "The wishlist isn't committed. Buying all of it now would come out of your daily money, which is why it waits until payday.",
+        free: "The {free} left is spread over {days, plural, one {# day} other {# days}} until payday — {daily} a day.",
+      },
+    },
     targets: {
       saved: "Saved so far",
-      savedOf: "of {goal} across {count, plural, one {# goal} other {# goals}}",
+      savedOf:
+        "of {goal} across {count, plural, one {# allocation} other {# allocations}}",
       deposit: "Monthly deposits",
       depositNote:
         "{percent, number}% of income · set aside before your allowance",
-      primary: "Main goal (shown on Home)",
+      primary: "Main allocation (shown on Home)",
       primaryNote: "{name} · reached ~{month}",
       noPrimary: "Not chosen yet",
       tag: {
-        primary: "Main goal",
+        primary: "Main allocation",
         emergency: "Emergency fund · {months}×",
-        goal: "Goal",
+        goal: "Allocation",
       },
       progress: "{saved} / {goal}",
       percent: "{percent, number}%",
@@ -528,14 +558,27 @@ export const en: Messages = {
         onTrack: "On track for the {deadline} deadline.",
         late: "Behind its deadline. Needs {amount}/mo to make {deadline}.",
         emergency:
-          "The goal is 3× your monthly spending. Right now it covers {months} months.",
+          "Ideally 3× your monthly spending. Right now it covers {months} months.",
         open: "No deadline. Keep the deposits going.",
       },
       add: "Deposit",
       actions: "Actions for {name}",
-      empty: "No savings goals yet.",
+      empty: "No allocations yet.",
     },
     wishlist: {
+      header:
+        "Wishlist · {count, plural, one {# item} other {# items}} · {amount} on hold until {date}",
+      why: {
+        now: "Buying it now drops your daily allowance from {daily} to {after} until payday.",
+        wait: "Wait until {date} and setting aside {perDay} a day pays for it in cash.",
+      },
+      deferredPill: "Put off {date}",
+      recheckPill: "Checked again {date}",
+      price: "Price",
+      waiting: "Held for",
+      perDay: "Save per day",
+      progress: "{percent, number}% of the way to payday",
+      daysLeft: "{count, plural, one {# day} other {# days}} left",
       eyebrow: "On hold until payday",
       from: "Today",
       intro:
@@ -547,7 +590,7 @@ export const en: Messages = {
       recheck: "Checked again",
       recheckValue: "On payday, {date}",
       check: "Check it now",
-      toTarget: "Make it a goal",
+      toTarget: "Set money aside",
       remove: "Remove {name}",
       empty: "Your wishlist is empty",
       emptyHint: "Things you put off with the Assistant show up here.",

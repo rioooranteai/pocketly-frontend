@@ -404,6 +404,8 @@ export interface PlanWishlistItem {
   deferred_on: string;
   /** The assistant's verdict at the time. */
   verdict: FinancialStatus;
+  /** Product photo the user added; null shows the verdict-tinted panel. */
+  image_url: string | null;
 }
 
 export interface PlanResponse {

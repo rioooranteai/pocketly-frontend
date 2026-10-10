@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { IncomeTab } from "@/features/plan/components/income/income-tab";
@@ -25,10 +26,18 @@ describe("Rencana tabs", () => {
     ).toBeInTheDocument();
   });
 
-  it("targets: the late goal says what it would take", () => {
+  it("allocations: the map leads, the reasoning waits behind Kenapa?", async () => {
+    const user = userEvent.setup();
     renderWithIntl(<TargetsTab plan={buildPlanMock("warning", now)} />);
+    expect(
+      screen.getByRole("heading", { name: "Peta uang sampai gajian" })
+    ).toBeInTheDocument();
     expect(screen.getByText("Liburan Bali")).toBeInTheDocument();
-    expect(screen.getByText(/Telat dari tenggat/)).toBeInTheDocument();
+    expect(screen.queryByText(/Telat dari tenggat/)).not.toBeInTheDocument();
+
+    const laptop = screen.getByText("Laptop kerja").closest("li")!;
+    await user.click(within(laptop).getByRole("button", { name: /Kenapa/ }));
+    expect(await screen.findByText(/Telat dari tenggat/)).toBeInTheDocument();
   });
 
   it("wishlist: every item with the verdict it got", () => {

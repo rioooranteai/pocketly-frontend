@@ -268,6 +268,7 @@ function buildWishlist(now: Date): PlanWishlistItem[] {
       amount: 450_000,
       deferred_on: ago(7),
       verdict: "stop",
+      image_url: null,
     },
     {
       id: "wish-headphones",
@@ -275,6 +276,7 @@ function buildWishlist(now: Date): PlanWishlistItem[] {
       amount: 799_000,
       deferred_on: ago(11),
       verdict: "stop",
+      image_url: null,
     },
     {
       id: "wish-denim-jacket",
@@ -282,6 +284,7 @@ function buildWishlist(now: Date): PlanWishlistItem[] {
       amount: 350_000,
       deferred_on: ago(19),
       verdict: "warning",
+      image_url: null,
     },
   ];
 }

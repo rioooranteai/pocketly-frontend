@@ -415,7 +415,7 @@ export const id = {
     tabs: {
       label: "Bagian rencana",
       income: "Pemasukan",
-      targets: "Target & wishlist",
+      targets: "Alokasi & wishlist",
     },
     verdict: {
       safe: "Aman",
@@ -509,18 +509,47 @@ export const id = {
         failed: "Gagal menyimpan pemasukan. Coba lagi.",
       },
     },
+    why: {
+      label: "Kenapa?",
+    },
+    map: {
+      title: "Peta uang sampai gajian",
+      summary: "{percent, number}% dari {income} pemasukan sudah punya tujuan",
+      stages: {
+        income: "Pemasukan",
+        bills: "Setelah tagihan",
+        savings: "Setelah alokasi",
+        wishlist: "Kalau wishlist dibeli",
+      },
+      tip: {
+        income: "Untuk {days, plural, other {# hari}} sampai gajian",
+        bills: "−{amount} tagihan · sisa {percent, number}%",
+        savings: "−{amount} alokasi · sisa {percent, number}%",
+        wishlist: "−{amount} wishlist · sisa {percent, number}%",
+      },
+      perDay: "{amount}/hari",
+      why: {
+        order:
+          "Uangmu dipetakan sesuai urutan prioritas. Tagihan dan cicilan diambil paling dulu karena wajib dan punya tanggal jatuh tempo.",
+        savings:
+          "Alokasi disisihkan sebelum jatah harian, supaya tabungan tidak bergantung pada sisa uang di akhir bulan.",
+        wishlist:
+          "Wishlist belum dipesan. Kalau semua dibeli sekarang, uangnya diambil dari sisa jatah, karena itu barang-barangnya ditahan sampai gajian.",
+        free: "Sisa {free} dibagi {days, plural, other {# hari}} sampai gajian, jadi jatah amanmu {daily} per hari.",
+      },
+    },
     targets: {
       saved: "Sudah terkumpul",
-      savedOf: "dari {goal} di {count, plural, other {# target}}",
+      savedOf: "dari {goal} di {count, plural, other {# alokasi}}",
       deposit: "Setoran per bulan",
       depositNote: "{percent, number}% pemasukan · disisihkan sebelum jatah",
-      primary: "Target utama (tampil di Beranda)",
+      primary: "Alokasi utama (tampil di Beranda)",
       primaryNote: "{name} · tercapai ±{month}",
       noPrimary: "Belum dipilih",
       tag: {
-        primary: "Target utama",
+        primary: "Alokasi utama",
         emergency: "Dana darurat · {months}×",
-        goal: "Target",
+        goal: "Alokasi",
       },
       progress: "{saved} / {goal}",
       percent: "{percent, number}%",
@@ -533,14 +562,27 @@ export const id = {
         onTrack: "Sesuai jalur untuk tenggat {deadline}.",
         late: "Telat dari tenggat. Butuh {amount}/bln supaya tepat {deadline}.",
         emergency:
-          "Targetnya 3× pengeluaran bulanan. Sekarang cukup untuk {months} bulan.",
+          "Idealnya 3× pengeluaran bulanan. Sekarang cukup untuk {months} bulan.",
         open: "Tanpa tenggat. Lanjutkan setoran rutin.",
       },
       add: "Setor",
-      actions: "Aksi target {name}",
-      empty: "Belum ada target tabungan.",
+      actions: "Aksi alokasi {name}",
+      empty: "Belum ada alokasi.",
     },
     wishlist: {
+      header:
+        "Wishlist · {count, plural, other {# barang}} · {amount} ditahan sampai {date}",
+      why: {
+        now: "Kalau dibeli sekarang, jatah harianmu turun dari {daily} jadi {after} sampai gajian.",
+        wait: "Kalau ditunda sampai {date}, cukup sisihkan {perDay} per hari dan barangnya bisa dibeli tunai.",
+      },
+      deferredPill: "Ditunda {date}",
+      recheckPill: "Dicek lagi {date}",
+      price: "Harga",
+      waiting: "Sudah ditahan",
+      perDay: "Nabung/hari",
+      progress: "{percent, number}% menuju gajian",
+      daysLeft: "{count, plural, other {# hari}} lagi",
       eyebrow: "Ditunda sampai gajian",
       from: "Hari ini",
       intro:
@@ -552,7 +594,7 @@ export const id = {
       recheck: "Dicek lagi",
       recheckValue: "Saat gajian, {date}",
       check: "Cek beli sekarang",
-      toTarget: "Jadikan target",
+      toTarget: "Buat alokasi",
       remove: "Hapus {name}",
       empty: "Wishlist masih kosong",
       emptyHint: "Barang yang kamu tunda lewat Asisten muncul di sini.",

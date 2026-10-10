@@ -15,7 +15,7 @@ export function ProgressRing({
   strokeClassName: string;
 }) {
   return (
-    <div className="relative h-[76px] w-[76px] shrink-0">
+    <div className="relative h-16 w-16 shrink-0">
       <svg aria-hidden="true" viewBox="0 0 120 120" className="h-full w-full">
         <circle
           cx="60"
@@ -37,7 +37,7 @@ export function ProgressRing({
           className={cn(strokeClassName)}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[17px] font-bold tabular-nums">
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums">
         {label}
       </span>
     </div>

@@ -2,6 +2,7 @@ import { MoreVertical, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
+import { WhyButton } from "@/features/plan/components/why-button";
 import { ProgressRing } from "@/features/plan/components/targets/progress-ring";
 import {
   formatMonth,
@@ -30,14 +31,7 @@ export function TargetCard({ target }: { target: PlanTarget }) {
     : null;
   const required = requiredMonthlyDeposit(target);
 
-  const tag = target.is_primary
-    ? { text: t("tag.primary"), className: "bg-btn-dark text-white" }
-    : emergency
-      ? {
-          text: t("tag.emergency", { months }),
-          className: "bg-status-warning-tint text-status-warning-strong",
-        }
-      : { text: t("tag.goal"), className: "bg-muted text-foreground/75" };
+  const tag = { text: t("tag.goal"), className: "bg-muted text-foreground/75" };
 
   const note =
     late && required !== null && deadline
@@ -73,17 +67,11 @@ export function TargetCard({ target }: { target: PlanTarget }) {
         <ProgressRing
           percent={percent}
           label={t("percent", { percent })}
-          strokeClassName={
-            target.is_primary
-              ? "stroke-primary"
-              : emergency
-                ? "stroke-status-warning"
-                : "stroke-category-transportation-foreground"
-          }
+          strokeClassName="stroke-primary"
         />
         <div className="min-w-0">
-          <h3 className="truncate text-[17px] font-semibold">{target.name}</h3>
-          <p className="mt-1 text-sm font-semibold tabular-nums">
+          <h3 className="truncate text-base font-semibold">{target.name}</h3>
+          <p className="mt-1 text-[13px] font-semibold tabular-nums">
             {t("progress", {
               saved: money(target.saved),
               goal: money(target.goal),
@@ -110,14 +98,9 @@ export function TargetCard({ target }: { target: PlanTarget }) {
           }
         />
       </dl>
-      <p
-        className={cn(
-          "mt-2.5 text-xs leading-relaxed",
-          late ? "text-status-stop-strong" : "text-muted-foreground"
-        )}
-      >
-        {note}
-      </p>
+      <WhyButton title={target.name} className="mt-2.5 self-start">
+        <p>{note}</p>
+      </WhyButton>
 
       {/* Deposits come with editing. */}
       <div className="mt-auto pt-4">

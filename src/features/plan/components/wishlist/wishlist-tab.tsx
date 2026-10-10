@@ -1,33 +1,41 @@
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 
-import { WishlistBanner } from "@/features/plan/components/wishlist/wishlist-banner";
 import { WishlistItemCard } from "@/features/plan/components/wishlist/wishlist-item-card";
+import { formatShortDate } from "@/features/plan/utils";
+import { formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 
 /** Wishlist: what was put off, and when Pocketly looks at it again. */
 export function WishlistTab({ plan }: { plan: PlanResponse }) {
   const t = useTranslations("plan.wishlist");
+  const locale = useLocale();
   const { items, recheck_date: recheckDate } = plan.wishlist;
+  const total = items.reduce((sum, item) => sum + item.amount, 0);
 
   return (
     <div className="flex flex-col gap-4">
-      <WishlistBanner
-        items={items}
-        recheckDate={recheckDate}
-        daysToPayday={plan.days_to_payday}
-      />
+      <h2 className="px-1 text-[15px] font-semibold">
+        {t("header", {
+          count: items.length,
+          amount: formatCurrency(total, locale),
+          date: formatShortDate(recheckDate, locale),
+        })}
+      </h2>
       {items.length === 0 ? (
         <div className="rounded-[20px] bg-card px-6 py-12 text-center">
           <p className="text-[15px] font-semibold">{t("empty")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("emptyHint")}</p>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {items.map((item) => (
             <WishlistItemCard
               key={item.id}
               item={item}
               recheckDate={recheckDate}
+              free={Math.max(0, plan.allocation.free)}
+              dailyLimit={plan.allocation.daily_limit}
+              daysToPayday={plan.days_to_payday}
             />
           ))}
         </ul>
