@@ -12,6 +12,10 @@ import { buildPlanMock } from "@/mocks/plan";
 // Smoke tests on the dummy plan: each tab renders its key facts.
 const now = new Date(2026, 8, 28, 9, 0);
 
+const withQuery = (ui: React.ReactElement) => (
+  <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>
+);
+
 describe("Rencana tabs", () => {
   it("income: recurring and one-off entries", () => {
     renderWithIntl(
@@ -28,9 +32,11 @@ describe("Rencana tabs", () => {
 
   it("allocations: the map leads, the reasoning waits behind Kenapa?", async () => {
     const user = userEvent.setup();
-    renderWithIntl(<TargetsTab plan={buildPlanMock("warning", now)} />);
+    renderWithIntl(
+      withQuery(<TargetsTab plan={buildPlanMock("warning", now)} />)
+    );
     expect(
-      screen.getByRole("heading", { name: "Peta uang sampai gajian" })
+      screen.getByRole("heading", { name: "Alokasi uang sampai gajian" })
     ).toBeInTheDocument();
     expect(screen.getByText("Liburan Bali")).toBeInTheDocument();
     expect(screen.queryByText(/Telat dari tenggat/)).not.toBeInTheDocument();
@@ -41,8 +47,45 @@ describe("Rencana tabs", () => {
   });
 
   it("wishlist: every item with the verdict it got", () => {
-    renderWithIntl(<WishlistTab plan={buildPlanMock("warning", now)} />);
+    renderWithIntl(
+      withQuery(<WishlistTab plan={buildPlanMock("warning", now)} />)
+    );
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getAllByText("Stop")).toHaveLength(2);
+  });
+
+  it("deposit: only from the cash still free this cycle", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      withQuery(<TargetsTab plan={buildPlanMock("warning", now)} />)
+    );
+    const bali = screen.getByText("Liburan Bali").closest("li")!;
+    await user.click(within(bali).getByRole("button", { name: "Setor" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/Uang tersedia/)).toBeInTheDocument();
+    const field = within(dialog).getByLabelText("Jumlah setoran");
+    await user.clear(field);
+    await user.type(field, "99000000");
+    expect(within(dialog).getByText(/Melebihi uang/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Simpan" })
+    ).toBeDisabled();
+  });
+
+  it("add savings: works out the deposit while typing", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      withQuery(<TargetsTab plan={buildPlanMock("warning", now)} />)
+    );
+    await user.click(screen.getByRole("button", { name: "Tambah tabungan" }));
+    const dialog = await screen.findByRole("dialog");
+    // The emergency fund already exists, so it cannot be made twice.
+    expect(
+      within(dialog).getByRole("button", { name: "Dana darurat · sudah ada" })
+    ).toBeDisabled();
+    await user.type(within(dialog).getByLabelText("Nama"), "Kamera");
+    await user.type(within(dialog).getByLabelText("Butuh berapa"), "6000000");
+    expect(within(dialog).getByText(/Perlu nabung/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Jatah harian jadi/)).toBeInTheDocument();
   });
 });

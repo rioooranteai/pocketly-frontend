@@ -1,7 +1,6 @@
 import { CalendarClock, Clock, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { Button } from "@/components/ui/button";
 import { WhyButton } from "@/features/plan/components/why-button";
 import {
   daysUntil,
@@ -32,8 +31,8 @@ const VERDICT_LOOK: Record<FinancialStatus, { panel: string; chip: string }> = {
  * One thing put off, as a "listing" card: the product photo on top (or,
  * without one, a panel in the verdict's colour) with when it was put off
  * and when it is checked again, then the name with the verdict chip, three figures and how far
- * the wait until payday has come. Checking, turning it into a goal and
- * removing need the assistant and editing, so they stay disabled.
+ * the wait until payday has come. Removing needs the assistant, so it
+ * stays disabled.
  */
 export function WishlistItemCard({
   item,
@@ -63,7 +62,7 @@ export function WishlistItemCard({
   const perDay = Math.ceil(item.amount / Math.max(1, daysLeft) / 100) * 100;
 
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-card">
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-background/70">
       <div
         className={cn(
           "relative flex h-56 flex-col justify-between overflow-hidden p-3",
@@ -185,24 +184,6 @@ export function WishlistItemCard({
             })}
           </p>
         </WhyButton>
-
-        <div className="mt-auto flex flex-col gap-1.5 pt-4">
-          <Button
-            disabled
-            title={t("soon")}
-            className="h-9 w-full rounded-full text-xs font-semibold"
-          >
-            {t("wishlist.check")}
-          </Button>
-          <Button
-            disabled
-            variant="outline"
-            title={t("soon")}
-            className="h-9 w-full rounded-full text-xs font-semibold"
-          >
-            {t("wishlist.toTarget")}
-          </Button>
-        </div>
       </div>
     </li>
   );

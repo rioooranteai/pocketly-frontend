@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "use-intl";
 
+import { WishDialog } from "@/features/plan/components/wishlist/wish-dialog";
 import { WishlistItemCard } from "@/features/plan/components/wishlist/wishlist-item-card";
 import { formatShortDate } from "@/features/plan/utils";
 import { formatCurrency } from "@/lib/utils";
@@ -13,21 +14,24 @@ export function WishlistTab({ plan }: { plan: PlanResponse }) {
   const total = items.reduce((sum, item) => sum + item.amount, 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="px-1 text-[15px] font-semibold">
-        {t("header", {
-          count: items.length,
-          amount: formatCurrency(total, locale),
-          date: formatShortDate(recheckDate, locale),
-        })}
-      </h2>
+    <section className="rounded-[20px] bg-card p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[15px] font-semibold">
+          {t("header", {
+            count: items.length,
+            amount: formatCurrency(total, locale),
+            date: formatShortDate(recheckDate, locale),
+          })}
+        </h2>
+        <WishDialog plan={plan} />
+      </div>
       {items.length === 0 ? (
-        <div className="rounded-[20px] bg-card px-6 py-12 text-center">
+        <div className="mt-4 rounded-3xl bg-background/70 px-6 py-12 text-center">
           <p className="text-[15px] font-semibold">{t("empty")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("emptyHint")}</p>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {items.map((item) => (
             <WishlistItemCard
               key={item.id}
@@ -40,6 +44,6 @@ export function WishlistTab({ plan }: { plan: PlanResponse }) {
           ))}
         </ul>
       )}
-    </div>
+    </section>
   );
 }
