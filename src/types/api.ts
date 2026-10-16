@@ -385,13 +385,46 @@ export interface PlanTarget {
   is_primary: boolean;
   saved: number;
   goal: number;
-  /** yyyy-mm; null when there is none (the emergency fund). */
+  /** yyyy-mm; null when there is none (the seeded emergency fund). */
   deadline: string | null;
   monthly_deposit: number;
   /** When the goal is reached at the current deposit; yyyy-mm. */
   projected_month: string;
   /** Emergency fund only: how many months of spending `saved` covers. */
   months_covered: number | null;
+}
+
+/**
+ * A new savings fund from "Tambah tabungan" (proposed endpoint, mock only).
+ * The form works out `goal` and `monthly_deposit`, so what is saved is
+ * exactly what the user saw in the preview.
+ */
+export interface CreatePlanTargetRequest {
+  kind: PlanTarget["kind"];
+  name: string;
+  goal: number;
+  /** Already put aside before the fund was made; 0 when nothing. */
+  saved: number;
+  /** yyyy-mm the fund should be full by. */
+  deadline: string;
+  monthly_deposit: number;
+  /** Emergency fund only: a month of spending, to size it in months. */
+  monthly_expense?: number;
+  /** Set when a wishlist item becomes this fund; the item leaves the list. */
+  from_wishlist_id?: string;
+}
+
+/** Money put into a savings fund (proposed endpoint, mock only). */
+export interface CreatePlanDepositRequest {
+  amount: number;
+}
+
+/** A thing put on the wishlist by hand (proposed endpoint, mock only). */
+export interface CreatePlanWishlistRequest {
+  name: string;
+  amount: number;
+  /** The product photo as a data URL; null without one. */
+  image_url: string | null;
 }
 
 /** Something the assistant talked the user out of buying, for now. */

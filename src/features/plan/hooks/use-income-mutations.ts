@@ -5,7 +5,7 @@ import { planKeys } from "@/features/plan/query-keys";
 import type { CreatePlanIncomeRequest } from "@/types/api";
 
 /** Every income write moves the plan's totals — refresh all of it. */
-function useInvalidatePlan() {
+export function useInvalidatePlan() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: planKeys.all });
 }

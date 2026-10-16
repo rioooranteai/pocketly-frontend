@@ -121,3 +121,35 @@ export function daysUntil(date: string, today: Date = new Date()): number {
     (toLocalDate(date).getTime() - start.getTime()) / 86_400_000
   );
 }
+
+/** yyyy-mm, `months` after `from`'s month. */
+export function monthFromNow(months: number, from: Date = new Date()): string {
+  const date = new Date(from.getFullYear(), from.getMonth() + months, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/**
+ * Monthly deposit that fills `goal` from `saved` in `months`, rounded up
+ * to the next thousand; 0 when it is already full.
+ */
+export function depositFor(
+  goal: number,
+  saved: number,
+  months: number
+): number {
+  return (
+    Math.ceil(Math.max(0, goal - saved) / Math.max(1, months) / 1000) * 1000
+  );
+}
+
+/**
+ * The daily limit once `cost` more comes out of what is free this cycle —
+ * the allowance formula with one more line in it; never below 0.
+ */
+export function dailyLimitAfter(
+  free: number,
+  cost: number,
+  daysToPayday: number
+): number {
+  return Math.max(0, Math.floor((free - cost) / Math.max(1, daysToPayday)));
+}

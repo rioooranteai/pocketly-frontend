@@ -1,6 +1,8 @@
 import { toDateInputValue, toRfc3339 } from "@/lib/utils";
 import type {
   CreatePlanIncomeRequest,
+  CreatePlanTargetRequest,
+  CreatePlanWishlistRequest,
   FinancialStatus,
   PlanIncomeEntry,
   PlanResponse,
@@ -65,10 +67,76 @@ const added: PlanIncomeEntry[] = [];
 const edited = new Map<string, CreatePlanIncomeRequest>();
 const removed = new Set<string>();
 
+/** Savings funds added, deposits by fund id, wishes added and removed. */
+type StoredTarget = Omit<PlanTarget, "projected_month" | "months_covered">;
+const addedTargets: StoredTarget[] = [];
+const deposits = new Map<string, number>();
+/** A month of spending per emergency fund, to size it in months. */
+const monthlyExpenses = new Map<string, number>([
+  ["target-emergency", 3_000_000],
+]);
+const addedWishes: Omit<PlanWishlistItem, "verdict">[] = [];
+const removedWishes = new Set<string>();
+
 export function resetPlanMock() {
   added.length = 0;
   edited.clear();
   removed.clear();
+  addedTargets.length = 0;
+  deposits.clear();
+  monthlyExpenses.clear();
+  monthlyExpenses.set("target-emergency", 3_000_000);
+  addedWishes.length = 0;
+  removedWishes.clear();
+}
+
+export function addPlanTargetMock(
+  body: CreatePlanTargetRequest,
+  now: Date = new Date()
+): PlanTarget {
+  const id = `target-added-${addedTargets.length + 1}`;
+  addedTargets.push({
+    id,
+    name: body.name,
+    kind: body.kind,
+    is_primary: false,
+    saved: body.saved,
+    goal: body.goal,
+    deadline: body.deadline,
+    monthly_deposit: body.monthly_deposit,
+  });
+  if (body.kind === "emergency" && body.monthly_expense) {
+    monthlyExpenses.set(id, body.monthly_expense);
+  }
+  if (body.from_wishlist_id) removedWishes.add(body.from_wishlist_id);
+  return buildTargets("safe", now).find((t) => t.id === id)!;
+}
+
+/** Null when there is no such fund. */
+export function depositPlanTargetMock(
+  id: string,
+  amount: number
+): PlanTarget | null {
+  if (!buildTargets("safe", new Date()).some((t) => t.id === id)) return null;
+  deposits.set(id, (deposits.get(id) ?? 0) + amount);
+  return buildTargets("safe", new Date()).find((t) => t.id === id)!;
+}
+
+export function addPlanWishMock(
+  body: CreatePlanWishlistRequest,
+  now: Date = new Date()
+): PlanWishlistItem {
+  const wish = {
+    id: `wish-added-${addedWishes.length + 1}`,
+    name: body.name,
+    amount: body.amount,
+    deferred_on: toDateInputValue(now),
+    image_url: body.image_url,
+  };
+  addedWishes.push(wish);
+  return buildPlanMock("safe", now).wishlist.items.find(
+    (w) => w.id === wish.id
+  )!;
 }
 
 /** An entry with a form's values laid over it. */
@@ -210,19 +278,32 @@ function buildIncome(status: FinancialStatus, cycleStart: Date, now: Date) {
   };
 }
 
-function target(
-  now: Date,
-  fields: Omit<PlanTarget, "projected_month">
-): PlanTarget {
-  const monthsLeft = Math.ceil(
-    Math.max(0, fields.goal - fields.saved) / fields.monthly_deposit
-  );
-  return { ...fields, projected_month: addMonths(now, monthsLeft) };
+/**
+ * A fund with its deposits added in, when it fills up at its deposit and,
+ * for an emergency fund, how many months of spending it covers.
+ */
+function target(now: Date, stored: StoredTarget): PlanTarget {
+  const saved = stored.saved + (deposits.get(stored.id) ?? 0);
+  const remaining = Math.max(0, stored.goal - saved);
+  const monthsLeft =
+    stored.monthly_deposit > 0
+      ? Math.ceil(remaining / stored.monthly_deposit)
+      : 0;
+  const expense = monthlyExpenses.get(stored.id);
+  return {
+    ...stored,
+    saved,
+    projected_month: addMonths(now, monthsLeft),
+    months_covered:
+      stored.kind === "emergency" && expense
+        ? Math.round((saved / expense) * 10) / 10
+        : null,
+  };
 }
 
 function buildTargets(status: FinancialStatus, now: Date): PlanTarget[] {
-  return [
-    target(now, {
+  const seeded: StoredTarget[] = [
+    {
       id: "target-bali",
       name: "Liburan Bali",
       kind: "goal",
@@ -231,9 +312,8 @@ function buildTargets(status: FinancialStatus, now: Date): PlanTarget[] {
       goal: 4_000_000,
       deadline: addMonths(now, 6),
       monthly_deposit: 400_000,
-      months_covered: null,
-    }),
-    target(now, {
+    },
+    {
       id: "target-emergency",
       name: "Dana darurat",
       kind: "emergency",
@@ -242,10 +322,9 @@ function buildTargets(status: FinancialStatus, now: Date): PlanTarget[] {
       goal: 9_000_000,
       deadline: null,
       monthly_deposit: 300_000,
-      months_covered: 1.1,
-    }),
+    },
     // Falls behind its deadline at this deposit — the late case.
-    target(now, {
+    {
       id: "target-laptop",
       name: "Laptop kerja",
       kind: "goal",
@@ -254,14 +333,25 @@ function buildTargets(status: FinancialStatus, now: Date): PlanTarget[] {
       goal: 8_000_000,
       deadline: addMonths(now, 9),
       monthly_deposit: 250_000,
-      months_covered: null,
-    }),
+    },
   ];
+  return [...seeded, ...addedTargets].map((stored) => target(now, stored));
 }
 
-function buildWishlist(now: Date): PlanWishlistItem[] {
+/**
+ * Verdict for a wish added by hand, the way the assistant would give it:
+ * how much of the daily limit is left after buying it today.
+ */
+function verdictFor(amount: number, free: number): FinancialStatus {
+  const daily = free / DAYS_TO_PAYDAY;
+  const after = (free - amount) / DAYS_TO_PAYDAY;
+  if (after <= 0) return "stop";
+  return after >= daily * 0.8 ? "safe" : "warning";
+}
+
+function buildWishlist(now: Date, free: number): PlanWishlistItem[] {
   const ago = (days: number) => toDateInputValue(addDays(now, -days));
-  return [
+  const seeded: PlanWishlistItem[] = [
     {
       id: "wish-running-shoes",
       name: "Sepatu lari",
@@ -287,6 +377,13 @@ function buildWishlist(now: Date): PlanWishlistItem[] {
       image_url: null,
     },
   ];
+  return [
+    ...seeded,
+    ...addedWishes.map((wish) => ({
+      ...wish,
+      verdict: verdictFor(wish.amount, free),
+    })),
+  ].filter((wish) => !removedWishes.has(wish.id));
 }
 
 export function buildPlanMock(
@@ -304,7 +401,10 @@ export function buildPlanMock(
   const targets = buildTargets(status, now);
 
   const bills = BILLS_TOTAL + (status === "stop" ? STOP_EXTRA_BILL : 0);
-  const savings = targets.reduce((sum, t) => sum + t.monthly_deposit, 0);
+  // Manual deposits come out of this cycle's cash, on top of the plan.
+  const manual = [...deposits.values()].reduce((sum, d) => sum + d, 0);
+  const savings =
+    targets.reduce((sum, t) => sum + t.monthly_deposit, 0) + manual;
   const free = income.total - bills - savings;
 
   return {
@@ -324,7 +424,7 @@ export function buildPlanMock(
     },
     targets,
     wishlist: {
-      items: buildWishlist(now),
+      items: buildWishlist(now, free),
       recheck_date: toDateInputValue(nextPayday),
     },
   };

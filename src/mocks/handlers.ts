@@ -5,7 +5,10 @@ import { buildDashboardMock } from "@/mocks/dashboard";
 import { buildHomeMock } from "@/mocks/home";
 import {
   addPlanIncomeMock,
+  addPlanTargetMock,
+  addPlanWishMock,
   buildPlanMock,
+  depositPlanTargetMock,
   removePlanIncomeMock,
   updatePlanIncomeMock,
 } from "@/mocks/plan";
@@ -15,7 +18,10 @@ import type {
   AuthLoginRequest,
   AuthRegisterRequest,
   Category,
+  CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
+  CreatePlanTargetRequest,
+  CreatePlanWishlistRequest,
   CreateTransactionRequest,
   FinancialStatus,
   TransactionResponse,
@@ -245,6 +251,46 @@ export const dataHandlers = [
       return fail(404, "income not found");
     }
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post(api("/plan/targets"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CreatePlanTargetRequest;
+    if (!body.name?.trim()) return fail(400, "name must not be empty");
+    if (!(body.goal > 0)) return fail(400, "goal must be greater than 0");
+    return HttpResponse.json(
+      { message: "target added", data: addPlanTargetMock(body) },
+      { status: 201 }
+    );
+  }),
+
+  http.post(api("/plan/targets/:id/deposits"), async ({ request, params }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CreatePlanDepositRequest;
+    if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
+    const target = depositPlanTargetMock(String(params.id), body.amount);
+    if (!target) return fail(404, "target not found");
+    return HttpResponse.json(
+      { message: "deposit added", data: target },
+      { status: 201 }
+    );
+  }),
+
+  http.post(api("/plan/wishlist"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CreatePlanWishlistRequest;
+    if (!body.name?.trim()) return fail(400, "name must not be empty");
+    if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
+    return HttpResponse.json(
+      { message: "wish added", data: addPlanWishMock(body) },
+      { status: 201 }
+    );
   }),
 
   http.get(api("/transactions/:id"), async ({ request, params }) => {

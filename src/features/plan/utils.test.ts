@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dailyLimitAfter,
+  depositFor,
   formatMonth,
   isTargetLate,
+  monthFromNow,
   monthsUntil,
   parsePlanTab,
   requiredMonthlyDeposit,
@@ -75,5 +78,23 @@ describe("targets", () => {
   it("formats a month in the UI language", () => {
     expect(formatMonth("2027-02", "id")).toMatch(/Feb.*2027/);
     expect(formatMonth("2027-02", "en")).toMatch(/Feb.*2027/);
+  });
+});
+
+describe("savings form maths", () => {
+  it("spreads what is left over the months, up to the next thousand", () => {
+    expect(depositFor(8_000_000, 1_200_000, 9)).toBe(756_000);
+    expect(depositFor(1_000_000, 2_000_000, 6)).toBe(0);
+  });
+
+  it("takes the new cost out of the daily limit, never below 0", () => {
+    // The mock's safe cycle: 2.295.010 free over 27 days is Beranda's 85.000.
+    expect(dailyLimitAfter(2_295_010, 0, 27)).toBe(85_000);
+    expect(dailyLimitAfter(2_295_010, 756_000, 27)).toBe(57_000);
+    expect(dailyLimitAfter(100_000, 500_000, 27)).toBe(0);
+  });
+
+  it("counts months forward across the year", () => {
+    expect(monthFromNow(3, new Date(2026, 10, 15))).toBe("2027-02");
   });
 });

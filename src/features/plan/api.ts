@@ -1,9 +1,14 @@
 import { apiClient } from "@/lib/api-client";
 import type {
+  CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
+  CreatePlanTargetRequest,
+  CreatePlanWishlistRequest,
   FinancialStatus,
   PlanIncomeEntry,
   PlanResponse,
+  PlanTarget,
+  PlanWishlistItem,
 } from "@/types/api";
 
 /**
@@ -34,5 +39,19 @@ export const planApi = {
 
   removeIncome(id: string) {
     return apiClient.delete<void>(`/plan/income/${id}`);
+  },
+
+  /** Adds a savings fund (proposed endpoint, mock only). */
+  addTarget(data: CreatePlanTargetRequest) {
+    return apiClient.post<PlanTarget>("/plan/targets", data);
+  },
+
+  deposit(id: string, data: CreatePlanDepositRequest) {
+    return apiClient.post<PlanTarget>(`/plan/targets/${id}/deposits`, data);
+  },
+
+  /** Puts something on the wishlist by hand (proposed endpoint, mock only). */
+  addWish(data: CreatePlanWishlistRequest) {
+    return apiClient.post<PlanWishlistItem>("/plan/wishlist", data);
   },
 };
