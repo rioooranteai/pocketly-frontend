@@ -405,10 +405,17 @@ export const en: Messages = {
     cycle: "Cycle {start} – {end}",
     paydayLabel: "Next payday",
     soon: "Coming soon",
+    formActions: {
+      cancel: "Cancel",
+      save: "Save",
+      saving: "Saving…",
+      failed: "Could not save. Try again.",
+      optional: "optional",
+    },
     tabs: {
       label: "Plan sections",
       income: "Income",
-      targets: "Allocations & wishlist",
+      targets: "Savings & wishlist",
     },
     verdict: {
       safe: "Safe",
@@ -507,18 +514,18 @@ export const en: Messages = {
       label: "Why?",
     },
     map: {
-      title: "Where your money goes until payday",
+      title: "How your money is allocated until payday",
       summary: "{percent, number}% of {income} income already has a job",
       stages: {
         income: "Income",
         bills: "After bills",
-        savings: "After allocations",
+        savings: "After savings",
         wishlist: "If the wishlist is bought",
       },
       tip: {
         income: "For {days, plural, one {# day} other {# days}} until payday",
         bills: "−{amount} bills · {percent, number}% left",
-        savings: "−{amount} allocations · {percent, number}% left",
+        savings: "−{amount} savings · {percent, number}% left",
         wishlist: "−{amount} wishlist · {percent, number}% left",
       },
       perDay: "{amount}/day",
@@ -526,7 +533,7 @@ export const en: Messages = {
         order:
           "Your money is mapped in order of priority. Bills and installments come first: they're required and have due dates.",
         savings:
-          "Allocations are set aside before your daily allowance, so saving doesn't depend on what's left at the end of the month.",
+          "Savings are set aside before your daily allowance, so saving doesn't depend on what's left at the end of the month.",
         wishlist:
           "The wishlist isn't committed. Buying all of it now would come out of your daily money, which is why it waits until payday.",
         free: "The {free} left is spread over {days, plural, one {# day} other {# days}} until payday — {daily} a day.",
@@ -534,18 +541,17 @@ export const en: Messages = {
     },
     targets: {
       saved: "Saved so far",
-      savedOf:
-        "of {goal} across {count, plural, one {# allocation} other {# allocations}}",
+      savedOf: "of {goal} across {count, plural, one {# fund} other {# funds}}",
       deposit: "Monthly deposits",
       depositNote:
         "{percent, number}% of income · set aside before your allowance",
-      primary: "Main allocation (shown on Home)",
+      primary: "Main fund (shown on Home)",
       primaryNote: "{name} · reached ~{month}",
       noPrimary: "Not chosen yet",
       tag: {
-        primary: "Main allocation",
+        primary: "Main fund",
         emergency: "Emergency fund · {months}×",
-        goal: "Allocation",
+        goal: "Savings goal",
       },
       progress: "{saved} / {goal}",
       percent: "{percent, number}%",
@@ -561,9 +567,56 @@ export const en: Messages = {
           "Ideally 3× your monthly spending. Right now it covers {months} months.",
         open: "No deadline. Keep the deposits going.",
       },
+      title:
+        "Savings · {count, plural, one {# fund} other {# funds}} · {amount}/mo set aside",
+      new: "Add savings",
+      form: {
+        title: "Add savings",
+        description: "Fill in a little; Pocketly works out the deposit.",
+        kind: "Kind of savings",
+        goal: "Savings goal",
+        goalHint: "For something you have decided to buy or reach.",
+        emergency: "Emergency fund",
+        emergencyExists: "Emergency fund · exists",
+        emergencyHint:
+          "A cushion for the unexpected, like getting sick or a broken phone.",
+        emergencyName: "Emergency fund",
+        name: "Name",
+        namePlaceholder: "e.g. Work laptop",
+        amount: "How much you need",
+        deadline: "When you need it",
+        readyBy: "Ready by",
+        monthOption:
+          "{month} · {count, plural, one {# month} other {# months}} away",
+        saved: "Already saved",
+        expense: "Spending per month",
+        expenseHint:
+          "Filled in from your bills and daily limit. Change it if it is off.",
+        cover: "Months to cover",
+        coverOption: "{count, number} months",
+        impact: {
+          goal: "Save <b>{deposit}</b> a month.",
+          emergency: "Target <b>{goal}</b>. Save <b>{deposit}</b> a month.",
+          daily: "Daily limit becomes <b>{after}</b> (now {now}).",
+          tight: "That uses up the daily limit. Try a later date.",
+          done: "Already fully saved, no deposit needed.",
+        },
+      },
+      depositForm: {
+        title: "Deposit to {name}",
+        description: "Money you set aside for this fund.",
+        amount: "Deposit amount",
+        routine: "Usual deposit {amount}",
+        rest: "Fill it up {amount}",
+        available: "Cash free until payday: <b>{amount}</b>",
+        none: "No free cash until payday. Deposit again after payday.",
+        tooMuch: "More than the free cash ({amount}).",
+        daily: "Daily limit becomes <b>{after}</b> (now {now}).",
+        after: "Saved becomes <b>{saved}</b> of {goal} ({percent, number}%).",
+      },
       add: "Deposit",
       actions: "Actions for {name}",
-      empty: "No allocations yet.",
+      empty: "No savings yet.",
     },
     wishlist: {
       header:
@@ -590,7 +643,25 @@ export const en: Messages = {
       recheck: "Checked again",
       recheckValue: "On payday, {date}",
       check: "Check it now",
-      toTarget: "Set money aside",
+      toTarget: "Start saving",
+      add: "Add wish",
+      form: {
+        title: "Add to wishlist",
+        description:
+          "Something you are not sure about yet. It waits until payday.",
+        name: "Item name",
+        namePlaceholder: "e.g. Running shoes",
+        amount: "Price",
+        photo: "Photo",
+        photoAdd: "Add photo",
+        photoHint: "JPG, PNG or WebP, up to 5MB",
+        photoChange: "Change",
+        photoRemove: "Remove photo",
+        photoTooBig: "Photo is too big, 5MB at most.",
+        hold: "Held until payday, {date}. Pocketly checks it again then.",
+        impact:
+          "Buying it now makes the daily limit <b>{after}</b> (now {now}).",
+      },
       remove: "Remove {name}",
       empty: "Your wishlist is empty",
       emptyHint: "Things you put off with the Assistant show up here.",

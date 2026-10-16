@@ -3,6 +3,10 @@ import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { WhyButton } from "@/features/plan/components/why-button";
+import {
+  DepositDialog,
+  type Cash,
+} from "@/features/plan/components/targets/deposit-dialog";
 import { ProgressRing } from "@/features/plan/components/targets/progress-ring";
 import {
   formatMonth,
@@ -17,9 +21,15 @@ import type { PlanTarget } from "@/types/api";
  * One savings goal: progress, deadline, deposit and when it gets there —
  * with the deposit that would still make the deadline when it won't.
  */
-export function TargetCard({ target }: { target: PlanTarget }) {
+export function TargetCard({
+  target,
+  cash,
+}: {
+  target: PlanTarget;
+  /** What can still be deposited this cycle. */
+  cash: Cash;
+}) {
   const t = useTranslations("plan.targets");
-  const tPlan = useTranslations("plan");
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
   const percent = Math.min(100, shareOf(target.saved, target.goal));
@@ -31,7 +41,14 @@ export function TargetCard({ target }: { target: PlanTarget }) {
     : null;
   const required = requiredMonthlyDeposit(target);
 
-  const tag = { text: t("tag.goal"), className: "bg-muted text-foreground/75" };
+  // Two kinds of savings: a fund for a planned purchase, and the
+  // emergency fund — the safety net, told apart by its tag.
+  const tag = emergency
+    ? {
+        text: t("tag.emergency", { months }),
+        className: "bg-status-warning-tint text-status-warning-strong",
+      }
+    : { text: t("tag.goal"), className: "bg-muted text-foreground/75" };
 
   const note =
     late && required !== null && deadline
@@ -43,7 +60,7 @@ export function TargetCard({ target }: { target: PlanTarget }) {
           : t("note.open");
 
   return (
-    <li className="flex min-w-0 flex-col rounded-[20px] bg-card p-5">
+    <li className="flex min-w-0 flex-col rounded-3xl bg-background/70 p-5">
       <div className="flex items-center justify-between gap-2">
         <span
           className={cn(
@@ -80,7 +97,7 @@ export function TargetCard({ target }: { target: PlanTarget }) {
         </div>
       </div>
 
-      <dl className="mt-4 flex flex-col gap-2 rounded-2xl bg-background/70 px-3.5 py-3 text-[13px]">
+      <dl className="mt-4 flex flex-col gap-2 rounded-2xl bg-card px-3.5 py-3 text-[13px]">
         <Row label={t("deadline")} value={deadline ?? t("noDeadline")} />
         <Row
           label={t("monthly")}
@@ -102,16 +119,13 @@ export function TargetCard({ target }: { target: PlanTarget }) {
         <p>{note}</p>
       </WhyButton>
 
-      {/* Deposits come with editing. */}
       <div className="mt-auto pt-4">
-        <Button
-          disabled
-          title={tPlan("soon")}
-          className="h-10 w-full gap-1.5 rounded-full font-semibold"
-        >
-          <Plus size={15} aria-hidden="true" />
-          {t("add")}
-        </Button>
+        <DepositDialog target={target} cash={cash}>
+          <Button className="h-10 w-full gap-1.5 rounded-full font-semibold">
+            <Plus size={15} aria-hidden="true" />
+            {t("add")}
+          </Button>
+        </DepositDialog>
       </div>
     </li>
   );
