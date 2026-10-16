@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
+import { buildBillsMock, payBillMock } from "@/mocks/bills";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { buildHomeMock } from "@/mocks/home";
 import {
@@ -251,6 +252,23 @@ export const dataHandlers = [
       return fail(404, "income not found");
     }
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  // Proposed endpoints, not in the backend contract yet (see BillsResponse).
+  http.get(api("/bills"), async ({ request }) => {
+    await delay(350);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    return HttpResponse.json({ data: buildBillsMock() });
+  }),
+
+  http.post(api("/bills/:id/pay"), async ({ request, params }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const bill = payBillMock(String(params.id));
+    if (!bill) return fail(404, "bill not found");
+    return HttpResponse.json({ message: "bill paid", data: bill });
   }),
 
   http.post(api("/plan/targets"), async ({ request }) => {

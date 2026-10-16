@@ -6,7 +6,9 @@ import { transactionsApi } from "@/features/transactions/api";
 import { authApi } from "@/features/auth/api";
 import { dashboardApi } from "@/features/dashboard/api";
 import { planApi } from "@/features/plan/api";
+import { billsApi } from "@/features/plan/api";
 import { ApiError, configureApiClient } from "@/lib/api-client";
+import { resetBillsMock, buildBillsMock } from "@/mocks/bills";
 import { resetMockDb } from "@/mocks/db";
 import { buildHomeMock } from "@/mocks/home";
 import { buildPlanMock } from "@/mocks/plan";
@@ -24,6 +26,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterAll(() => server.close());
 beforeEach(() => {
   resetMockDb();
+  resetBillsMock();
   useAuthStore.setState({ token: "mock-token", user: null });
 });
 
@@ -158,5 +161,33 @@ describe("plan mock", () => {
     expect(plan.allocation.status).toBe("stop");
     expect(plan.allocation.daily_limit).toBe(0);
     expect((await planApi.get()).allocation.status).toBe("safe");
+  });
+});
+
+describe("bills mock", () => {
+  const sum = (amounts: number[]) => amounts.reduce((s, a) => s + a, 0);
+
+  it("matches the totals Beranda and Rencana use", () => {
+    const { bills } = buildBillsMock(new Date(2026, 8, 28, 9, 0));
+    expect(sum(bills.map((b) => b.amount))).toBe(2_374_990);
+    expect(
+      sum(bills.filter((b) => b.paid_on === null).map((b) => b.amount))
+    ).toBe(1_954_990);
+  });
+
+  it("pays a bill and moves its debt along", async () => {
+    const before = await billsApi.list();
+    const paylater = before.debts.find((d) => d.id === "debt-paylater")!;
+
+    const bill = await billsApi.pay("bill-paylater");
+    expect(bill.paid_on).not.toBeNull();
+
+    const after = await billsApi.list();
+    const debt = after.debts.find((d) => d.id === "debt-paylater")!;
+    expect(debt.paid_count).toBe(paylater.paid_count + 1);
+    expect(debt.remaining).toBe(paylater.remaining - paylater.monthly);
+    expect(debt.payoff_month).toBe(paylater.payoff_month);
+
+    await expect(billsApi.pay("nope")).rejects.toMatchObject({ status: 404 });
   });
 });

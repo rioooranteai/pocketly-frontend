@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl";
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
 import { IncomeTab } from "@/features/plan/components/income/income-tab";
+import { BillsPanel } from "@/features/plan/components/bills/bills-panel";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
@@ -57,6 +58,8 @@ export function PlanView() {
           <PlanSkeleton />
         ) : tab === "income" ? (
           <IncomeTab plan={data} />
+        ) : tab === "bills" ? (
+          <BillsPanel />
         ) : (
           // Goals and the wishlist share a tab: both are things to save up for.
           <div className="flex flex-col gap-4">

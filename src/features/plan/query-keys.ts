@@ -10,3 +10,9 @@ export const planKeys = {
   overview: (previewStatus?: FinancialStatus) =>
     [...planKeys.all, "overview", previewStatus ?? "live"] as const,
 };
+
+/** Bills and debts (Tagihan & utang). */
+export const billKeys = {
+  all: ["bills"] as const,
+  list: () => [...billKeys.all, "list"] as const,
+};

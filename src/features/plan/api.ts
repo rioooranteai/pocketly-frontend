@@ -1,5 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 import type {
+  Bill,
+  BillsResponse,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
   CreatePlanTargetRequest,
@@ -53,5 +55,21 @@ export const planApi = {
   /** Puts something on the wishlist by hand (proposed endpoint, mock only). */
   addWish(data: CreatePlanWishlistRequest) {
     return apiClient.post<PlanWishlistItem>("/plan/wishlist", data);
+  },
+};
+
+/**
+ * Bills API (Rencana → Tagihan & utang). Both routes are still a
+ * proposal — shapes drafted as `BillsResponse` / `Bill` in `@/types/api`.
+ * Until the backend ships them, only mock mode serves them.
+ */
+export const billsApi = {
+  list(signal?: AbortSignal) {
+    return apiClient.get<BillsResponse>("/bills", { signal });
+  },
+
+  /** Marks a bill paid today; answers the updated bill. */
+  pay(id: string) {
+    return apiClient.post<Bill>(`/bills/${id}/pay`);
   },
 };

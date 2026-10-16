@@ -15,11 +15,14 @@ function countOf(tab: PlanTab, plan: PlanResponse): number | null {
       return plan.income.entries.length;
     case "targets":
       return plan.targets.length + plan.wishlist.items.length;
+    case "bills":
+      // Bills load on their own, so no count here.
+      return null;
   }
 }
 
 /**
- * The four tabs as a pill row (WAI-ARIA tabs: arrow keys move between
+ * The tabs as a pill row (WAI-ARIA tabs: arrow keys move between
  * them, only the open one is in the Tab order).
  */
 export function PlanTabs({
