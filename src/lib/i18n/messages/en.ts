@@ -514,29 +514,24 @@ export const en: Messages = {
       label: "Why?",
     },
     map: {
-      title: "How your money is allocated until payday",
+      title: "Money allocation",
       summary: "{percent, number}% of {income} income already has a job",
       stages: {
         income: "Income",
         bills: "After bills",
-        savings: "After savings",
-        wishlist: "If the wishlist is bought",
+        free: "Cash available",
       },
       tip: {
-        income: "For {days, plural, one {# day} other {# days}} until payday",
+        income: "All income",
         bills: "−{amount} bills · {percent, number}% left",
-        savings: "−{amount} savings · {percent, number}% left",
-        wishlist: "−{amount} wishlist · {percent, number}% left",
+        free: "−{amount} savings · {percent, number}% free to use",
       },
-      perDay: "{amount}/day",
       why: {
         order:
           "Your money is mapped in order of priority. Bills and installments come first: they're required and have due dates.",
         savings:
-          "Savings are set aside before your daily allowance, so saving doesn't depend on what's left at the end of the month.",
-        wishlist:
-          "The wishlist isn't committed. Buying all of it now would come out of your daily money, which is why it waits until payday.",
-        free: "The {free} left is spread over {days, plural, one {# day} other {# days}} until payday — {daily} a day.",
+          "Savings are set aside next, so saving doesn't depend on what's left over.",
+        free: "The {free} left is cash available for anything — the wishlist or an extra deposit included.",
       },
     },
     targets: {

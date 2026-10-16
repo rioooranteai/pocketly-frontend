@@ -15,42 +15,28 @@ const TOP = 34;
 /** The gap between bars, where the slanted connector sits. */
 const GAP = 22;
 
-type StageKey = "income" | "bills" | "savings" | "wishlist";
+type StageKey = "income" | "bills" | "free";
 
 /**
- * "Peta uang sampai gajian" as a funnel: the income, then what is left
- * after each claim on it — bills, allocations, and the wishlist if it
- * were all bought. One column per step; hovering (or focusing) a column
- * shows what that step takes. The reasoning sits behind "Kenapa?".
+ * "Alokasi uang" as a funnel: the income, what is left after the bills,
+ * and — after savings — the cash still free for anything. One column per
+ * step; hovering (or focusing) a column shows what that step takes. The
+ * reasoning sits behind "Kenapa?".
  */
-export function MoneyMap({
-  allocation: a,
-  wishlistTotal,
-  daysToPayday,
-}: {
-  allocation: PlanAllocation;
-  /** What the wishlist would cost if everything on it were bought. */
-  wishlistTotal: number;
-  daysToPayday: number;
-}) {
+export function MoneyMap({ allocation: a }: { allocation: PlanAllocation }) {
   const t = useTranslations("plan.map");
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
-  // The step that left the daily allowance is the one that matters most.
+  // The cash still free is what the user acts on, so it leads.
   const [active, setActive] = useState(2);
 
   const free = Math.max(0, a.free);
-  const afterWishlist = Math.max(0, free - wishlistTotal);
   const stages: { key: StageKey; left: number; took: number }[] = [
     { key: "income", left: a.income, took: 0 },
     { key: "bills", left: Math.max(0, a.income - a.bills), took: a.bills },
-    { key: "savings", left: free, took: a.savings },
-    {
-      key: "wishlist",
-      left: afterWishlist,
-      took: Math.min(free, wishlistTotal),
-    },
+    { key: "free", left: free, took: a.savings },
   ];
+  const last = stages.length - 1;
 
   const col = WIDTH / stages.length;
   const barHeight = (value: number) =>
@@ -72,21 +58,14 @@ export function MoneyMap({
         <WhyButton title={t("title")} className="shrink-0 pt-1">
           <p>{t("why.order")}</p>
           <p>{t("why.savings")}</p>
-          <p>{t("why.wishlist")}</p>
-          <p>
-            {t("why.free", {
-              free: money(free),
-              days: daysToPayday,
-              daily: money(a.daily_limit),
-            })}
-          </p>
+          <p>{t("why.free", { free: money(free) })}</p>
         </WhyButton>
       </div>
 
       <div className="relative mt-5">
         {/* One column per step: label and amount on top, the hit area
             for hover/focus spanning the whole column. */}
-        <div className="absolute inset-0 grid grid-cols-4">
+        <div className="absolute inset-0 grid grid-cols-3">
           {stages.map((stage, i) => (
             <button
               key={stage.key}
@@ -104,7 +83,7 @@ export function MoneyMap({
           ))}
         </div>
 
-        <div className="pointer-events-none relative grid grid-cols-4">
+        <div className="pointer-events-none relative grid grid-cols-3">
           {stages.map((stage, i) => (
             <div key={stage.key} className="min-w-0 px-3 pt-2">
               <p
@@ -166,7 +145,7 @@ export function MoneyMap({
                   rx="6"
                   className={cn(
                     "transition-opacity duration-200",
-                    i === 3 ? "fill-surface-safe" : "fill-primary",
+                    i === last ? "fill-surface-safe" : "fill-primary",
                     active === i ? "opacity-100" : "opacity-55"
                   )}
                 />
@@ -186,19 +165,17 @@ export function MoneyMap({
         </svg>
 
         {/* What the hovered step takes, pinned under the labels. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 grid grid-cols-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 grid grid-cols-3">
           {stages.map((stage, i) => (
             <div key={stage.key} className="flex justify-center px-2">
               {active === i && (
                 <span className="animate-content-in rounded-full border border-white/60 bg-card/80 px-3 py-1.5 text-[11px] font-medium shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-md tabular-nums motion-reduce:animate-none">
                   {stage.key === "income"
-                    ? t("tip.income", { days: daysToPayday })
+                    ? t("tip.income")
                     : t(`tip.${stage.key}`, {
                         amount: money(stage.took),
                         percent: shareOf(stage.left, a.income),
                       })}
-                  {i === 2 &&
-                    ` · ${t("perDay", { amount: money(a.daily_limit) })}`}
                 </span>
               )}
             </div>

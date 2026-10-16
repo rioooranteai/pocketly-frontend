@@ -520,29 +520,24 @@ export const id = {
       label: "Kenapa?",
     },
     map: {
-      title: "Alokasi uang sampai gajian",
+      title: "Alokasi uang",
       summary: "{percent, number}% dari {income} pemasukan sudah punya tujuan",
       stages: {
         income: "Pemasukan",
         bills: "Setelah tagihan",
-        savings: "Setelah tabungan",
-        wishlist: "Kalau wishlist dibeli",
+        free: "Cash tersedia",
       },
       tip: {
-        income: "Untuk {days, plural, other {# hari}} sampai gajian",
+        income: "Semua pemasukan",
         bills: "−{amount} tagihan · sisa {percent, number}%",
-        savings: "−{amount} tabungan · sisa {percent, number}%",
-        wishlist: "−{amount} wishlist · sisa {percent, number}%",
+        free: "−{amount} tabungan · bebas dipakai {percent, number}%",
       },
-      perDay: "{amount}/hari",
       why: {
         order:
           "Uangmu dipetakan sesuai urutan prioritas. Tagihan dan cicilan diambil paling dulu karena wajib dan punya tanggal jatuh tempo.",
         savings:
-          "Tabungan disisihkan sebelum jatah harian, supaya ia tidak bergantung pada sisa uang di akhir bulan.",
-        wishlist:
-          "Wishlist belum dipesan. Kalau semua dibeli sekarang, uangnya diambil dari sisa jatah, karena itu barang-barangnya ditahan sampai gajian.",
-        free: "Sisa {free} dibagi {days, plural, other {# hari}} sampai gajian, jadi jatah amanmu {daily} per hari.",
+          "Tabungan disisihkan setelah itu, supaya ia tidak bergantung pada sisa uang.",
+        free: "Sisa {free} adalah cash yang tersedia, bebas dipakai untuk apa saja, termasuk wishlist atau setor tambahan.",
       },
     },
     targets: {

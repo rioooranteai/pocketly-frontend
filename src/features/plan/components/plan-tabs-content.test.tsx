@@ -36,7 +36,7 @@ describe("Rencana tabs", () => {
       withQuery(<TargetsTab plan={buildPlanMock("warning", now)} />)
     );
     expect(
-      screen.getByRole("heading", { name: "Alokasi uang sampai gajian" })
+      screen.getByRole("heading", { name: "Alokasi uang" })
     ).toBeInTheDocument();
     expect(screen.getByText("Liburan Bali")).toBeInTheDocument();
     expect(screen.queryByText(/Telat dari tenggat/)).not.toBeInTheDocument();
