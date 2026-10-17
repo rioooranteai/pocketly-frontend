@@ -1,50 +1,63 @@
 import { useLocale, useTranslations } from "use-intl";
 
-import { TargetCard } from "@/features/plan/components/targets/target-card";
-import { MoneyMap } from "@/features/plan/components/targets/money-map";
+import { strong } from "@/features/plan/components/form-parts";
+import { SectionHeader } from "@/features/plan/components/section-header";
 import { SavingsDialog } from "@/features/plan/components/targets/savings-dialog";
+import { TargetCard } from "@/features/plan/components/targets/target-card";
 import { formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 
-/** Where the income goes, then one card per savings fund. */
-export function TargetsTab({ plan }: { plan: PlanResponse }) {
+/** Tabungan: what is set aside each month, one card per fund. */
+export function TargetsTab({ id, plan }: { id: string; plan: PlanResponse }) {
   const t = useTranslations("plan.targets");
   const locale = useLocale();
+  const empty = plan.targets.length === 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <MoneyMap allocation={plan.allocation} />
-      {/* Same frame as Pemasukan: one card, the funds as tiles in it. */}
-      <section className="rounded-[20px] bg-card p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[15px] font-semibold">
-            {t("title", {
-              count: plan.targets.length,
-              amount: formatCurrency(plan.allocation.savings, locale),
-            })}
-          </h2>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-4 rounded-[20px] bg-card p-5"
+    >
+      <SectionHeader
+        id={`${id}-title`}
+        title={t("heading")}
+        summary={
+          empty
+            ? undefined
+            : t.rich("summary", {
+                amount: formatCurrency(plan.allocation.savings, locale),
+                count: plan.targets.length,
+                b: strong,
+              })
+        }
+        action={empty ? undefined : <SavingsDialog plan={plan} />}
+      />
+      {empty ? (
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl bg-background/70 px-6 py-10 text-center">
+          <div>
+            <p className="text-[15px] font-semibold">{t("emptyTitle")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("emptyHint")}
+            </p>
+          </div>
           <SavingsDialog plan={plan} />
         </div>
-        {plan.targets.length === 0 ? (
-          <p className="mt-4 rounded-3xl bg-background/70 px-6 py-12 text-center text-sm text-muted-foreground">
-            {t("empty")}
-          </p>
-        ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {plan.targets.map((target) => (
-              <TargetCard
-                key={target.id}
-                target={target}
-                cash={{
-                  free: Math.max(0, plan.allocation.free),
-                  dailyLimit: plan.allocation.daily_limit,
-                  daysToPayday: plan.days_to_payday,
-                }}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+      ) : (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {plan.targets.map((target) => (
+            <TargetCard
+              key={target.id}
+              target={target}
+              cash={{
+                free: Math.max(0, plan.allocation.free),
+                dailyLimit: plan.allocation.daily_limit,
+                daysToPayday: plan.days_to_payday,
+              }}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

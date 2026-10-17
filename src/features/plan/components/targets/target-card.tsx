@@ -1,4 +1,4 @@
-import { MoreVertical, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
@@ -59,28 +59,25 @@ export function TargetCard({
           ? t("note.onTrack", { deadline })
           : t("note.open");
 
-  return (
-    <li className="flex min-w-0 flex-col rounded-3xl bg-background/70 p-5">
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-            tag.className
-          )}
-        >
-          {tag.text}
-        </span>
-        <button
-          type="button"
-          disabled
-          aria-label={t("actions", { name: target.name })}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
-        >
-          <MoreVertical size={16} aria-hidden="true" />
-        </button>
-      </div>
+  const eta = formatMonth(target.projected_month, locale);
+  const etaLine = !deadline
+    ? t("line.open", { eta })
+    : late
+      ? t("line.late", { eta, deadline })
+      : t("line.onTrack", { eta, deadline });
 
-      <div className="mt-2 flex items-center gap-3.5">
+  return (
+    <li className="flex min-w-0 flex-col rounded-2xl bg-background/70 p-4">
+      <span
+        className={cn(
+          "self-start rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+          tag.className
+        )}
+      >
+        {tag.text}
+      </span>
+
+      <div className="mt-3 flex items-center gap-3.5">
         <ProgressRing
           percent={percent}
           label={t("percent", { percent })}
@@ -97,55 +94,37 @@ export function TargetCard({
         </div>
       </div>
 
-      <dl className="mt-4 flex flex-col gap-2 rounded-2xl bg-card px-3.5 py-3 text-[13px]">
-        <Row label={t("deadline")} value={deadline ?? t("noDeadline")} />
-        <Row
-          label={t("monthly")}
-          value={t("perMonth", { amount: money(target.monthly_deposit) })}
-        />
-        <Row
-          label={t("eta")}
-          value={formatMonth(target.projected_month, locale)}
-          valueClassName={
+      {/* Two plain lines instead of a table: what goes in, when it is done. */}
+      <div className="mt-4 flex flex-col gap-0.5 text-[13px]">
+        <p className="tabular-nums">
+          {t("line.deposit", { amount: money(target.monthly_deposit) })}
+        </p>
+        <p
+          className={cn(
+            "tabular-nums",
             late
-              ? "text-status-stop-strong"
-              : target.deadline
-                ? "text-status-safe-strong"
-                : undefined
-          }
-        />
-      </dl>
-      <WhyButton title={target.name} className="mt-2.5 self-start">
+              ? "font-semibold text-status-stop-strong"
+              : "text-muted-foreground"
+          )}
+        >
+          {etaLine}
+        </p>
+      </div>
+      <WhyButton title={target.name} className="mt-2 self-start">
         <p>{note}</p>
       </WhyButton>
 
       <div className="mt-auto pt-4">
         <DepositDialog target={target} cash={cash}>
-          <Button className="h-10 w-full gap-1.5 rounded-full font-semibold">
+          <Button
+            variant="outline"
+            className="h-11 w-full gap-1.5 rounded-full font-semibold sm:h-10"
+          >
             <Plus size={15} aria-hidden="true" />
             {t("add")}
           </Button>
         </DepositDialog>
       </div>
     </li>
-  );
-}
-
-function Row({
-  label,
-  value,
-  valueClassName,
-}: {
-  label: string;
-  value: string;
-  valueClassName?: string;
-}) {
-  return (
-    <div className="flex justify-between gap-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={cn("font-semibold tabular-nums", valueClassName)}>
-        {value}
-      </dd>
-    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { CalendarClock, Clock, ShoppingBag, Trash2 } from "lucide-react";
+import { Clock, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { WhyButton } from "@/features/plan/components/why-button";
@@ -6,12 +6,11 @@ import {
   daysUntil,
   formatDayDate,
   formatShortDate,
-  shareOf,
 } from "@/features/plan/utils";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { FinancialStatus, PlanWishlistItem } from "@/types/api";
 
-/** Panel tint and chip colours per verdict — the word is always shown too. */
+/** Panel tint and chip colours per verdict — the words are always shown too. */
 const VERDICT_LOOK: Record<FinancialStatus, { panel: string; chip: string }> = {
   safe: {
     panel: "bg-status-safe-tint",
@@ -28,11 +27,9 @@ const VERDICT_LOOK: Record<FinancialStatus, { panel: string; chip: string }> = {
 };
 
 /**
- * One thing put off, as a "listing" card: the product photo on top (or,
- * without one, a panel in the verdict's colour) with when it was put off
- * and when it is checked again, then the name with the verdict chip, three figures and how far
- * the wait until payday has come. Removing needs the assistant, so it
- * stays disabled.
+ * One thing put off: the product photo on top (a short tinted panel when
+ * there is none), then the name, whether it is safe to buy, the price,
+ * and when Pocketly checks it again. The trade-off sits behind "Kenapa?".
  */
 export function WishlistItemCard({
   item,
@@ -51,21 +48,16 @@ export function WishlistItemCard({
   const t = useTranslations("plan");
   const locale = useLocale();
   const look = VERDICT_LOOK[item.verdict];
-
   const daysLeft = Math.max(0, daysUntil(recheckDate));
-  const waitDays = Math.max(
-    1,
-    daysUntil(recheckDate) - daysUntil(item.deferred_on)
-  );
-  const waited = Math.min(100, shareOf(waitDays - daysLeft, waitDays));
   // Saving this much a day until payday pays for it in cash.
   const perDay = Math.ceil(item.amount / Math.max(1, daysLeft) / 100) * 100;
 
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-3xl bg-background/70">
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-background/70">
       <div
         className={cn(
-          "relative flex h-56 flex-col justify-between overflow-hidden p-3",
+          "relative flex flex-col justify-start overflow-hidden p-3",
+          item.image_url ? "h-48" : "h-24",
           look.panel
         )}
       >
@@ -82,87 +74,36 @@ export function WishlistItemCard({
           <ShoppingBag
             aria-hidden="true"
             strokeWidth={1.1}
-            className="pointer-events-none absolute top-1/2 left-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 text-foreground/10"
+            className="pointer-events-none absolute right-3 bottom-[-10px] h-20 w-20 text-foreground/10"
           />
         )}
-        <div className="relative flex items-start justify-between gap-2">
-          <span className="flex items-center gap-1.5 rounded-lg bg-card/90 px-2.5 py-1 text-[11px] font-medium">
-            <Clock size={12} aria-hidden="true" />
-            {t("wishlist.deferredPill", {
-              date: formatDayDate(item.deferred_on, locale),
-            })}
-          </span>
-          <button
-            type="button"
-            disabled
-            title={t("soon")}
-            aria-label={t("wishlist.remove", { name: item.name })}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-foreground shadow-sm"
-          >
-            <Trash2 size={15} aria-hidden="true" />
-          </button>
-        </div>
-        <span className="relative flex items-center gap-1.5 self-end rounded-xl bg-card px-3 py-1.5 text-xs font-medium shadow-sm">
-          <CalendarClock size={14} aria-hidden="true" />
-          {t("wishlist.recheckPill", {
-            date: formatShortDate(recheckDate, locale),
+        <span className="relative flex items-center gap-1.5 self-start rounded-lg bg-card/90 px-2.5 py-1 text-[11px] font-medium">
+          <Clock size={12} aria-hidden="true" />
+          {t("wishlist.deferredPill", {
+            date: formatDayDate(item.deferred_on, locale),
           })}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 truncate text-base font-semibold">
-            {item.name}
-          </h3>
-          <span
-            className={cn(
-              "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold",
-              look.chip
-            )}
-          >
-            {t(`verdict.${item.verdict}`)}
-          </span>
-        </div>
-
-        <dl className="mt-3 grid grid-cols-3 gap-2">
-          <Figure
-            label={t("wishlist.price")}
-            value={formatCurrency(item.amount, locale)}
-          />
-          <Figure
-            label={t("wishlist.waiting")}
-            value={t("days", { count: waitDays - daysLeft })}
-          />
-          <Figure
-            label={t("wishlist.perDay")}
-            value={formatCurrency(perDay, locale)}
-          />
-        </dl>
-
-        <div className="mt-3.5 flex items-baseline justify-between gap-2 text-[13px]">
-          <span className="font-medium">
-            {t("wishlist.progress", { percent: waited })}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t("wishlist.daysLeft", { count: daysLeft })}
-          </span>
-        </div>
-        {/* SVG width attribute, not an inline style (ARCHITECTURE.md). */}
-        <svg aria-hidden="true" className="mt-2 h-2 w-full">
-          <rect
-            width="100%"
-            height="8"
-            rx="4"
-            className="fill-status-safe-tint"
-          />
-          <rect
-            width={`${waited}%`}
-            height="8"
-            rx="4"
-            className="fill-status-safe"
-          />
-        </svg>
+        <h3 className="truncate text-base font-semibold">{item.name}</h3>
+        <span
+          className={cn(
+            "mt-1.5 self-start rounded-lg px-2.5 py-1 text-xs font-semibold",
+            look.chip
+          )}
+        >
+          {t(`wishlist.verdict.${item.verdict}`)}
+        </span>
+        <p className="mt-3 text-[22px] leading-tight font-medium tracking-tight tabular-nums">
+          {formatCurrency(item.amount, locale)}
+        </p>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          {t("wishlist.recheckLine", {
+            date: formatShortDate(recheckDate, locale),
+            count: daysLeft,
+          })}
+        </p>
 
         <WhyButton title={item.name} className="mt-2.5 self-start">
           <p>
@@ -186,16 +127,5 @@ export function WishlistItemCard({
         </WhyButton>
       </div>
     </li>
-  );
-}
-
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="truncate text-[11px] text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 truncate text-[13px] font-semibold tabular-nums">
-        {value}
-      </dd>
-    </div>
   );
 }

@@ -22,7 +22,7 @@ export const AddButton = forwardRef<
     <Button
       ref={ref}
       className={cn(
-        "h-10 shrink-0 gap-2 rounded-full px-4 font-semibold",
+        "h-11 shrink-0 gap-2 rounded-full px-4 font-semibold sm:h-10",
         className
       )}
       {...props}
