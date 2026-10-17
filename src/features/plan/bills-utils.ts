@@ -1,13 +1,4 @@
-import type { Bill, BillKind } from "@/types/api";
-
-export const BILL_KINDS: BillKind[] = [
-  "bill",
-  "subscription",
-  "installment",
-  "debt",
-];
-
-export type BillKindFilter = BillKind | "all";
+import type { Bill } from "@/types/api";
 
 /** Local calendar date from `yyyy-mm-dd` — never UTC, which shifts the day. */
 export function toLocalDate(date: string): Date {
@@ -28,41 +19,21 @@ export function daysUntil(date: string, today: Date = new Date()): number {
 }
 
 export interface BillGroups {
-  overdue: Bill[];
-  unpaid: Bill[];
+  /** Still to pay, by due date — late ones come first on their own. */
+  open: Bill[];
+  /** Paid, most recent first. */
   paid: Bill[];
 }
 
-/**
- * The list's three groups: unpaid and past due first, then unpaid by
- * due date, then paid (most recent first).
- */
-export function groupBills(
-  bills: Bill[],
-  today: Date = new Date()
-): BillGroups {
-  const byDue = (a: Bill, b: Bill) => a.due_date.localeCompare(b.due_date);
-  const open = bills.filter((b) => b.paid_on === null).sort(byDue);
+export function groupBills(bills: Bill[]): BillGroups {
   return {
-    overdue: open.filter((b) => daysUntil(b.due_date, today) < 0),
-    unpaid: open.filter((b) => daysUntil(b.due_date, today) >= 0),
+    open: bills
+      .filter((b) => b.paid_on === null)
+      .sort((a, b) => a.due_date.localeCompare(b.due_date)),
     paid: bills
       .filter((b) => b.paid_on !== null)
       .sort((a, b) => (b.paid_on ?? "").localeCompare(a.paid_on ?? "")),
   };
-}
-
-/** How many bills of each kind — for the filter chips. */
-export function countByKind(bills: Bill[]): Record<BillKindFilter, number> {
-  const counts = {
-    all: bills.length,
-    bill: 0,
-    subscription: 0,
-    installment: 0,
-    debt: 0,
-  };
-  for (const bill of bills) counts[bill.kind] += 1;
-  return counts;
 }
 
 export function unpaidTotal(bills: Bill[]): number {

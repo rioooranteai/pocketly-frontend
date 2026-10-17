@@ -1,5 +1,5 @@
 import { toDateInputValue } from "@/lib/utils";
-import type { Bill, BillsResponse, Debt } from "@/types/api";
+import type { Bill, BillsResponse, CreateBillRequest, Debt } from "@/types/api";
 
 /**
  * Dummy data for the proposed `GET /api/v1/bills` and
@@ -15,9 +15,16 @@ import type { Bill, BillsResponse, Debt } from "@/types/api";
 const DAYS_TO_PAYDAY = 27;
 
 const paid = new Map<string, string>();
+/** Bills and debts added through the form, until reload. */
+const addedBills: Bill[] = [];
+const addedDebts: (Omit<Debt, "paid_count" | "remaining" | "payoff_month"> & {
+  paidBefore: number;
+})[] = [];
 
 export function resetBillsMock() {
   paid.clear();
+  addedBills.length = 0;
+  addedDebts.length = 0;
 }
 
 function addDays(from: Date, days: number): Date {
@@ -125,13 +132,56 @@ const SEEDS: Seed[] = [
 ];
 
 function buildBills(now: Date): Bill[] {
-  return SEEDS.map(({ dueIn, paidAgo, ...bill }) => ({
+  const seeded = SEEDS.map(({ dueIn, paidAgo, ...bill }) => ({
     ...bill,
     due_date: toDateInputValue(addDays(now, dueIn)),
     paid_on:
       paid.get(bill.id) ??
       (paidAgo !== undefined ? toDateInputValue(addDays(now, -paidAgo)) : null),
   }));
+  const added = addedBills.map((bill) => ({
+    ...bill,
+    paid_on: paid.get(bill.id) ?? null,
+  }));
+  return [...seeded, ...added];
+}
+
+/** Total of this cycle's bills, paid or not — what Rencana sets aside. */
+export function billsTotalMock(now: Date = new Date()): number {
+  return buildBills(now).reduce((sum, bill) => sum + bill.amount, 0);
+}
+
+export function addBillMock(body: CreateBillRequest): Bill {
+  const n = addedBills.length + 1;
+  const debtId = body.kind === "debt" ? `debt-added-${n}` : null;
+  const times = Math.max(1, body.times_left ?? 1);
+  const bill: Bill = {
+    id: `bill-added-${n}`,
+    name: body.name,
+    kind: body.kind === "debt" ? "debt" : "bill",
+    category: body.kind === "debt" ? "others" : "bills",
+    amount: body.amount,
+    due_date: body.due_date,
+    recurrence: body.kind === "once" ? "once" : "monthly",
+    paid_on: null,
+    installment: debtId ? { number: 1, total: times } : null,
+    debt_id: debtId,
+  };
+  addedBills.push(bill);
+  if (debtId) {
+    addedDebts.push({
+      id: debtId,
+      name: body.name,
+      kind: "debt",
+      principal: body.amount * times,
+      monthly: body.amount,
+      tenor_months: times,
+      paidBefore: 0,
+      due_day: localDate(body.due_date).getDate(),
+      late_fee_percent: null,
+    });
+  }
+  return bill;
 }
 
 /** A debt as it stands once this cycle's payment is (or isn't) made. */
@@ -195,13 +245,14 @@ export function buildBillsMock(now: Date = new Date()): BillsResponse {
         due_day: localDate(bills[0].due_date).getDate(),
         late_fee_percent: null,
       }),
+      ...addedDebts.map((fields) => debt(bills, fields)),
     ],
   };
 }
 
 /** Marks a bill paid today; null when there is no such bill. */
 export function payBillMock(id: string, now: Date = new Date()): Bill | null {
-  if (!SEEDS.some((seed) => seed.id === id)) return null;
+  if (!buildBills(now).some((bill) => bill.id === id)) return null;
   if (!paid.has(id)) paid.set(id, toDateInputValue(now));
   return buildBills(now).find((bill) => bill.id === id) ?? null;
 }

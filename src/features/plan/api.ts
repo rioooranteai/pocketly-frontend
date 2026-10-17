@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api-client";
 import type {
   Bill,
   BillsResponse,
+  CreateBillRequest,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
   CreatePlanTargetRequest,
@@ -66,6 +67,11 @@ export const planApi = {
 export const billsApi = {
   list(signal?: AbortSignal) {
     return apiClient.get<BillsResponse>("/bills", { signal });
+  },
+
+  /** Adds a bill, or a debt with its first payment (mock only). */
+  add(data: CreateBillRequest) {
+    return apiClient.post<Bill>("/bills", data);
   },
 
   /** Marks a bill paid today; answers the updated bill. */

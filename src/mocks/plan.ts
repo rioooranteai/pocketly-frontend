@@ -1,4 +1,5 @@
 import { toDateInputValue, toRfc3339 } from "@/lib/utils";
+import { billsTotalMock } from "@/mocks/bills";
 import type {
   CreatePlanIncomeRequest,
   CreatePlanTargetRequest,
@@ -30,9 +31,6 @@ const SALARY = 2_500_000;
 
 /** A second scheduled income, still on its way this cycle. */
 const ALLOWANCE = 1_000_000;
-
-/** Bills, subscriptions, installments and debt payments this cycle. */
-const BILLS_TOTAL = 2_374_990;
 
 /** Stop adds an unplanned bill that tips the month over its income. */
 const STOP_EXTRA_BILL = 600_000;
@@ -400,7 +398,8 @@ export function buildPlanMock(
   const income = buildIncome(status, cycleStart, now);
   const targets = buildTargets(status, now);
 
-  const bills = BILLS_TOTAL + (status === "stop" ? STOP_EXTRA_BILL : 0);
+  // Read from the bills list, so the money map always matches it.
+  const bills = billsTotalMock(now) + (status === "stop" ? STOP_EXTRA_BILL : 0);
   // Manual deposits come out of this cycle's cash, on top of the plan.
   const manual = [...deposits.values()].reduce((sum, d) => sum + d, 0);
   const savings =

@@ -520,3 +520,18 @@ export interface BillsResponse {
   bills: Bill[];
   debts: Debt[];
 }
+
+/**
+ * A bill or debt added by hand (proposed `POST /bills`, mock only).
+ * "debt" also makes the `Debt` it pays down: `times_left` payments of
+ * `amount`, the first on `due_date`.
+ */
+export interface CreateBillRequest {
+  kind: "monthly" | "once" | "debt";
+  name: string;
+  amount: number;
+  /** yyyy-mm-dd */
+  due_date: string;
+  /** Debt only: payments still to make, this one included. */
+  times_left?: number;
+}

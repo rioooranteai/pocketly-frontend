@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  countByKind,
   daysUntil,
   groupBills,
   unpaidTotal,
@@ -33,38 +32,26 @@ describe("daysUntil", () => {
 });
 
 describe("groupBills", () => {
-  it("splits overdue, unpaid and paid, each in its own order", () => {
-    const groups = groupBills(
-      [
-        bill({ id: "later", due_date: "2026-10-06" }),
-        bill({ id: "late", due_date: "2026-09-26" }),
-        bill({ id: "soon", due_date: "2026-10-01" }),
-        bill({ id: "today", due_date: "2026-09-28" }),
-        bill({ id: "paid-old", paid_on: "2026-09-10" }),
-        bill({ id: "paid-new", paid_on: "2026-09-20" }),
-      ],
-      today
-    );
-    expect(groups.overdue.map((b) => b.id)).toEqual(["late"]);
-    expect(groups.unpaid.map((b) => b.id)).toEqual(["today", "soon", "later"]);
+  it("keeps what is still to pay by due date, paid ones newest first", () => {
+    const groups = groupBills([
+      bill({ id: "later", due_date: "2026-10-06" }),
+      bill({ id: "late", due_date: "2026-09-26" }),
+      bill({ id: "soon", due_date: "2026-10-01" }),
+      bill({ id: "paid-old", paid_on: "2026-09-10" }),
+      bill({ id: "paid-new", paid_on: "2026-09-20" }),
+    ]);
+    expect(groups.open.map((b) => b.id)).toEqual(["late", "soon", "later"]);
     expect(groups.paid.map((b) => b.id)).toEqual(["paid-new", "paid-old"]);
   });
 });
 
-describe("counts and totals", () => {
-  it("counts per kind and sums only unpaid bills", () => {
+describe("unpaidTotal", () => {
+  it("sums only unpaid bills", () => {
     const bills = [
-      bill({ kind: "subscription", amount: 50 }),
-      bill({ kind: "debt", amount: 100 }),
-      bill({ kind: "debt", amount: 200, paid_on: "2026-09-20" }),
+      bill({ amount: 50 }),
+      bill({ amount: 100 }),
+      bill({ amount: 200, paid_on: "2026-09-20" }),
     ];
-    expect(countByKind(bills)).toEqual({
-      all: 3,
-      bill: 0,
-      subscription: 1,
-      installment: 0,
-      debt: 2,
-    });
     expect(unpaidTotal(bills)).toBe(150);
   });
 });

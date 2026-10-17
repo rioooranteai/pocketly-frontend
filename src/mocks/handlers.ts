@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
-import { buildBillsMock, payBillMock } from "@/mocks/bills";
+import { addBillMock, buildBillsMock, payBillMock } from "@/mocks/bills";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { buildHomeMock } from "@/mocks/home";
 import {
@@ -19,6 +19,7 @@ import type {
   AuthLoginRequest,
   AuthRegisterRequest,
   Category,
+  CreateBillRequest,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
   CreatePlanTargetRequest,
@@ -260,6 +261,19 @@ export const dataHandlers = [
     const unauthorized = authError(request);
     if (unauthorized) return unauthorized;
     return HttpResponse.json({ data: buildBillsMock() });
+  }),
+
+  http.post(api("/bills"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CreateBillRequest;
+    if (!body.name?.trim()) return fail(400, "name must not be empty");
+    if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
+    return HttpResponse.json(
+      { message: "bill added", data: addBillMock(body) },
+      { status: 201 }
+    );
   }),
 
   http.post(api("/bills/:id/pay"), async ({ request, params }) => {
