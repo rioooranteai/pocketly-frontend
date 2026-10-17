@@ -5,20 +5,9 @@ import { PLAN_TABS, type PlanTab } from "@/features/plan/utils";
 import { cn } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 
-/**
- * How many things each tab holds — shown as a small count badge. The
- * money split is one summary, not a list, so it has none.
- */
+/** How many entries the income tab holds — a small count badge. */
 function countOf(tab: PlanTab, plan: PlanResponse): number | null {
-  switch (tab) {
-    case "income":
-      return plan.income.entries.length;
-    case "targets":
-      return plan.targets.length + plan.wishlist.items.length;
-    case "bills":
-      // Bills load on their own, so no count here.
-      return null;
-  }
+  return tab === "income" ? plan.income.entries.length : null;
 }
 
 /**

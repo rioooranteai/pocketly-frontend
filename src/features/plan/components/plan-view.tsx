@@ -7,21 +7,18 @@ import { useTranslations } from "use-intl";
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
 import { IncomeTab } from "@/features/plan/components/income/income-tab";
-import { BillsPanel } from "@/features/plan/components/bills/bills-panel";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
-import { TargetsTab } from "@/features/plan/components/targets/targets-tab";
-import { WishlistTab } from "@/features/plan/components/wishlist/wishlist-tab";
+import { AllocationTab } from "@/features/plan/components/allocation-tab";
 import { usePlan } from "@/features/plan/hooks/use-plan";
 import { usePlanTab } from "@/features/plan/hooks/use-plan-tab";
 import { ROUTES } from "@/lib/constants";
 
 /**
- * Rencana: where the money for the month is decided before it is spent.
- * Two tabs — income, and savings goals with the wishlist (both are
- * money set aside for later) —
- * all read from one `GET /plan`, so switching tabs never waits.
+ * Rencana: where the money is decided before it is spent. Two tabs —
+ * what comes in, and where it goes (bills, savings, the wishlist, in the
+ * money map's order).
  */
 export function PlanView() {
   const { data, isLoading, isError, refetch } = usePlan();
@@ -58,14 +55,8 @@ export function PlanView() {
           <PlanSkeleton />
         ) : tab === "income" ? (
           <IncomeTab plan={data} />
-        ) : tab === "bills" ? (
-          <BillsPanel />
         ) : (
-          // Goals and the wishlist share a tab: both are things to save up for.
-          <div className="flex flex-col gap-4">
-            <TargetsTab plan={data} />
-            <WishlistTab plan={data} />
-          </div>
+          <AllocationTab plan={data} />
         )}
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowDown } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { WhyButton } from "@/features/plan/components/why-button";
@@ -15,28 +16,75 @@ const TOP = 34;
 /** The gap between bars, where the slanted connector sits. */
 const GAP = 22;
 
-type StageKey = "income" | "bills" | "free";
+type StageKey = "income" | "bills" | "savings" | "wishlist";
 
 /**
- * "Alokasi uang" as a funnel: the income, what is left after the bills,
- * and — after savings — the cash still free for anything. One column per
- * step; hovering (or focusing) a column shows what that step takes. The
- * reasoning sits behind "Kenapa?".
+ * "Alokasi uang" as a funnel, step by step: the income, what is left
+ * after bills and debts, after savings, and after the wishlist — the
+ * money still left over. Every step says how much it took from the one
+ * before. Clicking a step jumps to its section below; on phones the steps
+ * stack as rows. The reasoning sits behind "Kenapa?".
  */
-export function MoneyMap({ allocation: a }: { allocation: PlanAllocation }) {
+export function MoneyMap({
+  allocation: a,
+  sections,
+  wishlistTotal,
+}: {
+  allocation: PlanAllocation;
+  /** Ids of the sections below, for the columns to jump to. */
+  sections: { bills: string; savings: string; wishlist: string };
+  /** What the wishlist would cost if everything on it were bought. */
+  wishlistTotal: number;
+}) {
   const t = useTranslations("plan.map");
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
-  // The cash still free is what the user acts on, so it leads.
-  const [active, setActive] = useState(2);
+  // What is left at the end is what the user acts on, so it leads.
+  const [active, setActive] = useState(3);
 
+  const afterBills = Math.max(0, a.income - a.bills);
   const free = Math.max(0, a.free);
+  const wishlist = Math.min(free, wishlistTotal);
   const stages: { key: StageKey; left: number; took: number }[] = [
     { key: "income", left: a.income, took: 0 },
-    { key: "bills", left: Math.max(0, a.income - a.bills), took: a.bills },
-    { key: "free", left: free, took: a.savings },
+    { key: "bills", left: afterBills, took: a.income - afterBills },
+    { key: "savings", left: free, took: afterBills - free },
+    { key: "wishlist", left: free - wishlist, took: wishlist },
   ];
   const last = stages.length - 1;
+  const targetOf: Partial<Record<StageKey, string>> = {
+    bills: sections.bills,
+    savings: sections.savings,
+    wishlist: sections.wishlist,
+  };
+  // How much a step took from the one before, as a small red chip with
+  // what took it; the income has nothing before it.
+  const tookLine = (stage: (typeof stages)[number]) =>
+    stage.key === "income" ? (
+      <span className="text-muted-foreground">{t("took.income")}</span>
+    ) : (
+      <>
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-status-stop-tint px-2 py-0.5 font-semibold text-status-stop-strong">
+          <ArrowDown size={12} aria-hidden="true" />
+          {money(stage.took)}
+        </span>
+        <span className="truncate text-muted-foreground">
+          {t(`took.${stage.key}`)}
+        </span>
+      </>
+    );
+
+  function jump(key: StageKey) {
+    const id = targetOf[key];
+    if (!id) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    document.getElementById(id)?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
+  }
 
   const col = WIDTH / stages.length;
   const barHeight = (value: number) =>
@@ -58,23 +106,61 @@ export function MoneyMap({ allocation: a }: { allocation: PlanAllocation }) {
         <WhyButton title={t("title")} className="shrink-0 pt-1">
           <p>{t("why.order")}</p>
           <p>{t("why.savings")}</p>
-          <p>{t("why.free", { free: money(free) })}</p>
+          <p>{t("why.wishlist", { free: money(free) })}</p>
         </WhyButton>
       </div>
 
-      <div className="relative mt-5">
+      {/* Phones: one row per step, the bar running sideways. */}
+      <ol className="mt-4 flex flex-col gap-2 lg:hidden">
+        {stages.map((stage, i) => (
+          <li key={stage.key}>
+            <button
+              type="button"
+              disabled={!targetOf[stage.key]}
+              onClick={() => jump(stage.key)}
+              className="flex min-h-11 w-full flex-col gap-1.5 rounded-2xl bg-background/70 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+            >
+              <span className="flex w-full items-baseline justify-between gap-3">
+                <span className="text-xs text-muted-foreground">
+                  {t(`stages.${stage.key}`)}
+                </span>
+                <span className="text-lg font-medium tabular-nums">
+                  {money(stage.left)}
+                </span>
+              </span>
+              {/* SVG width attribute, not an inline style (ARCHITECTURE.md). */}
+              <svg aria-hidden="true" className="h-2 w-full">
+                <rect width="100%" height="8" rx="4" className="fill-muted" />
+                <rect
+                  width={`${shareOf(stage.left, a.income)}%`}
+                  height="8"
+                  rx="4"
+                  className={i === last ? "fill-status-safe" : "fill-primary"}
+                />
+              </svg>
+              <span className="flex items-center gap-1.5 text-xs tabular-nums">
+                {tookLine(stage)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div className="relative mt-5 hidden lg:block">
         {/* One column per step: label and amount on top, the hit area
             for hover/focus spanning the whole column. */}
-        <div className="absolute inset-0 grid grid-cols-3">
+        <div className="absolute inset-0 grid grid-cols-4">
           {stages.map((stage, i) => (
             <button
               key={stage.key}
               type="button"
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
+              onClick={() => jump(stage.key)}
               aria-label={`${t(`stages.${stage.key}`)}: ${money(stage.left)}`}
               className={cn(
                 "relative border-l border-foreground/8 text-left first:border-l-0 focus-visible:outline-none",
+                targetOf[stage.key] ? "cursor-pointer" : "cursor-default",
                 "transition-colors duration-200",
                 active === i &&
                   "bg-gradient-to-b from-primary/10 via-primary/5 to-transparent"
@@ -83,7 +169,7 @@ export function MoneyMap({ allocation: a }: { allocation: PlanAllocation }) {
           ))}
         </div>
 
-        <div className="pointer-events-none relative grid grid-cols-3">
+        <div className="pointer-events-none relative grid grid-cols-4">
           {stages.map((stage, i) => (
             <div key={stage.key} className="min-w-0 px-3 pt-2">
               <p
@@ -102,6 +188,19 @@ export function MoneyMap({ allocation: a }: { allocation: PlanAllocation }) {
               >
                 {money(stage.left)}
               </p>
+              <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
+                {tookLine(stage)}
+              </p>
+              {stage.key !== "income" && (
+                <p
+                  className={cn(
+                    "mt-1 text-xs font-medium text-primary-strong transition-opacity duration-200",
+                    active === i ? "opacity-100" : "opacity-0"
+                  )}
+                >
+                  {t(`see.${stage.key}`)}
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -163,24 +262,6 @@ export function MoneyMap({ allocation: a }: { allocation: PlanAllocation }) {
             );
           })}
         </svg>
-
-        {/* What the hovered step takes, pinned under the labels. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 grid grid-cols-3">
-          {stages.map((stage, i) => (
-            <div key={stage.key} className="flex justify-center px-2">
-              {active === i && (
-                <span className="animate-content-in rounded-full border border-white/60 bg-card/80 px-3 py-1.5 text-[11px] font-medium shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-md tabular-nums motion-reduce:animate-none">
-                  {stage.key === "income"
-                    ? t("tip.income")
-                    : t(`tip.${stage.key}`, {
-                        amount: money(stage.took),
-                        percent: shareOf(stage.left, a.income),
-                      })}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

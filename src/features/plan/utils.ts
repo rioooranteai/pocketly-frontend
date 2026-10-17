@@ -1,15 +1,24 @@
 import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import type { PlanTarget } from "@/types/api";
 
-/** The four tabs, in the order they sit on the page. */
-export const PLAN_TABS = ["income", "bills", "targets"] as const;
+/**
+ * The two tabs, in page order: what comes in, and where it goes (bills,
+ * savings and the wishlist — the steps of the money map).
+ */
+export const PLAN_TABS = ["income", "allocation"] as const;
 export type PlanTab = (typeof PLAN_TABS)[number];
 
 /** The tab a page opens on. */
 export const DEFAULT_PLAN_TAB: PlanTab = "income";
 
+/** Tabs that were merged into Alokasi, so old links still land there. */
+const MERGED_INTO_ALLOCATION = ["bills", "targets"];
+
 /** `?tab=` from the URL; anything unknown falls back to the default. */
 export function parsePlanTab(value: string | null): PlanTab {
+  if (value !== null && MERGED_INTO_ALLOCATION.includes(value)) {
+    return "allocation";
+  }
   return PLAN_TABS.includes(value as PlanTab)
     ? (value as PlanTab)
     : DEFAULT_PLAN_TAB;
@@ -105,7 +114,7 @@ export function paydayParts(date: string, locale: Locale = DEFAULT_LOCALE) {
     d.toLocaleDateString(INTL_LOCALE[locale], options);
   return {
     day: d.getDate(),
-    weekday: part({ weekday: "short" }),
+    weekday: part({ weekday: "long" }),
     month: part({ month: "long" }),
   };
 }

@@ -31,10 +31,14 @@ const target = (fields: Partial<PlanTarget>): PlanTarget => ({
 describe("parsePlanTab", () => {
   it("accepts the two tabs and falls back to income", () => {
     expect(parsePlanTab("income")).toBe("income");
-    expect(parsePlanTab("targets")).toBe("targets");
+    expect(parsePlanTab("allocation")).toBe("allocation");
     expect(parsePlanTab("wishlist")).toBe("income");
     expect(parsePlanTab(null)).toBe("income");
-    expect(parsePlanTab("allocation")).toBe("income");
+  });
+
+  it("sends the merged tabs' old links to Alokasi", () => {
+    expect(parsePlanTab("bills")).toBe("allocation");
+    expect(parsePlanTab("targets")).toBe("allocation");
   });
 });
 
