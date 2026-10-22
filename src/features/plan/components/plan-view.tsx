@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl";
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
 import { IncomeTab } from "@/features/plan/components/income/income-tab";
+import { CycleCloseBanner } from "@/features/plan/components/cycle-close";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
@@ -47,6 +48,9 @@ export function PlanView() {
         onSubmit={openSearch}
       />
       <PlanHeader tab={tab} onTabChange={setTab} plan={data} />
+      {data?.cycle_close && (
+        <CycleCloseBanner close={data.cycle_close} targets={data.targets} />
+      )}
 
       <div role="tabpanel" id="plan-panel" aria-labelledby={`plan-tab-${tab}`}>
         {isError ? (

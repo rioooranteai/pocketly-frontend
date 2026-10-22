@@ -35,7 +35,7 @@ export function BillsSummaryPanel({
   const fees = debts.filter((d) => d.late_fee_percent !== null);
 
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl bg-background/70 p-4 lg:sticky lg:top-4 lg:self-start">
+    <aside className="flex flex-col gap-5 rounded-2xl bg-background/70 p-4">
       <div>
         <h3 className="text-[15px] font-semibold">{t("month")}</h3>
         <p className="mt-2 text-[13px] tabular-nums">

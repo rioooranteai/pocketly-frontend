@@ -29,18 +29,21 @@ export function MoneyMap({
   allocation: a,
   sections,
   wishlistTotal,
+  daysToPayday,
 }: {
   allocation: PlanAllocation;
   /** Ids of the sections below, for the columns to jump to. */
   sections: { bills: string; savings: string; wishlist: string };
   /** What the wishlist would cost if everything on it were bought. */
   wishlistTotal: number;
+  daysToPayday: number;
 }) {
   const t = useTranslations("plan.map");
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
-  // What is left at the end is what the user acts on, so it leads.
-  const [active, setActive] = useState(3);
+  // The money left after savings is what the daily limit comes from, so
+  // it leads. The wishlist step after it is only a preview.
+  const [active, setActive] = useState(2);
 
   const afterBills = Math.max(0, a.income - a.bills);
   const free = Math.max(0, a.free);
@@ -61,10 +64,20 @@ export function MoneyMap({
   // what took it; the income has nothing before it.
   const tookLine = (stage: (typeof stages)[number]) =>
     stage.key === "income" ? (
-      <span className="text-muted-foreground">{t("took.income")}</span>
+      <>
+        <span className="truncate text-muted-foreground">
+          {t("took.income")}
+        </span>
+        {/* Income still on its way: shown, never counted until it lands. */}
+        {a.income_pending > 0 && (
+          <span className="inline-flex shrink-0 items-center rounded-full border border-dashed border-foreground/25 px-2 py-0.5 font-medium text-muted-foreground">
+            {t("pending", { amount: money(a.income_pending) })}
+          </span>
+        )}
+      </>
     ) : (
       <>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-status-stop-tint px-2 py-0.5 font-semibold text-status-stop-strong">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-status-stop-strong/50 px-2 py-0.5 font-semibold text-status-stop-strong">
           <ArrowDown size={12} aria-hidden="true" />
           {money(stage.took)}
         </span>
@@ -107,6 +120,18 @@ export function MoneyMap({
           <p>{t("why.order")}</p>
           <p>{t("why.savings")}</p>
           <p>{t("why.wishlist", { free: money(free) })}</p>
+          {a.income_pending > 0 && (
+            <p>
+              {t("why.pending", {
+                amount: money(a.income_pending),
+                after: money(
+                  Math.floor(
+                    (free + a.income_pending) / Math.max(1, daysToPayday)
+                  )
+                ),
+              })}
+            </p>
+          )}
         </WhyButton>
       </div>
 
@@ -118,7 +143,12 @@ export function MoneyMap({
               type="button"
               disabled={!targetOf[stage.key]}
               onClick={() => jump(stage.key)}
-              className="flex min-h-11 w-full flex-col gap-1.5 rounded-2xl bg-background/70 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
+              className={cn(
+                "flex min-h-11 w-full flex-col gap-1.5 rounded-2xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+                i === last
+                  ? "border border-dashed border-foreground/20"
+                  : "bg-background/70"
+              )}
             >
               <span className="flex w-full items-baseline justify-between gap-3">
                 <span className="text-xs text-muted-foreground">
@@ -135,7 +165,13 @@ export function MoneyMap({
                   width={`${shareOf(stage.left, a.income)}%`}
                   height="8"
                   rx="4"
-                  className={i === last ? "fill-status-safe" : "fill-primary"}
+                  className={
+                    stage.key === "savings"
+                      ? "fill-status-safe"
+                      : i === last
+                        ? "fill-foreground/15"
+                        : "fill-primary"
+                  }
                 />
               </svg>
               <span className="flex items-center gap-1.5 text-xs tabular-nums">
@@ -160,6 +196,7 @@ export function MoneyMap({
               aria-label={`${t(`stages.${stage.key}`)}: ${money(stage.left)}`}
               className={cn(
                 "relative border-l border-foreground/8 text-left first:border-l-0 focus-visible:outline-none",
+                i === last && "border-dashed border-foreground/25",
                 targetOf[stage.key] ? "cursor-pointer" : "cursor-default",
                 "transition-colors duration-200",
                 active === i &&
@@ -242,13 +279,19 @@ export function MoneyMap({
                   width={w}
                   height={HEIGHT - y}
                   rx="6"
+                  strokeDasharray={i === last ? "6 5" : undefined}
+                  vectorEffect="non-scaling-stroke"
                   className={cn(
                     "transition-opacity duration-200",
-                    i === last ? "fill-surface-safe" : "fill-primary",
+                    stage.key === "savings"
+                      ? "fill-status-safe"
+                      : i === last
+                        ? "fill-transparent stroke-foreground/30"
+                        : "fill-primary",
                     active === i ? "opacity-100" : "opacity-55"
                   )}
                 />
-                {active !== i && (
+                {active !== i && i !== last && (
                   <rect
                     x={x}
                     y={y}
