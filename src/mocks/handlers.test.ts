@@ -5,13 +5,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { transactionsApi } from "@/features/transactions/api";
 import { authApi } from "@/features/auth/api";
 import { dashboardApi } from "@/features/dashboard/api";
+import { homeApi } from "@/features/home/api";
 import { planApi } from "@/features/plan/api";
 import { billsApi } from "@/features/plan/api";
 import { ApiError, configureApiClient } from "@/lib/api-client";
 import { resetBillsMock, buildBillsMock } from "@/mocks/bills";
-import { resetMockDb } from "@/mocks/db";
+import { mockDb, resetMockDb } from "@/mocks/db";
 import { buildHomeMock } from "@/mocks/home";
-import { buildPlanMock } from "@/mocks/plan";
+import { buildPlanMock, resetPlanMock } from "@/mocks/plan";
+import { resetBalanceMock } from "@/mocks/balance";
 import { handlers } from "@/mocks/handlers";
 import { createSeedTransactions } from "@/mocks/seed";
 import { apiClientSession } from "@/stores/api-client-session";
@@ -27,6 +29,8 @@ afterAll(() => server.close());
 beforeEach(() => {
   resetMockDb();
   resetBillsMock();
+  resetPlanMock();
+  resetBalanceMock();
   useAuthStore.setState({ token: "mock-token", user: null });
 });
 
@@ -145,7 +149,9 @@ describe("plan mock", () => {
       const home = buildHomeMock(status, now);
       const a = plan.allocation;
 
-      expect(a.income).toBe(plan.income.total);
+      // Only received income counts; the rest waits as pending.
+      expect(a.income + a.income_pending).toBe(plan.income.total);
+      expect(a.income_pending).toBe(1_000_000);
       expect(a.savings).toBe(
         plan.targets.reduce((s, t) => s + t.monthly_deposit, 0)
       );
@@ -182,6 +188,14 @@ describe("bills mock", () => {
     const bill = await billsApi.pay("bill-paylater");
     expect(bill.paid_on).not.toBeNull();
 
+    // The payment lands in Arus Kas once, marked as a bill.
+    await billsApi.pay("bill-paylater");
+    const payments = mockDb
+      .list()
+      .filter((tx) => tx.bill_id === "bill-paylater");
+    expect(payments).toHaveLength(1);
+    expect(payments[0].total_amount).toBe(bill.amount);
+
     const after = await billsApi.list();
     const debt = after.debts.find((d) => d.id === "debt-paylater")!;
     expect(debt.paid_count).toBe(paylater.paid_count + 1);
@@ -189,5 +203,32 @@ describe("bills mock", () => {
     expect(debt.payoff_month).toBe(paylater.payoff_month);
 
     await expect(billsApi.pay("nope")).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("money checks", () => {
+  it("closes last cycle once, the leftover going into a fund", async () => {
+    const before = await planApi.get(undefined, undefined, true);
+    expect(before.cycle_close?.leftover).toBe(230_000);
+    const fund = before.targets[0];
+
+    await planApi.closeCycle({ target_id: fund.id });
+    const after = await planApi.get(undefined, undefined, true);
+    expect(after.cycle_close).toBeNull();
+    expect(after.targets[0].saved).toBe(fund.saved + 230_000);
+    // Last cycle's money: this cycle's cash is untouched.
+    expect(after.allocation.free).toBe(before.allocation.free);
+  });
+
+  it("logs the gap when the real balance is lower", async () => {
+    const home = await homeApi.get();
+    const actual = home.balance.expected - 50_000;
+    await homeApi.checkBalance({ actual, record_difference: true });
+
+    const gap = mockDb.list().find((tx) => tx.description === "Selisih saldo");
+    expect(gap?.total_amount).toBe(50_000);
+    const after = await homeApi.get();
+    expect(after.balance.last_check?.actual).toBe(actual);
+    expect(after.balance.expected).toBe(actual);
   });
 });

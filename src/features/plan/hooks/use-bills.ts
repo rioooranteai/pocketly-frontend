@@ -18,12 +18,9 @@ export function usePayBill() {
 
   return useMutation({
     mutationFn: (id: string) => billsApi.pay(id),
-    // Paying a bill moves the plan's cash too.
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: billKeys.all }),
-        queryClient.invalidateQueries({ queryKey: planKeys.all }),
-      ]),
+    // A payment touches every page: the bill, the plan's cash, Beranda and
+    // the new transaction in Arus Kas — so refresh everything.
+    onSettled: () => queryClient.invalidateQueries(),
     onError: (error) => toast.error(error.message),
   });
 }

@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api-client";
 import type {
   Bill,
   BillsResponse,
+  ClosePlanCycleRequest,
   CreateBillRequest,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
@@ -26,9 +27,18 @@ export const planApi = {
    * it opens the plan in any of the three states. The real backend works
    * the status out itself and ignores the param.
    */
-  get(previewStatus?: FinancialStatus, signal?: AbortSignal) {
-    const query = previewStatus ? `?status=${previewStatus}` : "";
+  get(previewStatus?: FinancialStatus, signal?: AbortSignal, closing = false) {
+    const params = new URLSearchParams();
+    if (previewStatus) params.set("status", previewStatus);
+    // Dummy only: preview the payday "close last cycle" step.
+    if (closing) params.set("close", "1");
+    const query = params.toString() ? `?${params.toString()}` : "";
     return apiClient.get<PlanResponse>(`/plan${query}`, { signal });
+  },
+
+  /** Closes the cycle that just ended (proposed endpoint, mock only). */
+  closeCycle(data: ClosePlanCycleRequest) {
+    return apiClient.post<void>("/plan/cycle/close", data);
   },
 
   /** Adds a salary or an extra income (proposed endpoint, mock only). */

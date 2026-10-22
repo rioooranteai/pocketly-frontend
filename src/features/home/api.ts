@@ -1,5 +1,9 @@
 import { apiClient } from "@/lib/api-client";
-import type { FinancialStatus, HomeResponse } from "@/types/api";
+import type {
+  CheckBalanceRequest,
+  FinancialStatus,
+  HomeResponse,
+} from "@/types/api";
 
 /**
  * Beranda API. `GET /home` is still a proposal — its shape is drafted as
@@ -16,5 +20,10 @@ export const homeApi = {
   get(previewStatus?: FinancialStatus, signal?: AbortSignal) {
     const query = previewStatus ? `?status=${previewStatus}` : "";
     return apiClient.get<HomeResponse>(`/home${query}`, { signal });
+  },
+
+  /** "Cocokkan saldo" (proposed endpoint, mock only). */
+  checkBalance(data: CheckBalanceRequest) {
+    return apiClient.post<void>("/home/balance", data);
   },
 };

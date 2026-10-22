@@ -1,11 +1,14 @@
 import { delay, http, HttpResponse } from "msw";
 
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
+import { toRfc3339 } from "@/lib/utils";
 import { addBillMock, buildBillsMock, payBillMock } from "@/mocks/bills";
 import { buildDashboardMock } from "@/mocks/dashboard";
+import { checkBalanceMock, expectedBalance } from "@/mocks/balance";
 import { buildHomeMock } from "@/mocks/home";
 import {
   addPlanIncomeMock,
+  closePlanCycleMock,
   addPlanTargetMock,
   addPlanWishMock,
   buildPlanMock,
@@ -19,6 +22,8 @@ import type {
   AuthLoginRequest,
   AuthRegisterRequest,
   Category,
+  CheckBalanceRequest,
+  ClosePlanCycleRequest,
   CreateBillRequest,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
@@ -205,7 +210,9 @@ export const dataHandlers = [
     const requested = new URL(request.url).searchParams.get("status");
     const status: FinancialStatus =
       requested === "warning" || requested === "stop" ? requested : "safe";
-    return HttpResponse.json({ data: buildHomeMock(status) });
+    return HttpResponse.json({
+      data: buildHomeMock(status, new Date(), mockDb.list()),
+    });
   }),
 
   // Proposed endpoint, not in the backend contract yet (see PlanResponse).
@@ -217,7 +224,43 @@ export const dataHandlers = [
     const requested = new URL(request.url).searchParams.get("status");
     const status: FinancialStatus =
       requested === "warning" || requested === "stop" ? requested : "safe";
-    return HttpResponse.json({ data: buildPlanMock(status) });
+    // `?close=1` previews the payday "close last cycle" step.
+    const closing = new URL(request.url).searchParams.get("close") === "1";
+    return HttpResponse.json({
+      data: buildPlanMock(status, new Date(), closing),
+    });
+  }),
+
+  http.post(api("/plan/cycle/close"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as ClosePlanCycleRequest;
+    closePlanCycleMock(body.target_id ?? null);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post(api("/home/balance"), async ({ request }) => {
+    await delay(400);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as CheckBalanceRequest;
+    if (!(body.actual >= 0)) return fail(400, "actual must not be negative");
+    const now = new Date();
+    const gap = expectedBalance("safe", now, mockDb.list()) - body.actual;
+    // Less money than the records say: log the gap as one expense.
+    if (body.record_difference && gap > 0) {
+      mockDb.insert({
+        id: `tx-balance-${now.getTime()}`,
+        description: "Selisih saldo",
+        category: "others",
+        total_amount: gap,
+        date: toRfc3339(now),
+        items: [{ name: "Belum tercatat", quantity: 1, price: gap }],
+      });
+    }
+    checkBalanceMock(body.actual, now);
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.post(api("/plan/income"), async ({ request }) => {
@@ -282,6 +325,19 @@ export const dataHandlers = [
     if (unauthorized) return unauthorized;
     const bill = payBillMock(String(params.id));
     if (!bill) return fail(404, "bill not found");
+    // The payment shows up in Arus Kas once, marked as a bill, so it is
+    // never logged again by hand and never counted against the daily limit.
+    if (!mockDb.list().some((tx) => tx.bill_id === bill.id)) {
+      mockDb.insert({
+        id: `tx-bill-${bill.id}`,
+        description: bill.name,
+        category: bill.category,
+        total_amount: bill.amount,
+        date: toRfc3339(new Date()),
+        items: [{ name: bill.name, quantity: 1, price: bill.amount }],
+        bill_id: bill.id,
+      });
+    }
     return HttpResponse.json({ message: "bill paid", data: bill });
   }),
 

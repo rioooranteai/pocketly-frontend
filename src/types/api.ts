@@ -73,6 +73,12 @@ export interface TransactionResponse {
   date: string;
   /** Items carry no id of their own. */
   items: TransactionItem[];
+  /**
+   * PROPOSED. Set when this is a bill payment made with "Sudah bayar" in
+   * Rencana. Bills are set aside before the daily limit, so these never
+   * count against it — and are never counted twice.
+   */
+  bill_id?: string | null;
 }
 
 // ============ Dashboard Types (PROPOSED) ============
@@ -207,7 +213,10 @@ export interface HomeHealth {
   days_to_payday: number;
   /** Consecutive days, ending today, that stayed inside the allowance. */
   days_within_limit: number;
-  /** Progress on the main savings target, 0–100. */
+  /**
+   * All savings funds together, 0–100: everything saved ÷ every goal,
+   * the same funds Rencana lists.
+   */
   savings_progress: number;
 }
 
@@ -221,12 +230,18 @@ export interface HomeBill {
   due_date: string;
 }
 
-/** One budget envelope and how much of it is gone this month. */
-export interface HomeBudgetUsage {
+/**
+ * One category and what went to it this month, summed from the user's
+ * transactions. There are no per-category caps: it only says where the
+ * money went.
+ */
+export interface HomeCategorySpend {
   category: Category;
-  spent: number;
-  /** The month's cap for this category. */
-  limit: number;
+  amount: number;
+  /** How many transactions it was spread over. */
+  count: number;
+  /** Share of the month's spending, whole percent. */
+  share: number;
 }
 
 /** A spending habit worth flagging before it costs the user money. */
@@ -240,12 +255,15 @@ export interface HomePattern {
   current_amount: number;
   /** What the user normally spends over the same span. */
   usual_amount: number;
-  /** Budget that runs dry if this keeps up. */
-  projected_budget: Category;
-  /** When that budget would run dry; yyyy-mm-dd. */
-  projected_empty_date: string;
-  /** Weekly cap the card offers to set. */
-  suggested_limit: number;
+  /**
+   * What it costs on top of usual if it keeps up until payday:
+   * (current − usual) per week × weeks left.
+   */
+  extra_until_payday: number;
+  /** The daily limit if it keeps up: that extra spread over the days left. */
+  daily_limit_after: number;
+  /** Word to search Arus Kas for, to list these purchases, e.g. "kopi". */
+  query: string;
 }
 
 /** Something the user chose not to buy yet, parked until payday. */
@@ -272,11 +290,41 @@ export interface HomeResponse {
   health: HomeHealth;
   /** Soonest first, at most 4. */
   upcoming_bills: HomeBill[];
-  /** This month's biggest budgets by spend, highest first, at most 3. */
-  top_budgets: HomeBudgetUsage[];
+  /** This month's biggest categories by spend, highest first, at most 3. */
+  top_categories: HomeCategorySpend[];
   /** The strongest pattern found, or null when nothing stands out. */
   pattern: HomePattern | null;
   wishlist: HomeWishlist;
+  balance: HomeBalance;
+}
+
+/**
+ * PROPOSED. The money the user should have on hand right now, so they can
+ * check it against their real balance and catch spending never logged.
+ */
+export interface HomeBalance {
+  /**
+   * Income received − bills paid − savings set aside − spending logged
+   * this cycle. Money moved to savings is not counted as on hand.
+   */
+  expected: number;
+  /** The last check; null when the user has never checked. */
+  last_check: {
+    /** RFC 3339 */
+    checked_at: string;
+    /** The real balance the user typed in. */
+    actual: number;
+  } | null;
+}
+
+/** "Cocokkan saldo" (proposed `POST /home/balance`, mock only). */
+export interface CheckBalanceRequest {
+  actual: number;
+  /**
+   * When the real balance is lower: log the gap as one "Lainnya" expense,
+   * so the records match the money again.
+   */
+  record_difference: boolean;
 }
 
 // ============ Plan / Rencana Types (PROPOSED) ============
@@ -363,7 +411,13 @@ export interface PlanIncome {
  * transport, anything — comes out of the one daily allowance.
  */
 export interface PlanAllocation {
+  /** Income already received — the only income the daily limit counts. */
   income: number;
+  /**
+   * Scheduled income still on its way this cycle. Not counted until it
+   * lands, so nobody spends money they don't have yet.
+   */
+  income_pending: number;
   /** Bills, subscriptions, installments and debt payments due this cycle. */
   bills: number;
   /** This cycle's deposits into savings targets. */
@@ -457,6 +511,30 @@ export interface PlanResponse {
     /** When every item is checked again — the next payday. */
     recheck_date: string;
   };
+  /**
+   * PROPOSED. Set on payday until the user closes the cycle that just
+   * ended; null the rest of the time.
+   */
+  cycle_close: PlanCycleClose | null;
+}
+
+/** What closing the last cycle does — shown once, on payday. */
+export interface PlanCycleClose {
+  /** Money left over from the cycle that ended. */
+  leftover: number;
+  /** Recurring bills carried into the new cycle. */
+  recurring_bills: number;
+  /** Debts whose next installment comes up. */
+  installments: number;
+  /** Wishlist items checked again, and how many are now safe to buy. */
+  wishlist_checked: number;
+  wishlist_safe: number;
+}
+
+/** Closing the last cycle (proposed `POST /plan/cycle/close`, mock only). */
+export interface ClosePlanCycleRequest {
+  /** Fund the leftover goes into; null keeps it as money left this cycle. */
+  target_id: string | null;
 }
 
 // ============ Bills / Tagihan & utang (Rencana) Types (PROPOSED) ============

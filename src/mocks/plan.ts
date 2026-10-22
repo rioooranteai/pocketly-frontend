@@ -1,5 +1,5 @@
 import { toDateInputValue, toRfc3339 } from "@/lib/utils";
-import { billsTotalMock } from "@/mocks/bills";
+import { billsTotalMock, buildBillsMock } from "@/mocks/bills";
 import type {
   CreatePlanIncomeRequest,
   CreatePlanTargetRequest,
@@ -40,8 +40,8 @@ const BY_STATUS: Record<
   FinancialStatus,
   { freelance: number; primarySaved: number }
 > = {
-  safe: { freelance: 2_120_000, primarySaved: 2_480_000 },
-  warning: { freelance: 1_040_000, primarySaved: 2_320_000 },
+  safe: { freelance: 3_120_000, primarySaved: 2_480_000 },
+  warning: { freelance: 2_040_000, primarySaved: 2_320_000 },
   stop: { freelance: 0, primarySaved: 2_200_000 },
 };
 
@@ -69,6 +69,17 @@ const removed = new Set<string>();
 type StoredTarget = Omit<PlanTarget, "projected_month" | "months_covered">;
 const addedTargets: StoredTarget[] = [];
 const deposits = new Map<string, number>();
+/**
+ * Last cycle's leftover put into a fund on closing: it adds to what is
+ * saved but, being last cycle's money, takes nothing from this one.
+ */
+const carried = new Map<string, number>();
+/** Whether the cycle that just ended has been closed. */
+let cycleClosed = false;
+/** Leftover kept as money for this cycle instead of going to a fund. */
+let leftoverKept = 0;
+/** What last cycle left over, in the dummy story. */
+const LAST_CYCLE_LEFTOVER = 230_000;
 /** A month of spending per emergency fund, to size it in months. */
 const monthlyExpenses = new Map<string, number>([
   ["target-emergency", 3_000_000],
@@ -86,6 +97,20 @@ export function resetPlanMock() {
   monthlyExpenses.set("target-emergency", 3_000_000);
   addedWishes.length = 0;
   removedWishes.clear();
+  carried.clear();
+  cycleClosed = false;
+  leftoverKept = 0;
+}
+
+/** Closes the cycle that ended; the leftover goes to `targetId`, if any. */
+export function closePlanCycleMock(targetId: string | null) {
+  if (cycleClosed) return;
+  if (targetId) {
+    carried.set(targetId, (carried.get(targetId) ?? 0) + LAST_CYCLE_LEFTOVER);
+  } else {
+    leftoverKept = LAST_CYCLE_LEFTOVER;
+  }
+  cycleClosed = true;
 }
 
 export function addPlanTargetMock(
@@ -197,8 +222,8 @@ export function removePlanIncomeMock(id: string): boolean {
 
 /** Last cycle's income: the seed data is 8% up on it (safe, warning). */
 const PREVIOUS_INCOME: Record<FinancialStatus, number> = {
-  safe: 5_200_000,
-  warning: 4_200_000,
+  safe: 6_130_000,
+  warning: 5_130_000,
   stop: 4_100_000,
 };
 
@@ -281,7 +306,10 @@ function buildIncome(status: FinancialStatus, cycleStart: Date, now: Date) {
  * for an emergency fund, how many months of spending it covers.
  */
 function target(now: Date, stored: StoredTarget): PlanTarget {
-  const saved = stored.saved + (deposits.get(stored.id) ?? 0);
+  const saved =
+    stored.saved +
+    (deposits.get(stored.id) ?? 0) +
+    (carried.get(stored.id) ?? 0);
   const remaining = Math.max(0, stored.goal - saved);
   const monthsLeft =
     stored.monthly_deposit > 0
@@ -386,7 +414,9 @@ function buildWishlist(now: Date, free: number): PlanWishlistItem[] {
 
 export function buildPlanMock(
   status: FinancialStatus = "safe",
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Dummy only: show the payday "close last cycle" step. */
+  closing = false
 ): PlanResponse {
   const nextPayday = addDays(now, DAYS_TO_PAYDAY);
   const cycleStart = new Date(
@@ -404,7 +434,13 @@ export function buildPlanMock(
   const manual = [...deposits.values()].reduce((sum, d) => sum + d, 0);
   const savings =
     targets.reduce((sum, t) => sum + t.monthly_deposit, 0) + manual;
-  const free = income.total - bills - savings;
+  // Only income already received counts; what is still on its way is
+  // shown apart and joins the daily limit when it lands.
+  const received = income.entries
+    .filter((entry) => entry.received)
+    .reduce((sum, entry) => sum + entry.amount, leftoverKept);
+  const free = received - bills - savings;
+  const wishlistItems = buildWishlist(now, free);
 
   return {
     generated_at: toRfc3339(now),
@@ -414,7 +450,8 @@ export function buildPlanMock(
     days_to_payday: DAYS_TO_PAYDAY,
     income,
     allocation: {
-      income: income.total,
+      income: received,
+      income_pending: income.total - received,
       bills,
       savings,
       free,
@@ -423,8 +460,21 @@ export function buildPlanMock(
     },
     targets,
     wishlist: {
-      items: buildWishlist(now, free),
+      items: wishlistItems,
       recheck_date: toDateInputValue(nextPayday),
     },
+    cycle_close:
+      closing && !cycleClosed
+        ? {
+            leftover: LAST_CYCLE_LEFTOVER,
+            recurring_bills: buildBillsMock(now).bills.filter(
+              (b) => b.recurrence === "monthly"
+            ).length,
+            installments: buildBillsMock(now).debts.length,
+            wishlist_checked: wishlistItems.length,
+            wishlist_safe: wishlistItems.filter((w) => w.verdict === "safe")
+              .length,
+          }
+        : null,
   };
 }
