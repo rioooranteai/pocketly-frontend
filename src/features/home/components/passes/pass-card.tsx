@@ -19,8 +19,9 @@ const SURFACES = {
 /**
  * The "wallet pass" frame shared by the pattern and wishlist cards: a
  * tinted card, a geometric illustration panel on its right, and a header
- * row — dark badge, label, and a ⋮ actions button (disabled until its
- * menu exists). The card positions the `illustration` itself.
+ * row — dark badge, label, and on the right either a real `action` (a
+ * link) or a ⋮ actions button, disabled until its menu exists. The card
+ * positions the `illustration` itself.
  *
  * min-h: leaves the illustration room between the header and the bottom
  * row even where the card is only as tall as its text (phones).
@@ -31,13 +32,20 @@ export function PassCard({
   illustration,
   label,
   actionsLabel,
+  action,
   children,
 }: {
   surface: keyof typeof SURFACES;
   icon: LucideIcon;
   illustration: ReactNode;
   label: string;
-  actionsLabel: string;
+  /** Label for the disabled ⋮ button; ignored when `action` is given. */
+  actionsLabel?: string;
+  /**
+   * A working action for the header row, e.g. a link to the full list;
+   * null leaves the corner empty.
+   */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   const style = SURFACES[surface];
@@ -62,17 +70,21 @@ export function PassCard({
           <Icon size={16} />
         </span>
         <h2 className="flex-1 text-[13px] font-semibold">{label}</h2>
-        <button
-          type="button"
-          disabled
-          aria-label={actionsLabel}
-          className={cn(
-            "flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full",
-            style.action
-          )}
-        >
-          <MoreVertical size={16} aria-hidden="true" />
-        </button>
+        {action !== undefined ? (
+          action
+        ) : actionsLabel ? (
+          <button
+            type="button"
+            disabled
+            aria-label={actionsLabel}
+            className={cn(
+              "flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full",
+              style.action
+            )}
+          >
+            <MoreVertical size={16} aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
 
       {children}

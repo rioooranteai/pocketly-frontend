@@ -1,35 +1,40 @@
+import Link from "next/link";
 import { useTranslations } from "use-intl";
 
-import { BudgetTile } from "@/features/home/components/budgets/budget-tile";
-import type { HomeBudgetUsage } from "@/types/api";
+import { CategoryTile } from "@/features/home/components/categories/category-tile";
+import { ROUTES } from "@/lib/constants";
+import type { HomeCategorySpend } from "@/types/api";
 
 /**
- * The month's biggest envelopes, three at a time. Frames inside a frame:
- * the card groups them, each tile stays a thing of its own.
+ * Where the month's money went: the three categories with the most spent,
+ * summed from the transactions. No caps, just the totals; the full split
+ * lives on the Dashboard.
  */
-export function TopBudgetsCard({ budgets }: { budgets: HomeBudgetUsage[] }) {
-  const t = useTranslations("home.budgets");
+export function TopCategoriesCard({
+  categories,
+}: {
+  categories: HomeCategorySpend[];
+}) {
+  const t = useTranslations("home.categories");
 
   return (
     <section className="min-w-0 rounded-[20px] bg-card px-5 pt-4 pb-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold">{t("title")}</h2>
-        {/* Leads to the budgets page (Rencana), which isn't built yet. */}
-        <button
-          type="button"
-          disabled
-          className="text-[13px] font-medium text-primary-strong"
+        <Link
+          href={ROUTES.DASHBOARD}
+          className="rounded-full text-[13px] font-medium text-primary-strong hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("viewAll")}
-        </button>
+        </Link>
       </div>
 
-      {budgets.length === 0 ? (
+      {categories.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {budgets.map((budget) => (
-            <BudgetTile key={budget.category} budget={budget} />
+          {categories.map((category) => (
+            <CategoryTile key={category.category} spend={category} />
           ))}
         </div>
       )}

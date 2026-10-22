@@ -15,6 +15,7 @@ export const id = {
     genericError: "Terjadi kesalahan. Coba lagi.",
     transactionCount: "{count, plural, other {# transaksi}}",
     itemCount: "{count, plural, other {# item}}",
+    billPayment: "Pembayaran tagihan, tidak memotong jatah harian",
     dayCount: "{count, plural, other {# hari}}",
   },
   language: {
@@ -343,25 +344,46 @@ export const id = {
           "Uangmu masih kurang {amount} untuk {bill} yang jatuh tempo {date}.",
       },
     },
-    budgets: {
-      title: "Top 3 pengeluaran bulan ini",
-      viewAll: "Lihat anggaran",
-      usage: "{spent} / {limit}",
-      actions: "Aksi pos {category}",
-      empty: "Belum ada pos anggaran bulan ini.",
+    balance: {
+      title: "Saldo seharusnya",
+      never: "Belum pernah dicocokkan dengan saldo aslimu.",
+      lastCheck: "Terakhir dicocokkan {date}",
+      check: "Cocokkan saldo",
+      hint: "Jumlahkan uang di rekening, e-wallet dan dompet, di luar yang sudah dipindah ke tabungan.",
+      expected: "Menurut catatan, uangmu seharusnya {amount}.",
+      actual: "Saldo sebenarnya",
+      match: "Cocok. Catatanmu sudah lengkap.",
+      less: "Uangmu {amount} lebih sedikit dari catatan. Mungkin ada belanja yang belum dicatat.",
+      more: "Uangmu {amount} lebih banyak dari catatan. Mungkin ada pemasukan yang belum dicatat di Rencana.",
+      record: "Catat {amount} sebagai pengeluaran lain",
+      cancel: "Batal",
+      save: "Simpan",
+      saving: "Menyimpan…",
+      failed: "Gagal menyimpan. Coba lagi.",
+    },
+    categories: {
+      title: "Paling banyak dibelanjakan bulan ini",
+      viewAll: "Lihat dashboard",
+      count: "{count, plural, other {# transaksi}}",
+      share: "{share, number}%",
+      shareLabel: "{share, number}% dari pengeluaran bulan ini",
+      empty: "Belum ada pengeluaran bulan ini.",
     },
     pattern: {
       label: "Pola belanja",
       title: "{item} +{percent, number}%",
       comparison: "Minggu ini {current}, biasanya {usual}",
-      ifContinues: "Kalau lanjut",
-      projection: "Pos {budget} habis {date}",
-      setLimit: "Pasang batas",
+      ifContinues: "Kalau lanjut sampai gajian",
+      extra: "+{amount} lagi",
+      dailyLabel: "Jatah harian",
+      dailyAfter: "{now} → {after}",
+      seeTransactions: "Lihat transaksinya",
       actions: "Aksi pola belanja",
       empty: "Belum ada pola yang menonjol",
       emptyHint: "Pocketly kabari kalau ada kebiasaan yang mulai mahal.",
     },
     wishlist: {
+      viewAll: "Lihat wishlist",
       label: "Wishlist · {count, plural, other {# barang}}",
       from: "Hari ini",
       item: "{name} · {amount}",
@@ -390,7 +412,7 @@ export const id = {
       stats: {
         payday: "Hari ke gajian",
         withinLimit: "Hari dalam jatah",
-        savings: "Target tabungan",
+        savings: "Tabungan terkumpul",
       },
     },
     bills: {
@@ -602,17 +624,41 @@ export const id = {
         },
       },
     },
+    cycleClose: {
+      banner: "Gajian sudah masuk. Siklus lalu tersisa <b>{amount}</b>.",
+      bannerHint:
+        "Tutup siklus lalu dulu, supaya siklus baru mulai dengan rapi.",
+      open: "Tutup siklus lalu",
+      title: "Tutup siklus lalu",
+      description: "Cukup sekali tiap gajian.",
+      where: "Sisa {amount} mau ke mana?",
+      fundHint: "{saved} dari {goal}",
+      keep: "Biarkan jadi uang sisa",
+      keepHint: "Ikut dihitung ke jatah harian siklus ini",
+      automatic: "Yang berjalan otomatis",
+      bills:
+        "{count, plural, other {# tagihan rutin}} muncul lagi di siklus baru",
+      installments:
+        "{count, plural, other {# cicilan}} maju ke pembayaran berikutnya",
+      wishlist:
+        "{count, plural, other {# barang wishlist}} dicek ulang, {safe, plural, other {# aman dibeli}}",
+      submit: "Mulai siklus baru",
+      saving: "Menyimpan…",
+      cancel: "Batal",
+      failed: "Gagal menyimpan. Coba lagi.",
+    },
     map: {
       title: "Alokasi uang",
       summary: "{percent, number}% dari {income} pemasukan sudah punya tujuan",
       stages: {
         income: "Pemasukan",
         bills: "Setelah tagihan & utang",
-        savings: "Setelah tabungan",
-        wishlist: "Sisa setelah wishlist",
+        savings: "Uang sisa",
+        wishlist: "Kalau wishlist dibeli",
       },
+      pending: "+{amount} belum masuk",
       took: {
-        income: "Semua pemasukan bulan ini",
+        income: "Yang sudah masuk",
         bills: "untuk tagihan & utang",
         savings: "untuk tabungan",
         wishlist: "untuk wishlist",
@@ -623,12 +669,14 @@ export const id = {
         wishlist: "Lihat wishlist",
       },
       why: {
+        pending:
+          "{amount} pemasukan belum masuk, jadi belum dihitung supaya kamu tidak membelanjakan uang yang belum ada. Begitu masuk, jatah harianmu naik jadi ±{after}.",
         order:
           "Uangmu dipetakan sesuai urutan prioritas. Tagihan, cicilan dan utang diambil paling dulu karena wajib dan punya tanggal jatuh tempo.",
         savings:
           "Tabungan disisihkan setelah itu, supaya ia tidak bergantung pada sisa uang.",
         wishlist:
-          "Setelah tabungan, uang tersedia tinggal {free}. Wishlist belum dibeli, jadi kolom terakhir menunjukkan sisa uang kalau semuanya dibeli. Jatah harian tetap dihitung dari uang tersedia.",
+          "Uang sisa {free} inilah yang dibagi rata sampai gajian jadi jatah harianmu. Wishlist belum dibeli, jadi kolom terakhir hanya gambaran: kalau semuanya dibeli, sisa uangmu jadi segitu.",
       },
     },
     targets: {

@@ -13,6 +13,7 @@ export const en: Messages = {
     transactionCount:
       "{count, plural, one {# transaction} other {# transactions}}",
     itemCount: "{count, plural, one {# item} other {# items}}",
+    billPayment: "Bill payment, not taken from the daily limit",
     dayCount: "{count, plural, one {# day} other {# days}}",
   },
   language: {
@@ -336,25 +337,46 @@ export const en: Messages = {
         shortfall: "You're still {amount} short for {bill}, due {date}.",
       },
     },
-    budgets: {
-      title: "Top 3 spending this month",
-      viewAll: "See budgets",
-      usage: "{spent} / {limit}",
-      actions: "Actions for {category}",
-      empty: "No budgets set for this month yet.",
+    balance: {
+      title: "Expected balance",
+      never: "Never checked against your real balance.",
+      lastCheck: "Last checked {date}",
+      check: "Check balance",
+      hint: "Add up your bank, e-wallet and cash, leaving out what you moved to savings.",
+      expected: "By your records you should have {amount}.",
+      actual: "Real balance",
+      match: "It matches. Your records are complete.",
+      less: "You have {amount} less than recorded. Something may not be logged yet.",
+      more: "You have {amount} more than recorded. An income may not be in Rencana yet.",
+      record: "Log {amount} as an other expense",
+      cancel: "Cancel",
+      save: "Save",
+      saving: "Saving…",
+      failed: "Couldn't save. Try again.",
+    },
+    categories: {
+      title: "Where most of your money went this month",
+      viewAll: "See dashboard",
+      count: "{count, plural, one {# transaction} other {# transactions}}",
+      share: "{share, number}%",
+      shareLabel: "{share, number}% of this month's spending",
+      empty: "No spending this month yet.",
     },
     pattern: {
       label: "Spending pattern",
       title: "{item} +{percent, number}%",
       comparison: "{current} this week, usually {usual}",
-      ifContinues: "If this keeps up",
-      projection: "{budget} runs out {date}",
-      setLimit: "Set a cap",
+      ifContinues: "If this keeps up until payday",
+      extra: "+{amount} more",
+      dailyLabel: "Daily limit",
+      dailyAfter: "{now} → {after}",
+      seeTransactions: "See the purchases",
       actions: "Spending pattern actions",
       empty: "No pattern stands out yet",
       emptyHint: "Pocketly will flag a habit once it starts costing you.",
     },
     wishlist: {
+      viewAll: "See wishlist",
       label: "Wishlist · {count, plural, one {# item} other {# items}}",
       from: "Today",
       item: "{name} · {amount}",
@@ -383,7 +405,7 @@ export const en: Messages = {
       stats: {
         payday: "Days to payday",
         withinLimit: "Days within budget",
-        savings: "Savings target",
+        savings: "Savings saved",
       },
     },
     bills: {
@@ -595,17 +617,40 @@ export const en: Messages = {
         },
       },
     },
+    cycleClose: {
+      banner: "Payday is here. Last cycle left <b>{amount}</b>.",
+      bannerHint: "Close last cycle first, so the new one starts clean.",
+      open: "Close last cycle",
+      title: "Close last cycle",
+      description: "Just once each payday.",
+      where: "Where should the {amount} go?",
+      fundHint: "{saved} of {goal}",
+      keep: "Keep it as money left",
+      keepHint: "Counted in this cycle's daily limit",
+      automatic: "Done for you",
+      bills:
+        "{count, plural, one {# recurring bill comes} other {# recurring bills come}} back in the new cycle",
+      installments:
+        "{count, plural, one {# installment moves} other {# installments move}} to the next payment",
+      wishlist:
+        "{count, plural, one {# wishlist item} other {# wishlist items}} checked again, {safe, number} safe to buy",
+      submit: "Start the new cycle",
+      saving: "Saving…",
+      cancel: "Cancel",
+      failed: "Couldn't save. Try again.",
+    },
     map: {
       title: "Money allocation",
       summary: "{percent, number}% of {income} income already has a job",
       stages: {
         income: "Income",
         bills: "After bills & debts",
-        savings: "After savings",
-        wishlist: "Left after the wishlist",
+        savings: "Money left",
+        wishlist: "If the wishlist is bought",
       },
+      pending: "+{amount} still coming",
       took: {
-        income: "All income this month",
+        income: "Already received",
         bills: "to bills & debts",
         savings: "to savings",
         wishlist: "to the wishlist",
@@ -616,12 +661,14 @@ export const en: Messages = {
         wishlist: "See the wishlist",
       },
       why: {
+        pending:
+          "{amount} of income hasn't come in yet, so it isn't counted — nobody should spend money they don't have yet. Once it lands, your daily limit rises to about {after}.",
         order:
           "Your money is mapped in order of priority. Bills, installments and debts come first: they're required and have due dates.",
         savings:
           "Savings are set aside next, so saving doesn't depend on what's left over.",
         wishlist:
-          "After savings, {free} is available. The wishlist isn't bought yet, so the last step shows what would be left if all of it were. The daily limit still comes from the money available.",
+          "The {free} left is what gets spread until payday as your daily limit. The wishlist isn't bought yet, so the last step is only a preview of what would be left if all of it were.",
       },
     },
     targets: {

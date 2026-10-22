@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Bookmark } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
@@ -7,6 +8,7 @@ import {
 } from "@/features/home/components/passes/pass-card";
 import { WishlistIllustration } from "@/features/home/components/passes/wishlist-illustration";
 import { daysUntil, formatShortDate } from "@/features/home/utils";
+import { ROUTES } from "@/lib/constants";
 import { formatCurrency } from "@/lib/utils";
 import type { HomeWishlist } from "@/types/api";
 
@@ -29,7 +31,14 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
         <WishlistIllustration className="-right-2 top-[54px] bottom-[80px]" />
       }
       label={t("label", { count: wishlist.total })}
-      actionsLabel={t("actions")}
+      action={
+        <Link
+          href={`${ROUTES.PLAN}?tab=allocation#plan-wishlist`}
+          className="shrink-0 rounded-full bg-white/45 px-3 py-1.5 text-xs font-semibold hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {t("viewAll")}
+        </Link>
+      }
     >
       {next ? (
         <>
@@ -47,8 +56,8 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
             })}
           </p>
 
-          <div className="relative mt-auto flex justify-between gap-3 rounded-2xl bg-white/70 px-3.5 py-2.5">
-            <div className="min-w-0">
+          <div className="relative mt-auto grid grid-cols-2 rounded-2xl bg-white/70 px-3.5 py-2.5">
+            <div className="min-w-0 pr-3">
               <p className="text-xs text-muted-foreground">
                 {t("recheckLabel")}
               </p>
@@ -56,7 +65,7 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
                 {t("recheckValue")}
               </p>
             </div>
-            <div className="min-w-0 text-right">
+            <div className="min-w-0 border-l border-dashed border-foreground/25 pl-3 text-right">
               <p className="text-xs text-muted-foreground">
                 {t("remainingLabel")}
               </p>
