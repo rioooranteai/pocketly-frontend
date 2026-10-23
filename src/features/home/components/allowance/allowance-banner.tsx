@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 
 import { AllowanceProgress } from "@/features/home/components/allowance/allowance-progress";
@@ -15,7 +16,14 @@ import type { HomeAllowance } from "@/types/api";
  * day's spending in a single pill. The amount is only in the pill — a
  * second figure in the headline would invite recalculating the day.
  */
-export function AllowanceBanner({ allowance }: { allowance: HomeAllowance }) {
+export function AllowanceBanner({
+  allowance,
+  action,
+}: {
+  allowance: HomeAllowance;
+  /** An extra pill beside "Lihat rincian", e.g. "Cocokkan saldo". */
+  action?: ReactNode;
+}) {
   const t = useTranslations("home");
   const firstName = useAuthStore((s) => s.user?.name)
     ?.trim()
@@ -39,14 +47,17 @@ export function AllowanceBanner({ allowance }: { allowance: HomeAllowance }) {
         ) : (
           <span />
         )}
-        {/* Leads to the allowance breakdown, which isn't built yet. */}
-        <button
-          type="button"
-          disabled
-          className="h-8 shrink-0 rounded-full border border-white/35 bg-white/15 px-3 text-xs font-medium"
-        >
-          {t("allowance.details")}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {action}
+          {/* Leads to the allowance breakdown, which isn't built yet. */}
+          <button
+            type="button"
+            disabled
+            className="h-8 shrink-0 rounded-full border border-white/35 bg-white/15 px-3 text-xs font-medium"
+          >
+            {t("allowance.details")}
+          </button>
+        </div>
       </div>
 
       <h2 className="relative mt-2.5 max-w-[40ch] text-2xl leading-[1.2] font-semibold tracking-tight sm:text-[30px]">

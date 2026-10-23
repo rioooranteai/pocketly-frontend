@@ -6,8 +6,8 @@ import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
+import { BalanceCheck } from "@/features/home/components/balance/balance-check";
 import { AllowanceBanner } from "@/features/home/components/allowance/allowance-banner";
-import { BalanceCard } from "@/features/home/components/balance/balance-card";
 import { TopCategoriesCard } from "@/features/home/components/categories/top-categories-card";
 import { HealthPanel } from "@/features/home/components/health/health-panel";
 import { HomeError } from "@/features/home/components/home-error";
@@ -58,8 +58,10 @@ export function HomeView() {
       ) : (
         <div className="flex flex-1 flex-col gap-4 lg:flex-row">
           <div className="flex min-w-0 flex-col gap-4 lg:flex-[8]">
-            <AllowanceBanner allowance={data.allowance} />
-            <BalanceCard balance={data.balance} />
+            <AllowanceBanner
+              allowance={data.allowance}
+              action={<BalanceCheck balance={data.balance} />}
+            />
             <TopCategoriesCard categories={data.top_categories} />
             <div className="grid flex-1 gap-4 sm:grid-cols-2">
               <PatternCard

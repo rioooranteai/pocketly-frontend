@@ -43,8 +43,13 @@ export function buildBalanceMock(
   now: Date,
   transactions: TransactionResponse[]
 ): HomeBalance {
+  const newest = transactions.reduce<string | null>(
+    (latest, tx) => (latest === null || tx.date > latest ? tx.date : latest),
+    null
+  );
   return {
     expected: expectedBalance(status, now, transactions),
+    last_logged_at: newest,
     last_check: lastCheck,
   };
 }
