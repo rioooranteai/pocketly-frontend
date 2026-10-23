@@ -45,7 +45,7 @@ export function PassCard({
   return (
     <section
       className={cn(
-        "relative flex min-h-[244px] min-w-0 flex-col overflow-hidden rounded-[20px] px-5 pt-[18px] text-foreground",
+        "relative flex min-h-[244px] min-w-0 flex-col fit:min-h-[200px] overflow-hidden rounded-[20px] px-5 pt-[18px] text-foreground",
         style.card
       )}
     >

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `fit:` — a desktop screen tall enough for a page to fit in one view
+   without scrolling (Beranda locks to the screen height from here). */
+@custom-variant fit (@media (width >= 64rem) and (height >= 46rem));
+
 /*
   Pocketly Design System
   - Main app: light theme, warm coral accent (ref: financial dashboard mockup)

@@ -41,8 +41,10 @@ export function HomeView() {
 
   return (
     // min-h-full + flex-1 content: the tall card always reaches the
-    // bottom of the main area, level with the sidebar.
-    <div className="flex min-h-full min-w-0 flex-col gap-4 pb-24 lg:pb-0">
+    // bottom of the main area, level with the sidebar. On a screen tall
+    // enough (`fit:`) the page locks to exactly one screen, so there is
+    // nothing to scroll; shorter screens scroll as usual.
+    <div className="flex min-h-full min-w-0 flex-col gap-4 pb-24 lg:pb-0 fit:h-full fit:min-h-0 fit:overflow-hidden">
       <DocumentTitle page="home" />
       <TopBar
         search={search}
@@ -56,14 +58,14 @@ export function HomeView() {
       ) : isLoading || !data ? (
         <HomeSkeleton />
       ) : (
-        <div className="flex flex-1 flex-col gap-4 lg:flex-row">
-          <div className="flex min-w-0 flex-col gap-4 lg:flex-[8]">
+        <div className="flex flex-1 flex-col gap-4 lg:flex-row fit:min-h-0">
+          <div className="flex min-w-0 flex-col gap-4 lg:flex-[8] fit:min-h-0">
             <AllowanceBanner
               allowance={data.allowance}
               action={<BalanceCheck balance={data.balance} />}
             />
             <TopCategoriesCard categories={data.top_categories} />
-            <div className="grid flex-1 gap-4 sm:grid-cols-2">
+            <div className="grid flex-1 gap-4 sm:grid-cols-2 fit:min-h-0">
               <PatternCard
                 pattern={data.pattern}
                 dailyLimit={data.allowance.daily_limit}
@@ -72,7 +74,7 @@ export function HomeView() {
             </div>
           </div>
 
-          <div className="flex min-w-0 lg:flex-[4]">
+          <div className="flex min-w-0 lg:flex-[4] fit:min-h-0">
             <HealthPanel
               health={data.health}
               status={data.allowance.status}

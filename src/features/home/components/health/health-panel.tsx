@@ -30,7 +30,7 @@ export function HealthPanel({
         : t("delta.flat");
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col rounded-[20px] bg-card p-5">
+    <section className="flex min-w-0 flex-1 flex-col rounded-[20px] bg-card p-5 fit:min-h-0 fit:overflow-y-auto fit:scrollbar-none">
       <h2 className="text-[15px] font-semibold">{t("title")}</h2>
 
       <div className="mt-3.5 flex flex-col items-center text-center">
