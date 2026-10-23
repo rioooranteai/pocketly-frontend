@@ -4,10 +4,12 @@ import { ImagePlus } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { DraftNotice } from "@/components/shared/feedback/draft-notice";
+import { clearDraft, useDraftField } from "@/stores/drafts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -27,6 +29,9 @@ import { dailyLimitAfter, formatShortDate } from "@/features/plan/utils";
 import { formatCurrency } from "@/lib/utils";
 import type { CreatePlanWishlistRequest, PlanResponse } from "@/types/api";
 
+/** Unsaved "Tambah wishlist" input; the photo stays in memory only. */
+const WISH_DRAFT = "wish:add";
+
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 /** "Tambah wishlist": the section's add button and its modal. */
@@ -45,25 +50,28 @@ export function WishDialog({ plan }: { plan: PlanResponse }) {
       <DialogTrigger asChild>
         <AddButton label={t("add")} />
       </DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
           <DialogTitle>{t("form.title")}</DialogTitle>
           <DialogDescription>{t("form.description")}</DialogDescription>
         </DialogHeader>
-        <div className="mt-4">
-          {open && (
-            <WishForm
-              plan={plan}
-              isPending={add.isPending}
-              isError={add.isError}
-              onSubmit={(data) =>
-                add.mutate(data, { onSuccess: () => onOpenChange(false) })
-              }
-              onCancel={() => onOpenChange(false)}
-            />
-          )}
+        <div className="mt-4 flex flex-1 flex-col">
+          <WishForm
+            plan={plan}
+            isPending={add.isPending}
+            isError={add.isError}
+            onSubmit={(data) =>
+              add.mutate(data, {
+                onSuccess: () => {
+                  clearDraft(WISH_DRAFT);
+                  onOpenChange(false);
+                },
+              })
+            }
+            onCancel={() => onOpenChange(false)}
+          />
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }
@@ -90,9 +98,14 @@ function WishForm({
   const locale = useLocale();
   const ids = { name: useId(), amount: useId(), photo: useId() };
   const fileRef = useRef<HTMLInputElement>(null);
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [image, setImage] = useState<string | null>(null);
+  const [name, setName] = useDraftField(WISH_DRAFT, "name", "");
+  const [amount, setAmount] = useDraftField(WISH_DRAFT, "amount", "");
+  const [image, setImage] = useDraftField<string | null>(
+    WISH_DRAFT,
+    "image",
+    null,
+    { memory: true }
+  );
   const [photoError, setPhotoError] = useState(false);
 
   const value = Number(amount);
@@ -124,7 +137,8 @@ function WishForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-3.5">
+      <DraftNotice draftKey={WISH_DRAFT} />
       <div>
         <label htmlFor={ids.name} className={LABEL}>
           {t("name")}

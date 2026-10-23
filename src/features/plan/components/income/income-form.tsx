@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { DraftNotice } from "@/components/shared/feedback/draft-notice";
+import { useDraftField } from "@/stores/drafts";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { cn, formatCurrency, toDateInputValue } from "@/lib/utils";
@@ -37,7 +39,7 @@ const EXTRA_SOURCES: IncomeSource[] = [
 const DAYS_OF_MONTH = Array.from({ length: 28 }, (_, i) => i + 1);
 
 const FIELD =
-  "mt-1.5 h-11 w-full rounded-xl border border-border bg-background/70 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "mt-1.5 h-11 w-full rounded-[12px] border border-border bg-background/70 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const LABEL = "text-xs font-medium text-muted-foreground";
 
 /**
@@ -52,7 +54,10 @@ export function IncomeForm({
   isError,
   onSubmit,
   onCancel,
+  draftKey,
 }: {
+  /** Where unsaved input is kept while the modal is closed (adding only). */
+  draftKey?: string;
   /** The entry being edited; omitted when adding a new one. */
   initial?: PlanIncomeEntry;
   /** Day preselected for a new scheduled income (the payday). */
@@ -73,20 +78,36 @@ export function IncomeForm({
   };
 
   const startsScheduled = initial ? initial.kind === "recurring" : true;
-  const [isScheduled, setIsScheduled] = useState(startsScheduled);
+  const [isScheduled, setIsScheduled] = useDraftField(
+    draftKey,
+    "isScheduled",
+    startsScheduled
+  );
   // Each type remembers its own category, so switching back keeps it.
-  const [scheduledSource, setScheduledSource] = useState<IncomeSource>(
+  const [scheduledSource, setScheduledSource] = useDraftField<IncomeSource>(
+    draftKey,
+    "scheduledSource",
     initial && startsScheduled ? initial.source : "salary"
   );
-  const [extraSource, setExtraSource] = useState<IncomeSource>(
+  const [extraSource, setExtraSource] = useDraftField<IncomeSource>(
+    draftKey,
+    "extraSource",
     initial && !startsScheduled ? initial.source : "freelance"
   );
-  const [name, setName] = useState(initial?.name ?? "");
-  const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
-  const [day, setDay] = useState(
+  const [name, setName] = useDraftField(draftKey, "name", initial?.name ?? "");
+  const [amount, setAmount] = useDraftField(
+    draftKey,
+    "amount",
+    initial ? String(initial.amount) : ""
+  );
+  const [day, setDay] = useDraftField(
+    draftKey,
+    "day",
     String(Math.min(28, initial?.day_of_month ?? defaultDay))
   );
-  const [date, setDate] = useState(
+  const [date, setDate] = useDraftField(
+    draftKey,
+    "date",
     initial && !startsScheduled ? initial.received_on : toDateInputValue()
   );
 
@@ -119,7 +140,8 @@ export function IncomeForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-3.5">
+      {draftKey && <DraftNotice draftKey={draftKey} />}
       <div>
         <p className={LABEL}>{t("form.type")}</p>
         <div
@@ -239,7 +261,7 @@ export function IncomeForm({
         </p>
       )}
 
-      <div className="mt-1 flex justify-end gap-2">
+      <div className="mt-auto flex justify-end gap-2 pt-2">
         <Button
           type="button"
           variant="outline"

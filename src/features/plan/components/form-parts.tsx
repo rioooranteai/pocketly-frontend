@@ -10,7 +10,7 @@ import { cn, formatCurrency } from "@/lib/utils";
 /** Pieces shared by the savings, deposit and wishlist forms. */
 
 export const FIELD =
-  "mt-1.5 h-11 w-full rounded-xl border border-border bg-background/70 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "mt-1.5 h-11 w-full rounded-[12px] border border-border bg-background/70 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export const LABEL = "text-xs font-medium text-muted-foreground";
 
 /** "+ Tambah …" beside a section title — same look as "Tambah pemasukan". */
@@ -169,7 +169,8 @@ export function FormFooter({
           {t("failed")}
         </p>
       )}
-      <div className="mt-1 flex justify-end gap-2">
+      {/* Pinned to the bottom of the modal, however short the form. */}
+      <div className="mt-auto flex justify-end gap-2 pt-2">
         <Button
           type="button"
           variant="outline"

@@ -3,10 +3,12 @@
 import { useId, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { DraftNotice } from "@/components/shared/feedback/draft-notice";
+import { clearDraft, useDraftField } from "@/stores/drafts";
 import { Select } from "@/components/ui/select";
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -32,6 +34,8 @@ import { cn, formatCurrency, toDateInputValue } from "@/lib/utils";
 import type { CreateBillRequest, PlanAllocation } from "@/types/api";
 
 type Kind = CreateBillRequest["kind"];
+/** Unsaved "Tambah tagihan" input, kept while the modal is closed. */
+const BILL_DRAFT = "bill:add";
 const TIMES = Array.from({ length: 36 }, (_, i) => i + 1);
 
 /** "Tambah tagihan": the section's add button and its modal. */
@@ -56,26 +60,29 @@ export function AddBillDialog({
       <DialogTrigger asChild>
         <AddButton label={t("add")} />
       </DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
           <DialogTitle>{t("form.title")}</DialogTitle>
           <DialogDescription>{t("form.description")}</DialogDescription>
         </DialogHeader>
-        <div className="mt-4">
-          {open && (
-            <BillForm
-              allocation={allocation}
-              daysToPayday={daysToPayday}
-              isPending={add.isPending}
-              isError={add.isError}
-              onSubmit={(data) =>
-                add.mutate(data, { onSuccess: () => onOpenChange(false) })
-              }
-              onCancel={() => onOpenChange(false)}
-            />
-          )}
+        <div className="mt-4 flex flex-1 flex-col">
+          <BillForm
+            allocation={allocation}
+            daysToPayday={daysToPayday}
+            isPending={add.isPending}
+            isError={add.isError}
+            onSubmit={(data) =>
+              add.mutate(data, {
+                onSuccess: () => {
+                  clearDraft(BILL_DRAFT);
+                  onOpenChange(false);
+                },
+              })
+            }
+            onCancel={() => onOpenChange(false)}
+          />
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }
@@ -103,11 +110,11 @@ function BillForm({
   const t = useTranslations("plan.bills.form");
   const locale = useLocale();
   const ids = { name: useId(), amount: useId(), due: useId(), times: useId() };
-  const [kind, setKind] = useState<Kind>("monthly");
-  const [name, setName] = useState("");
-  const [amount, setAmount] = useState("");
-  const [due, setDue] = useState(toDateInputValue());
-  const [times, setTimes] = useState("6");
+  const [kind, setKind] = useDraftField<Kind>(BILL_DRAFT, "kind", "monthly");
+  const [name, setName] = useDraftField(BILL_DRAFT, "name", "");
+  const [amount, setAmount] = useDraftField(BILL_DRAFT, "amount", "");
+  const [due, setDue] = useDraftField(BILL_DRAFT, "due", toDateInputValue());
+  const [times, setTimes] = useDraftField(BILL_DRAFT, "times", "6");
 
   const value = Number(amount);
   const debt = kind === "debt";
@@ -132,7 +139,8 @@ function BillForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-3.5">
+      <DraftNotice draftKey={BILL_DRAFT} />
       <div>
         <Segmented
           label={t("kind")}

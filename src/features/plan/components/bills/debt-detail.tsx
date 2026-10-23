@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "use-intl";
 
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -55,7 +55,7 @@ export function DebtDetail({ debt }: { debt: Debt }) {
       <DialogTrigger className="rounded-full text-xs font-medium text-primary-strong hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         {t("detail")}
       </DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
           <DialogTitle>{debt.name}</DialogTitle>
           <DialogDescription className="sr-only">
@@ -70,7 +70,7 @@ export function DebtDetail({ debt }: { debt: Debt }) {
             </div>
           ))}
         </dl>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }

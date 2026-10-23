@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { useTranslations } from "use-intl";
 
+import { clearDraft } from "@/stores/drafts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -16,11 +17,27 @@ import {
 import { IncomeForm } from "@/features/plan/components/income/income-form";
 import { useAddIncome } from "@/features/plan/hooks/use-income-mutations";
 
+/** Unsaved "Tambah pemasukan" input, kept while the modal is closed. */
+const INCOME_DRAFT = "income:add";
+
 /** "Tambah pemasukan": the button and the modal with the income form. */
 export function AddIncomeDialog({ defaultDay }: { defaultDay: number }) {
   const t = useTranslations("plan.income");
   const add = useAddIncome();
   const [open, setOpen] = useState(false);
+
+  // `?add=income` (from Beranda's "Catat pemasukan") pops the form open
+  // once the page has settled; the param is dropped so a reload doesn't.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("add") !== "income") return;
+    const timer = window.setTimeout(() => {
+      setOpen(true);
+      url.searchParams.delete("add");
+      window.history.replaceState(null, "", url);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -35,26 +52,33 @@ export function AddIncomeDialog({ defaultDay }: { defaultDay: number }) {
           {t("add")}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
-          <DialogTitle>{t("form.title")}</DialogTitle>
-          <DialogDescription>{t("form.description")}</DialogDescription>
+          <DialogTitle className="text-2xl font-semibold tracking-tight text-balance">
+            {t("form.title")}
+          </DialogTitle>
+          <DialogDescription className="text-pretty">
+            {t("form.description")}
+          </DialogDescription>
         </DialogHeader>
-        <div className="mt-4">
-          {/* Mounted only while open, so each opening starts blank. */}
-          {open && (
-            <IncomeForm
-              defaultDay={defaultDay}
-              isPending={add.isPending}
-              isError={add.isError}
-              onSubmit={(data) =>
-                add.mutate(data, { onSuccess: () => onOpenChange(false) })
-              }
-              onCancel={() => onOpenChange(false)}
-            />
-          )}
+        <div className="mt-4 flex flex-1 flex-col">
+          <IncomeForm
+            draftKey={INCOME_DRAFT}
+            defaultDay={defaultDay}
+            isPending={add.isPending}
+            isError={add.isError}
+            onSubmit={(data) =>
+              add.mutate(data, {
+                onSuccess: () => {
+                  clearDraft(INCOME_DRAFT);
+                  onOpenChange(false);
+                },
+              })
+            }
+            onCancel={() => onOpenChange(false)}
+          />
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }

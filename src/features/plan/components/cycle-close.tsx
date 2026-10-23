@@ -3,10 +3,11 @@
 import { useId, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { clearDraft, useDraftField } from "@/stores/drafts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -58,33 +59,39 @@ export function CycleCloseBanner({
             {t("open")}
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogSplitContent>
           <DialogHeader>
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
-          <div className="mt-4">
-            {open && (
-              <CycleCloseForm
-                close={close}
-                targets={targets}
-                isPending={done.isPending}
-                isError={done.isError}
-                onSubmit={(targetId) =>
-                  done.mutate(
-                    { target_id: targetId },
-                    { onSuccess: () => onOpenChange(false) }
-                  )
-                }
-                onCancel={() => onOpenChange(false)}
-              />
-            )}
+          <div className="mt-4 flex flex-1 flex-col">
+            <CycleCloseForm
+              close={close}
+              targets={targets}
+              isPending={done.isPending}
+              isError={done.isError}
+              onSubmit={(targetId) =>
+                done.mutate(
+                  { target_id: targetId },
+                  {
+                    onSuccess: () => {
+                      clearDraft(CYCLE_DRAFT);
+                      onOpenChange(false);
+                    },
+                  }
+                )
+              }
+              onCancel={() => onOpenChange(false)}
+            />
           </div>
-        </DialogContent>
+        </DialogSplitContent>
       </Dialog>
     </section>
   );
 }
+
+/** Where the leftover goes, kept while the modal is closed. */
+const CYCLE_DRAFT = "cycle:close";
 
 /** "Keep it" is the empty value; any other is a fund's id. */
 const KEEP = "";
@@ -112,7 +119,11 @@ function CycleCloseForm({
   const suggested =
     targets.find((x) => x.kind === "emergency" && x.saved < x.goal) ??
     targets[0];
-  const [choice, setChoice] = useState(suggested?.id ?? KEEP);
+  const [choice, setChoice] = useDraftField(
+    CYCLE_DRAFT,
+    "choice",
+    suggested?.id ?? KEEP
+  );
 
   const options = [
     ...targets.map((target) => ({
@@ -132,7 +143,7 @@ function CycleCloseForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
       <fieldset>
         <legend className="text-[13px] font-semibold">
           {t("where", { amount: money(close.leftover) })}
@@ -188,7 +199,7 @@ function CycleCloseForm({
           {t("failed")}
         </p>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="mt-auto flex justify-end gap-2 pt-2">
         <Button
           type="button"
           variant="outline"

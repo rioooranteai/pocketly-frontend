@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl";
 
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -42,7 +42,7 @@ export function WhyButton({
         <Info size={13} aria-hidden="true" />
         {t("label")}
       </DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">
@@ -52,7 +52,7 @@ export function WhyButton({
         <div className="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-foreground/85">
           {children}
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }

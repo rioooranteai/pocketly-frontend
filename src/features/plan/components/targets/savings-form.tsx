@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { DraftNotice } from "@/components/shared/feedback/draft-notice";
+import { useDraftField } from "@/stores/drafts";
 import { Select } from "@/components/ui/select";
 import {
   FIELD,
@@ -47,6 +49,7 @@ export interface SavingsDraft {
 export function SavingsForm({
   plan,
   draft,
+  draftKey,
   isPending,
   isError,
   onSubmit,
@@ -54,6 +57,8 @@ export function SavingsForm({
 }: {
   plan: PlanResponse;
   draft?: SavingsDraft;
+  /** Where unsaved input is kept while the modal is closed. */
+  draftKey: string;
   isPending: boolean;
   isError: boolean;
   onSubmit: (data: CreatePlanTargetRequest) => void;
@@ -73,18 +78,36 @@ export function SavingsForm({
   // There is only one emergency fund.
   const hasEmergency = plan.targets.some((x) => x.kind === "emergency");
 
-  const [kind, setKind] = useState<PlanTarget["kind"]>("goal");
-  const [name, setName] = useState(draft?.name ?? "");
-  const [goal, setGoal] = useState(draft ? String(draft.goal) : "");
-  const [saved, setSaved] = useState("");
+  const [kind, setKind] = useDraftField<PlanTarget["kind"]>(
+    draftKey,
+    "kind",
+    "goal"
+  );
+  const [name, setName] = useDraftField(draftKey, "name", draft?.name ?? "");
+  const [goal, setGoal] = useDraftField(
+    draftKey,
+    "goal",
+    draft ? String(draft.goal) : ""
+  );
+  const [saved, setSaved] = useDraftField(draftKey, "saved", "");
   // Each kind keeps its own deadline, so switching back keeps it.
-  const [goalMonths, setGoalMonths] = useState("6");
-  const [emergencyMonths, setEmergencyMonths] = useState("12");
+  const [goalMonths, setGoalMonths] = useDraftField(
+    draftKey,
+    "goalMonths",
+    "6"
+  );
+  const [emergencyMonths, setEmergencyMonths] = useDraftField(
+    draftKey,
+    "emergencyMonths",
+    "12"
+  );
   // A month of spending: the bills plus a month of the daily limit.
-  const [expense, setExpense] = useState(
+  const [expense, setExpense] = useDraftField(
+    draftKey,
+    "expense",
     String(Math.round((bills + dailyLimit * 30) / 100_000) * 100_000)
   );
-  const [cover, setCover] = useState<Cover>("3");
+  const [cover, setCover] = useDraftField<Cover>(draftKey, "cover", "3");
 
   const emergency = kind === "emergency";
   const months = Number(emergency ? emergencyMonths : goalMonths);
@@ -112,7 +135,8 @@ export function SavingsForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-3.5">
+      <DraftNotice draftKey={draftKey} />
       <div>
         <Segmented
           label={t("kind")}

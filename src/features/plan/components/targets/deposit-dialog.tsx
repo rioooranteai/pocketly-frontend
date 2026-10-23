@@ -3,9 +3,11 @@
 import { useId, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { DraftNotice } from "@/components/shared/feedback/draft-notice";
+import { clearDraft, useDraftField } from "@/stores/drafts";
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -21,6 +23,9 @@ import { useDeposit } from "@/features/plan/hooks/use-savings-mutations";
 import { dailyLimitAfter, shareOf } from "@/features/plan/utils";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanTarget } from "@/types/api";
+
+/** Unsaved deposit input, one per fund. */
+const depositDraftKey = (id: string) => `deposit:${id}`;
 
 /** This cycle's cash a deposit can come from, and the limit it moves. */
 export interface Cash {
@@ -55,29 +60,32 @@ export function DepositDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
           <DialogTitle>{t("title", { name: target.name })}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
-        <div className="mt-4">
-          {open && (
-            <DepositForm
-              target={target}
-              cash={cash}
-              isPending={deposit.isPending}
-              isError={deposit.isError}
-              onSubmit={(amount) =>
-                deposit.mutate(
-                  { id: target.id, amount },
-                  { onSuccess: () => onOpenChange(false) }
-                )
-              }
-              onCancel={() => onOpenChange(false)}
-            />
-          )}
+        <div className="mt-4 flex flex-1 flex-col">
+          <DepositForm
+            target={target}
+            cash={cash}
+            isPending={deposit.isPending}
+            isError={deposit.isError}
+            onSubmit={(amount) =>
+              deposit.mutate(
+                { id: target.id, amount },
+                {
+                  onSuccess: () => {
+                    clearDraft(depositDraftKey(target.id));
+                    onOpenChange(false);
+                  },
+                }
+              )
+            }
+            onCancel={() => onOpenChange(false)}
+          />
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }
@@ -104,7 +112,9 @@ function DepositForm({
   const remaining = Math.max(0, target.goal - target.saved);
   // Starts at the usual deposit, never more than what is left to fill
   // or the cash there is.
-  const [amount, setAmount] = useState(
+  const [amount, setAmount] = useDraftField(
+    depositDraftKey(target.id),
+    "amount",
     String(Math.min(target.monthly_deposit, remaining, cash.free) || "")
   );
   const value = Number(amount);
@@ -133,7 +143,8 @@ function DepositForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3.5">
+    <form onSubmit={submit} className="flex flex-1 flex-col gap-3.5">
+      <DraftNotice draftKey={depositDraftKey(target.id)} />
       <p className="rounded-2xl bg-background/70 px-3.5 py-3 text-[13px]">
         {cash.free > 0
           ? t.rich("available", { amount: money(cash.free), b: strong })

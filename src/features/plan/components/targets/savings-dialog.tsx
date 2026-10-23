@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 
+import { clearDraft } from "@/stores/drafts";
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -36,6 +37,10 @@ export function SavingsDialog({
 }) {
   const t = useTranslations("plan.targets");
   const add = useAddTarget();
+  // One draft for a new fund, one per wishlist item turned into a fund.
+  const draftKey = draft
+    ? `savings:wish:${draft.fromWishlistId}`
+    : "savings:add";
   const [open, setOpen] = useState(false);
 
   function onOpenChange(next: boolean) {
@@ -48,27 +53,30 @@ export function SavingsDialog({
       <DialogTrigger asChild>
         {children ?? <AddButton label={t("new")} />}
       </DialogTrigger>
-      <DialogContent>
+      <DialogSplitContent>
         <DialogHeader>
           <DialogTitle>{t("form.title")}</DialogTitle>
           <DialogDescription>{t("form.description")}</DialogDescription>
         </DialogHeader>
-        <div className="mt-4">
-          {/* Mounted only while open, so each opening starts fresh. */}
-          {open && (
-            <SavingsForm
-              plan={plan}
-              draft={draft}
-              isPending={add.isPending}
-              isError={add.isError}
-              onSubmit={(data) =>
-                add.mutate(data, { onSuccess: () => onOpenChange(false) })
-              }
-              onCancel={() => onOpenChange(false)}
-            />
-          )}
+        <div className="mt-4 flex flex-1 flex-col">
+          <SavingsForm
+            draftKey={draftKey}
+            plan={plan}
+            draft={draft}
+            isPending={add.isPending}
+            isError={add.isError}
+            onSubmit={(data) =>
+              add.mutate(data, {
+                onSuccess: () => {
+                  clearDraft(draftKey);
+                  onOpenChange(false);
+                },
+              })
+            }
+            onCancel={() => onOpenChange(false)}
+          />
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }
