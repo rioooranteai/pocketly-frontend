@@ -21,7 +21,7 @@ export function AllowanceBanner({
   action,
 }: {
   allowance: HomeAllowance;
-  /** An extra pill beside "Lihat rincian", e.g. "Cocokkan saldo". */
+  /** A pill at the top right, e.g. "Update catatan". */
   action?: ReactNode;
 }) {
   const t = useTranslations("home");
@@ -47,17 +47,9 @@ export function AllowanceBanner({
         ) : (
           <span />
         )}
-        <div className="flex shrink-0 items-center gap-2">
-          {action}
-          {/* Leads to the allowance breakdown, which isn't built yet. */}
-          <button
-            type="button"
-            disabled
-            className="h-8 shrink-0 rounded-full border border-white/35 bg-white/15 px-3 text-xs font-medium"
-          >
-            {t("allowance.details")}
-          </button>
-        </div>
+        {action && (
+          <div className="flex shrink-0 items-center gap-2">{action}</div>
+        )}
       </div>
 
       <h2 className="relative mt-2.5 max-w-[40ch] text-2xl leading-[1.2] font-semibold tracking-tight sm:text-[30px]">

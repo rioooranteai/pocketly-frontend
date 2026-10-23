@@ -1,4 +1,4 @@
-import { Languages, LogOut, User } from "lucide-react";
+import { Languages, LogOut } from "lucide-react";
 import { useTranslations } from "use-intl";
 
 import { LanguageSwitcher } from "@/components/shared/i18n/language-switcher";
@@ -48,20 +48,6 @@ export function AccountMenuPanel({
         className
       )}
     >
-      {/* Profile page isn't built yet — shown, but disabled. */}
-      <button
-        type="button"
-        aria-disabled="true"
-        title={t("comingSoonTitle", { label: t("profile") })}
-        className={cn(ITEM_CLASS, "cursor-not-allowed opacity-50")}
-      >
-        <User size={17} aria-hidden="true" />
-        <span className="flex-1">{t("profile")}</span>
-        <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-sidebar-foreground">
-          {t("comingSoon")}
-        </span>
-      </button>
-
       <div className="flex h-11 items-center gap-2.5 rounded-[10px] pr-1.5 pl-2.5 text-sm font-medium">
         <Languages size={17} aria-hidden="true" />
         <span aria-hidden="true" className="flex-1">
