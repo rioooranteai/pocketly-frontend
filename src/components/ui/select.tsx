@@ -122,7 +122,7 @@ export function Select<T extends string>({
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-background/70 px-3 text-left text-sm transition-colors",
+          "flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-border bg-background/70 px-3 text-left text-sm transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           open && "ring-2 ring-ring"
         )}

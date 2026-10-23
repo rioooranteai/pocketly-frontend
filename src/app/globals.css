@@ -306,6 +306,15 @@ textarea::placeholder {
     both;
   --animate-sheet-out-left: sheet-out-left 0.25s cubic-bezier(0.4, 0, 1, 1) both;
   --animate-content-in: content-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both;
+  /* "Update catatan" option previews: slow loops, one beat each. */
+  --animate-preview-scan: preview-scan 2.8s ease-in-out infinite;
+  --animate-preview-pop: preview-pop 2.8s ease-out infinite both;
+  --animate-preview-type: preview-type 2.8s ease-out infinite both;
+  --animate-preview-press: preview-press 2.8s ease-in-out infinite;
+  --animate-preview-switch: preview-switch 2.8s cubic-bezier(0.32, 0.72, 0, 1)
+    infinite;
+  --animate-dialog-in: dialog-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-dialog-out: dialog-out 0.18s cubic-bezier(0.4, 0, 1, 1) both;
   --animate-drift: drift 7s ease-in-out infinite;
 
   @keyframes overlay-in {
@@ -340,6 +349,97 @@ textarea::placeholder {
     to {
       opacity: 0;
       transform: translateX(calc(-100% - 1rem));
+    }
+  }
+  @keyframes preview-scan {
+    0%,
+    10% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    55% {
+      translate: 0 74px;
+      opacity: 1;
+    }
+    60%,
+    100% {
+      translate: 0 74px;
+      opacity: 0;
+    }
+  }
+  @keyframes preview-pop {
+    0%,
+    25% {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    40%,
+    85% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes preview-type {
+    0%,
+    10% {
+      scale: 0 1;
+    }
+    45%,
+    85% {
+      scale: 1 1;
+    }
+    100% {
+      scale: 0 1;
+    }
+  }
+  @keyframes preview-press {
+    0%,
+    60% {
+      opacity: 0.35;
+      scale: 1;
+    }
+    70% {
+      opacity: 1;
+      scale: 0.96;
+    }
+    80%,
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes preview-switch {
+    0%,
+    30% {
+      translate: 0 0;
+    }
+    45%,
+    80% {
+      translate: 100% 0;
+    }
+    95%,
+    100% {
+      translate: 0 0;
+    }
+  }
+  /* A modal pops in: it grows from a touch smaller and fades up. Uses
+     `scale`, not `transform`, so it stacks with the centring translate. */
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.97;
     }
   }
   @keyframes content-in {

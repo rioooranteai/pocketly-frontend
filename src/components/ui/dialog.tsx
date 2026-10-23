@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import Image from "next/image";
 import { X } from "lucide-react";
 import { useTranslations } from "use-intl";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,8 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity",
+      "fixed inset-0 z-50 bg-black/50 backdrop-blur-sm",
+      "data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out motion-reduce:animate-none",
       className
     )}
     {...props}
@@ -70,6 +72,8 @@ const DialogContent = React.forwardRef<
         className={cn(
           "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2",
           "rounded-3xl border border-border bg-card p-6 shadow-xl",
+          // Pops in and out smoothly; still for reduced motion.
+          "data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out motion-reduce:animate-none",
           "max-h-[90vh] overflow-y-auto scrollbar-none",
           className
         )}
@@ -87,6 +91,64 @@ const DialogContent = React.forwardRef<
   )
 );
 DialogContent.displayName = DialogPrimitive.Content.displayName;
+
+/**
+ * The one modal look: the content on the left, the login's cloud photo on
+ * the right (hidden on phones, where the content takes the whole width).
+ * The X sits in the content's corner so it never lands on the photo; the
+ * title is set large, as every modal's headline.
+ */
+const DialogSplitContent = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DialogContent>
+>(
+  (
+    { className, children, showClose = true, onOpenAutoFocus, ...props },
+    ref
+  ) => (
+    <DialogContent
+      ref={ref}
+      showClose={false}
+      // Focus the modal itself, not its first button: a modal that opens by
+      // itself would otherwise greet the user with a focus ring.
+      onOpenAutoFocus={(e) => {
+        onOpenAutoFocus?.(e);
+        e.preventDefault();
+      }}
+      className={cn("max-w-5xl overflow-hidden border-0 p-0", className)}
+      {...props}
+    >
+      {/* Capped at the screen: a long form scrolls inside the left half,
+        while the photo stays put beside it. */}
+      <div className="flex max-h-[90vh] md:min-h-[640px]">
+        <div
+          className={cn(
+            "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-6 scrollbar-none sm:p-8",
+            "[&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-balance"
+          )}
+        >
+          {children}
+        </div>
+        <div className="relative hidden w-[46%] shrink-0 overflow-hidden md:block">
+          <Image
+            src="/images/Auth-Background.jpg"
+            alt=""
+            fill
+            sizes="(min-width: 768px) 40vw, 0px"
+            className="object-cover"
+          />
+        </div>
+      </div>
+      {showClose && (
+        <DialogPrimitive.Close className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-muted/90 text-foreground/70 shadow-sm backdrop-blur-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+          <X size={16} />
+          <CloseLabel />
+        </DialogPrimitive.Close>
+      )}
+    </DialogContent>
+  )
+);
+DialogSplitContent.displayName = "DialogSplitContent";
 
 /** Screen-reader name for the close button, in the UI language. */
 function CloseLabel() {
@@ -129,6 +191,7 @@ export {
   Dialog,
   DialogTrigger,
   DialogContent,
+  DialogSplitContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,

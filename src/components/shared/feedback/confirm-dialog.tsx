@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 
 import {
   Dialog,
-  DialogContent,
+  DialogSplitContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -47,7 +47,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent showClose={!isPending} className="max-w-sm">
+      <DialogSplitContent showClose={!isPending}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -59,7 +59,7 @@ export function ConfirmDialog({
           </p>
         )}
 
-        <div className="flex justify-end gap-2">
+        <div className="mt-auto flex justify-end gap-2 pt-4">
           <Button
             variant="outline"
             onClick={() => handleOpenChange(false)}
@@ -75,7 +75,7 @@ export function ConfirmDialog({
             {isPending ? t("processing") : confirmLabel}
           </Button>
         </div>
-      </DialogContent>
+      </DialogSplitContent>
     </Dialog>
   );
 }
