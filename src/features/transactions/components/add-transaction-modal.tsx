@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogSplitContent,
+} from "@/components/ui/dialog";
 import { ApiError, getErrorMessage } from "@/lib/api-client";
 import type { TransactionResponse } from "@/types/api";
 import { useScanReceipt } from "@/features/transactions/hooks/use-transaction-mutations";
@@ -98,42 +102,49 @@ export function AddTransactionModal({
 
   return (
     <Dialog open onOpenChange={handleOpenChange}>
-      <DialogContent
-        showClose={step !== "processing"}
-        preventOutsideClose
-        className={
-          step === "review"
-            ? "max-w-4xl p-0 md:flex md:flex-col md:overflow-hidden"
-            : undefined
-        }
-      >
-        {step === "choose" && (
-          <ChooseMethodStep
-            onManual={() => setStep("manual")}
-            onScan={() => setStep("scan-upload")}
-          />
-        )}
-        {step === "manual" && (
-          <ManualEntryStep onBack={backToChoose} onSaved={close} />
-        )}
-        {step === "scan-upload" && (
-          <ScanUploadStep
-            receipt={receipt}
-            onBack={backToChoose}
-            onSubmit={handleScanSubmit}
-            onManual={unreadable ? () => setStep("manual") : undefined}
-            cooldownSeconds={cooldown.secondsLeft}
-          />
-        )}
-        {step === "processing" && <ScanProcessingStep />}
-        {step === "review" && scanResult && (
-          <ScanReviewStep
-            transaction={scanResult}
-            receiptPreviewUrl={receipt.previewUrl}
-            onDone={close}
-          />
-        )}
-      </DialogContent>
+      {step === "review" ? (
+        // The scan review keeps its own wide layout: the receipt photo is
+        // its picture.
+        <DialogContent
+          showClose
+          className="max-w-4xl p-0 md:flex md:flex-col md:overflow-hidden"
+        >
+          {scanResult && (
+            <ScanReviewStep
+              transaction={scanResult}
+              receiptPreviewUrl={receipt.previewUrl}
+              onDone={close}
+            />
+          )}
+        </DialogContent>
+      ) : (
+        // Clicking outside closes it like any modal — the manual entry is
+        // kept as a draft. Only while the AI reads the receipt is it locked.
+        <DialogSplitContent
+          showClose={step !== "processing"}
+          preventOutsideClose={step === "processing"}
+        >
+          {step === "choose" && (
+            <ChooseMethodStep
+              onManual={() => setStep("manual")}
+              onScan={() => setStep("scan-upload")}
+            />
+          )}
+          {step === "manual" && (
+            <ManualEntryStep onBack={backToChoose} onSaved={close} />
+          )}
+          {step === "scan-upload" && (
+            <ScanUploadStep
+              receipt={receipt}
+              onBack={backToChoose}
+              onSubmit={handleScanSubmit}
+              onManual={unreadable ? () => setStep("manual") : undefined}
+              cooldownSeconds={cooldown.secondsLeft}
+            />
+          )}
+          {step === "processing" && <ScanProcessingStep />}
+        </DialogSplitContent>
+      )}
     </Dialog>
   );
 }

@@ -14,6 +14,8 @@ interface TransactionItemsEditorProps {
   onItemsChange: Dispatch<SetStateAction<ItemRow[]>>;
   /** From md up: fill the parent's height and scroll only the rows. */
   scrollItems?: boolean;
+  /** One item only (manual entry): no "Tambah item", no delete. */
+  single?: boolean;
 }
 
 /**
@@ -25,6 +27,7 @@ export function TransactionItemsEditor({
   items,
   onItemsChange,
   scrollItems = false,
+  single = false,
 }: TransactionItemsEditorProps) {
   const itemListRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("transactions.form");
@@ -59,14 +62,16 @@ export function TransactionItemsEditor({
         <p className="text-xs font-medium text-muted-foreground">
           {t("items")}
         </p>
-        <button
-          type="button"
-          onClick={addItem}
-          className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-        >
-          <Plus size={14} />
-          {t("addItem")}
-        </button>
+        {!single && (
+          <button
+            type="button"
+            onClick={addItem}
+            className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <Plus size={14} />
+            {t("addItem")}
+          </button>
+        )}
       </div>
 
       <div
@@ -74,8 +79,11 @@ export function TransactionItemsEditor({
         className={cn(
           "space-y-2",
           // Padding keeps input focus rings from being clipped.
-          scrollItems &&
-            "md:-mx-1 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-1 md:py-1"
+          scrollItems
+            ? "md:-mx-1 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-1 md:py-1"
+            : // About seven rows, then the list scrolls on its own, so the
+              // total and the save button stay in view.
+              "-mx-1 max-h-[25rem] overflow-y-auto px-1 py-1 scrollbar-none"
         )}
       >
         {items.map((item, index) => (
@@ -84,7 +92,8 @@ export function TransactionItemsEditor({
             item={item}
             onChange={(patch) => updateItem(index, patch)}
             onRemove={() => removeItem(index)}
-            canRemove={items.length > 1}
+            canRemove={!single && items.length > 1}
+            hideRemove={single}
           />
         ))}
       </div>

@@ -87,12 +87,12 @@ export function TransactionTotalSection({
             onChange={(e) =>
               onDiscountChange({ ...discount, value: e.target.value })
             }
-            className="w-28 px-3 text-right sm:w-32"
+            className="h-11 w-28 rounded-[12px] px-3 text-right sm:w-32"
           />
         </div>
       </div>
 
-      <dl className="space-y-1.5 rounded-xl bg-muted px-4 py-3">
+      <dl className="space-y-1.5 rounded-[14px] bg-muted px-4 py-3">
         {discountAmount > 0 && (
           <>
             <SummaryRow

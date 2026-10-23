@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Camera, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
@@ -55,7 +56,23 @@ export function TransactionsView() {
   } = useTransactionListParams();
   const listTopRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // `?add=scan|manual` opens the add flow straight away — Beranda's
+  // balance check links here to log what was missed.
+  const searchParams = useSearchParams();
   const [addStart, setAddStart] = useState<AddTransactionStart | null>(null);
+  useEffect(() => {
+    const add = searchParams.get("add");
+    if (add !== "scan" && add !== "manual") return;
+    // Let the page settle first, then pop the form in — not a jump cut.
+    // The param is dropped so a reload doesn't open it again.
+    const timer = window.setTimeout(() => {
+      setAddStart(add);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("add");
+      window.history.replaceState(null, "", url);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchParams]);
 
   const isFiltered = search.trim() !== "" || category !== "all";
   const visible = filterTransactions(data ?? [], { month, search, category });
