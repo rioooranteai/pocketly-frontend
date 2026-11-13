@@ -37,7 +37,7 @@ test("opens a transaction's details from the list", async ({ page }) => {
 
   await logIn(page);
   await page.goto("/transactions");
-  await expect(page).toHaveTitle("Transaksi · Pocketly");
+  await expect(page).toHaveTitle("Dompet · Pocketly");
 
   const list = page.getByRole("region", { name: "Daftar transaksi" });
   const firstRow = list.getByRole("button").first();
