@@ -24,7 +24,7 @@ import type { PlanIncomeEntry } from "@/types/api";
 
 /**
  * Side panel for one income entry — the same layout as the transaction
- * detail in Arus Kas: icon and category chip, name, amount, then the
+ * detail in Dompet: icon and category chip, name, amount, then the
  * facts in tiles — plus in-place edit (the same form as "Tambah
  * pemasukan") and delete, behind a confirmation.
  */

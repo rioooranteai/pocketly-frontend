@@ -11,6 +11,14 @@ export const id = {
     reset: "Kembali ke ukuran awal",
     hint: "Scroll untuk zoom, geser untuk melihat bagian lain.",
   },
+  wallet: {
+    tabs: {
+      label: "Bagian dompet",
+      expenses: "Pengeluaran",
+      income: "Pemasukan",
+      bills: "Tagihan & utang",
+    },
+  },
   datePicker: {
     placeholder: "Pilih tanggal",
     choose: "Pilih tanggal",
@@ -31,7 +39,6 @@ export const id = {
     itemCount: "{count, plural, other {# item}}",
     draftResumed: "Melanjutkan isian terakhir",
     draftDiscard: "Mulai baru",
-    billPayment: "Pembayaran tagihan, tidak memotong jatah harian",
     dayCount: "{count, plural, other {# hari}}",
   },
   language: {
@@ -44,7 +51,7 @@ export const id = {
     home: "Beranda",
     dashboard: "Dashboard",
     plan: "Rencana",
-    transactions: "Transaksi",
+    transactions: "Dompet",
     notFound: "Halaman tidak ditemukan",
     error: "Terjadi kesalahan",
   },
@@ -85,6 +92,7 @@ export const id = {
     nameRequired: "Nama wajib diisi.",
     nameTooLong: "Nama maksimal {max, number} karakter.",
     descriptionRequired: "Deskripsi wajib diisi.",
+    categoryRequired: "Pilih kategori dulu.",
     dateRequired: "Tanggal wajib diisi.",
     itemsRequired: "Minimal satu item.",
     itemFieldsRequired: "Semua field item (nama, jumlah, harga) wajib diisi.",
@@ -127,7 +135,7 @@ export const id = {
   },
   nav: {
     home: "Beranda",
-    cashFlow: "Arus Kas",
+    wallet: "Dompet",
     plan: "Rencana",
     accountMenu: "Menu akun",
     mainNavigation: "Navigasi utama",
@@ -242,6 +250,12 @@ export const id = {
     },
     form: {
       description: "Deskripsi",
+      bill: "Untuk tagihan",
+      notABill: "Bukan tagihan",
+      billHint:
+        "Setelah disimpan, tagihan ini lunas di Rencana sesuai nominal yang kamu catat.",
+      category: "Kategori",
+      categoryPlaceholder: "Pilih kategori",
       descriptionPlaceholder: "Contoh: Belanja bulanan",
       date: "Tanggal",
       items: "Item",
@@ -253,9 +267,15 @@ export const id = {
       removeItem: "Hapus item",
       discount: "Diskon",
       optional: "(opsional)",
+      discountPresets: "Pilihan diskon cepat",
       discountType: "Jenis diskon",
       discountPercent: "Diskon persen",
       discountAmount: "Diskon nominal",
+      summary: "Ringkasan",
+      itemCount: "Jumlah item",
+      itemCountValue: "{count, plural, other {# item}}",
+      none: "Tidak ada",
+      finalTotal: "Total akhir",
       discountWithPercent: "Diskon {value}%",
       subtotal: "Subtotal",
       total: "Total",
@@ -302,9 +322,7 @@ export const id = {
       matchHint: "Cocokkan setiap item dengan struk sebelum menyimpan.",
       title: "Cek hasil scan",
       description:
-        "AI sudah membaca {count, plural, other {# item}} dari struk kamu.",
-      savedNotice:
-        "<strong>Transaksi sudah tersimpan.</strong> Perubahan di sini akan memperbarui transaksi tersebut, bukan membuat yang baru.",
+        "AI sudah membaca dan menyimpan {count, plural, other {# item}} dari struk kamu. Ubah kalau ada yang salah.",
       category: "Kategori",
       pickedByAi: "dipilih AI",
       doneWithoutChanges: "Selesai tanpa perubahan",
@@ -456,11 +474,6 @@ export const id = {
       failed: "Gagal menyimpan. Coba lagi.",
       optional: "opsional",
     },
-    tabs: {
-      label: "Bagian rencana",
-      income: "Pemasukan",
-      allocation: "Alokasi",
-    },
     verdict: {
       safe: "Aman",
       warning: "Waspada",
@@ -591,9 +604,10 @@ export const id = {
       overdue: "Telat {count, plural, other {# hari}} ({date})",
       paidOn: "Dibayar {date}",
       paid: "Lunas",
-      pay: "Sudah bayar",
-      paying: "Menyimpan…",
-      payLabel: "Tandai {name} sudah dibayar",
+      pay: "Catat bayar",
+      payLabel: "Catat pembayaran {name}",
+      costMore: "+{amount} dari rencana {plan}",
+      costLess: "−{amount} dari rencana {plan}",
       debts: {
         detail: "Detail",
         facts: {
@@ -662,7 +676,36 @@ export const id = {
       cancel: "Batal",
       failed: "Gagal menyimpan. Coba lagi.",
     },
+    shortfall: {
+      title: "Uangmu kurang {amount} sampai gajian",
+      body: "Belanja di Dompet sudah melewati uang sisa di rencana. Pilih cara menutupnya, tidak ada yang dipindah otomatis.",
+      fromSavings: "Ambil dari tabungan",
+      wishlist: "Tunda wishlist",
+      tighten: "Saya akan berhemat",
+      withdraw: {
+        title: "Ambil dari tabungan",
+        description:
+          "Uangmu kurang {amount}. Pilih tabungan yang dipakai untuk menutupnya.",
+        fund: "Dari tabungan",
+        amount: "Jumlah yang diambil",
+        tooMuch: "Isi tabungan ini cuma {amount}.",
+        covers: "Kekurangannya tertutup. Sisa tabungan ini {left}.",
+        partly: "Masih kurang {gap} setelah ini.",
+      },
+    },
     map: {
+      actual: {
+        title: "Kenyataannya di Dompet",
+        bills: "Tagihan & utang",
+        paidOf: "{paid} dari {total}",
+        billsOnPlan: "Sesuai rencana",
+        billsOver: "Lebih {amount} dari rencana, diambil dari uang sisa",
+        billsUnder: "Hemat {amount} dari rencana",
+        dayToDay: "Uang sisa",
+        spentOf: "{spent} dari {total}",
+        left: "Sisa {amount} · jatah hari ini {daily}",
+        ranOut: "Lebih {amount} dari uang sisa",
+      },
       title: "Alokasi uang",
       summary: "{percent, number}% dari {income} pemasukan sudah punya tujuan",
       stages: {
@@ -679,7 +722,7 @@ export const id = {
         wishlist: "untuk wishlist",
       },
       see: {
-        bills: "Lihat tagihan & utang",
+        bills: "Lihat di Dompet",
         savings: "Lihat tabungan",
         wishlist: "Lihat wishlist",
       },

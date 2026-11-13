@@ -1,26 +1,13 @@
 import { useLocale, useTranslations } from "use-intl";
 
-import { PlanTabs } from "@/features/plan/components/plan-tabs";
-import {
-  formatShortDate,
-  paydayParts,
-  type PlanTab,
-} from "@/features/plan/utils";
+import { formatShortDate, paydayParts } from "@/features/plan/utils";
 import type { PlanResponse } from "@/types/api";
 
 /**
  * Rencana's header, one row: the page title over the pay cycle it covers and,
  * on the right, the next payday as a date badge.
  */
-export function PlanHeader({
-  tab,
-  onTabChange,
-  plan,
-}: {
-  tab: PlanTab;
-  onTabChange: (tab: PlanTab) => void;
-  plan: PlanResponse | undefined;
-}) {
+export function PlanHeader({ plan }: { plan: PlanResponse | undefined }) {
   const t = useTranslations("plan");
   const locale = useLocale();
   const payday = plan ? paydayParts(plan.next_payday, locale) : null;
@@ -45,9 +32,6 @@ export function PlanHeader({
           />
         )}
       </div>
-
-      <span aria-hidden="true" className="hidden h-8 w-px bg-border sm:block" />
-      <PlanTabs tab={tab} onTabChange={onTabChange} plan={plan} />
 
       <div
         className="flex items-center gap-4 lg:ml-auto"

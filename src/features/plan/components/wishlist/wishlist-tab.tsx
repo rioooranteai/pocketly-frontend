@@ -53,7 +53,7 @@ export function WishlistTab({ id, plan }: { id: string; plan: PlanResponse }) {
               key={item.id}
               item={item}
               recheckDate={recheckDate}
-              free={Math.max(0, plan.allocation.free)}
+              free={Math.max(0, plan.allocation.remaining)}
               dailyLimit={plan.allocation.daily_limit}
               daysToPayday={plan.days_to_payday}
             />

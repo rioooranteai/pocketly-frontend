@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowDown } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { PlanActual } from "@/features/plan/components/targets/plan-actual";
 import { WhyButton } from "@/features/plan/components/why-button";
 import { shareOf } from "@/features/plan/utils";
+import { ROUTES } from "@/lib/constants";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanAllocation } from "@/types/api";
 
@@ -17,6 +20,9 @@ const TOP = 34;
 const GAP = 22;
 
 type StageKey = "income" | "bills" | "savings" | "wishlist";
+
+/** Dompet's bills tab. */
+const BILLS_HREF = `${ROUTES.TRANSACTIONS.LIST}?tab=bills`;
 
 /**
  * "Alokasi uang" as a funnel, step by step: the income, what is left
@@ -33,12 +39,13 @@ export function MoneyMap({
 }: {
   allocation: PlanAllocation;
   /** Ids of the sections below, for the columns to jump to. */
-  sections: { bills: string; savings: string; wishlist: string };
+  sections: { savings: string; wishlist: string };
   /** What the wishlist would cost if everything on it were bought. */
   wishlistTotal: number;
   daysToPayday: number;
 }) {
   const t = useTranslations("plan.map");
+  const router = useRouter();
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
   // The money left after savings is what the daily limit comes from, so
@@ -55,8 +62,9 @@ export function MoneyMap({
     { key: "wishlist", left: free - wishlist, took: wishlist },
   ];
   const last = stages.length - 1;
+  // Bills live in Dompet, where they are paid: that column opens it.
   const targetOf: Partial<Record<StageKey, string>> = {
-    bills: sections.bills,
+    bills: BILLS_HREF,
     savings: sections.savings,
     wishlist: sections.wishlist,
   };
@@ -90,6 +98,7 @@ export function MoneyMap({
   function jump(key: StageKey) {
     const id = targetOf[key];
     if (!id) return;
+    if (id === BILLS_HREF) return router.push(BILLS_HREF);
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -306,6 +315,8 @@ export function MoneyMap({
           })}
         </svg>
       </div>
+
+      <PlanActual allocation={a} />
     </section>
   );
 }

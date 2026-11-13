@@ -1,50 +1,57 @@
+"use client";
+
 import { useRef, type KeyboardEvent } from "react";
-import { useTranslations } from "use-intl";
 
-import { PLAN_TABS, type PlanTab } from "@/features/plan/utils";
 import { cn } from "@/lib/utils";
-import type { PlanResponse } from "@/types/api";
 
-/** How many entries the income tab holds — a small count badge. */
-function countOf(tab: PlanTab, plan: PlanResponse): number | null {
-  return tab === "income" ? plan.income.entries.length : null;
+export interface PageTab<T extends string> {
+  id: T;
+  label: string;
+  /** A small count badge; omitted when there is nothing to count. */
+  count?: number;
 }
 
 /**
- * The tabs as a pill row (WAI-ARIA tabs: arrow keys move between
- * them, only the open one is in the Tab order).
+ * A page's tabs as a pill row (WAI-ARIA tabs: arrow keys move between
+ * them, only the open one is in the Tab order). The panel they control
+ * carries `id={panelId}` and `aria-labelledby={`${idPrefix}-${value}`}`.
  */
-export function PlanTabs({
-  tab,
-  onTabChange,
-  plan,
+export function PageTabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  label,
+  idPrefix,
+  panelId,
 }: {
-  tab: PlanTab;
-  onTabChange: (tab: PlanTab) => void;
-  plan: PlanResponse | undefined;
+  tabs: PageTab<T>[];
+  value: T;
+  onChange: (tab: T) => void;
+  /** What the tabs are, for screen readers. */
+  label: string;
+  idPrefix: string;
+  panelId: string;
 }) {
-  const t = useTranslations("plan.tabs");
-  const refs = useRef<Partial<Record<PlanTab, HTMLButtonElement | null>>>({});
+  const refs = useRef<Partial<Record<T, HTMLButtonElement | null>>>({});
 
   function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (step === 0) return;
     e.preventDefault();
-    const index = PLAN_TABS.indexOf(tab);
-    const next =
-      PLAN_TABS[(index + step + PLAN_TABS.length) % PLAN_TABS.length];
-    onTabChange(next);
+    const index = tabs.findIndex((tab) => tab.id === value);
+    const next = tabs[(index + step + tabs.length) % tabs.length].id;
+    onChange(next);
     refs.current[next]?.focus();
   }
 
   return (
     <div
       role="tablist"
-      aria-label={t("label")}
+      aria-label={label}
       className="flex max-w-full gap-2 overflow-x-auto scrollbar-none"
     >
-      {PLAN_TABS.map((id) => {
-        const selected = id === tab;
+      {tabs.map(({ id, label: tabLabel, count }) => {
+        const selected = id === value;
         return (
           <button
             key={id}
@@ -53,11 +60,11 @@ export function PlanTabs({
             }}
             type="button"
             role="tab"
-            id={`plan-tab-${id}`}
+            id={`${idPrefix}-${id}`}
             aria-selected={selected}
-            aria-controls="plan-panel"
+            aria-controls={panelId}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onTabChange(id)}
+            onClick={() => onChange(id)}
             onKeyDown={onKeyDown}
             className={cn(
               "flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors",
@@ -67,8 +74,8 @@ export function PlanTabs({
                 : "border border-border bg-card text-foreground hover:bg-muted"
             )}
           >
-            {t(id)}
-            {plan && countOf(id, plan) !== null && (
+            {tabLabel}
+            {count !== undefined && (
               <span
                 className={cn(
                   "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums",
@@ -77,7 +84,7 @@ export function PlanTabs({
                     : "bg-muted text-muted-foreground"
                 )}
               >
-                {countOf(id, plan)}
+                {count}
               </span>
             )}
           </button>

@@ -1,5 +1,4 @@
 import { toRfc3339 } from "@/lib/utils";
-import { buildBillsMock } from "@/mocks/bills";
 import { buildPlanMock } from "@/mocks/plan";
 import type {
   FinancialStatus,
@@ -8,10 +7,11 @@ import type {
 } from "@/types/api";
 
 /**
- * Dummy "saldo seharusnya" for Beranda, from the same data every other
- * page uses: income received this cycle, minus bills already paid, minus
- * what went to savings, minus spending logged since the cycle began. The
- * last check lives in memory until reload.
+ * Dummy "saldo seharusnya" for Beranda, from real money only: income
+ * received this cycle, minus what went to savings, minus everything
+ * logged in Dompet since the cycle began (bill payments included —
+ * the bills in Rencana are only the plan). The last check lives in
+ * memory until reload.
  */
 
 let lastCheck: HomeBalance["last_check"] = null;
@@ -28,14 +28,10 @@ export function expectedBalance(
   const plan = buildPlanMock(status, now);
   const [year, month, day] = plan.cycle_start.split("-").map(Number);
   const cycleStart = new Date(year, month - 1, day);
-  const billsPaid = buildBillsMock(now)
-    .bills.filter((bill) => bill.paid_on !== null)
-    .reduce((sum, bill) => sum + bill.amount, 0);
-  // Bill payments are in `billsPaid` already, so they are skipped here.
   const spent = transactions
-    .filter((tx) => !tx.bill_id && new Date(tx.date) >= cycleStart)
+    .filter((tx) => new Date(tx.date) >= cycleStart)
     .reduce((sum, tx) => sum + tx.total_amount, 0);
-  return plan.allocation.income - billsPaid - plan.allocation.savings - spent;
+  return plan.allocation.income - plan.allocation.savings - spent;
 }
 
 export function buildBalanceMock(

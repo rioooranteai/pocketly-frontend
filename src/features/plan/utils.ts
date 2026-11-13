@@ -1,29 +1,6 @@
 import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import type { PlanTarget } from "@/types/api";
 
-/**
- * The two tabs, in page order: what comes in, and where it goes (bills,
- * savings and the wishlist — the steps of the money map).
- */
-export const PLAN_TABS = ["income", "allocation"] as const;
-export type PlanTab = (typeof PLAN_TABS)[number];
-
-/** The tab a page opens on. */
-export const DEFAULT_PLAN_TAB: PlanTab = "income";
-
-/** Tabs that were merged into Alokasi, so old links still land there. */
-const MERGED_INTO_ALLOCATION = ["bills", "targets"];
-
-/** `?tab=` from the URL; anything unknown falls back to the default. */
-export function parsePlanTab(value: string | null): PlanTab {
-  if (value !== null && MERGED_INTO_ALLOCATION.includes(value)) {
-    return "allocation";
-  }
-  return PLAN_TABS.includes(value as PlanTab)
-    ? (value as PlanTab)
-    : DEFAULT_PLAN_TAB;
-}
-
 /** `part` as a whole percent of `total`; 0 when there is no total. */
 export function shareOf(part: number, total: number): number {
   if (!Number.isFinite(part) || !Number.isFinite(total) || total <= 0) {

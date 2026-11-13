@@ -71,6 +71,11 @@ export const planApi = {
     return apiClient.post<PlanTarget>(`/plan/targets/${id}/deposits`, data);
   },
 
+  /** Takes money back out of a fund to cover a shortfall (proposed). */
+  withdraw(id: string, data: CreatePlanDepositRequest) {
+    return apiClient.post<PlanTarget>(`/plan/targets/${id}/withdrawals`, data);
+  },
+
   /** Puts something on the wishlist by hand (proposed endpoint, mock only). */
   addWish(data: CreatePlanWishlistRequest) {
     return apiClient.post<PlanWishlistItem>("/plan/wishlist", data);

@@ -1,3 +1,5 @@
+import type { Category } from "@/types/api";
+
 /**
  * Form-side shapes for the transaction editor. Kept as strings because
  * that's what the inputs hold; `toTransactionPayload` converts them to
@@ -26,6 +28,10 @@ export interface DiscountValue {
 
 export interface TransactionFieldsValue {
   description: string;
+  /** "" = not picked yet; left out of the payload so the server picks. */
+  category?: Category | "";
+  /** The bill in Rencana this pays; "" or missing = day-to-day spending. */
+  billId?: string;
   date: string; // yyyy-mm-dd
   items: ItemRow[];
   discount: DiscountValue;

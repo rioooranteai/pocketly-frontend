@@ -203,6 +203,11 @@ export const TEMPLATES: ReceiptTemplate[] = [
   },
 ];
 
+/** Days of the current pay cycle so far, in the dummy story (payday is 27 days out). */
+const CYCLE_DAYS = 7;
+/** The most an everyday purchase in this cycle costs. */
+const EVERYDAY_MAX = 60_000;
+
 /** mulberry32 — tiny deterministic PRNG. */
 function createRandom(seed: number) {
   let state = seed;
@@ -249,7 +254,17 @@ export function createSeedTransactions(
   now: Date = new Date()
 ): TransactionResponse[] {
   const random = createRandom(20260924);
-  const pick = () => TEMPLATES[Math.floor(random() * TEMPLATES.length)];
+  const pick = (from: ReceiptTemplate[]) =>
+    from[Math.floor(random() * from.length)];
+  // This pay cycle (the last week) is everyday spending only, so it stays
+  // inside the plan's daily limit — Rencana's story is "on track".
+  const everyday = TEMPLATES.filter(
+    (template) =>
+      template.items.reduce(
+        (sum, [, quantity, price]) => sum + quantity * price,
+        0
+      ) <= EVERYDAY_MAX
+  );
   const transactions: TransactionResponse[] = [];
 
   for (let daysAgo = 0; daysAgo < 90; daysAgo += 1) {
@@ -263,7 +278,12 @@ export function createSeedTransactions(
       date.setHours(7 + Math.floor(random() * 14), Math.floor(random() * 60));
       // Never in the future relative to "now".
       if (date > now) date.setTime(now.getTime() - (i + 1) * 20 * 60_000);
-      transactions.push(buildTransaction(pick(), date));
+      transactions.push(
+        buildTransaction(
+          pick(daysAgo < CYCLE_DAYS ? everyday : TEMPLATES),
+          date
+        )
+      );
     }
   }
 
@@ -272,7 +292,7 @@ export function createSeedTransactions(
     const date = new Date(
       now.getFullYear(),
       now.getMonth(),
-      now.getDate() - (i + 2),
+      now.getDate() - (i + CYCLE_DAYS + 1),
       12
     );
     transactions.push(buildTransaction(template, date));

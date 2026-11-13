@@ -33,7 +33,7 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
       label={t("label", { count: wishlist.total })}
       action={
         <Link
-          href={`${ROUTES.PLAN}?tab=allocation#plan-wishlist`}
+          href={`${ROUTES.PLAN}#plan-wishlist`}
           className="shrink-0 rounded-full bg-white/45 px-3 py-1.5 text-xs font-semibold hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("viewAll")}

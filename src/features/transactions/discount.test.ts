@@ -70,6 +70,7 @@ describe("applyDiscount", () => {
 describe("discount validation", () => {
   const base = {
     description: "Kopi",
+    category: "food",
     date: "2026-09-20",
     items: [createItemRow({ name: "Kopi", quantity: "1", price: "20000" })],
   };

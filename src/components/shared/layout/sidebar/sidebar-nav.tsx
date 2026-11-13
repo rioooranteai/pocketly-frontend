@@ -1,19 +1,20 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "use-intl";
-import { ArrowRightLeft, House, Target } from "lucide-react";
+import { House, Target, WalletCards } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import { SidebarNavItem } from "@/components/shared/layout/sidebar/sidebar-nav-item";
 
-// At most four destinations. Arus Kas reuses the transaction list until
-// it has its own page.
+// At most four destinations. Dompet holds the real money (purchases,
+// income, bills); Rencana the planning. Dompet is still served at
+// /transactions.
 const NAV_ITEMS = [
   { labelKey: "home", href: ROUTES.DASHBOARD, icon: House },
   {
-    labelKey: "cashFlow",
+    labelKey: "wallet",
     href: ROUTES.TRANSACTIONS.LIST,
-    icon: ArrowRightLeft,
+    icon: WalletCards,
   },
   { labelKey: "plan", href: ROUTES.PLAN, icon: Target },
 ] as const;

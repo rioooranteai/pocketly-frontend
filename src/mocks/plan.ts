@@ -9,6 +9,7 @@ import type {
   PlanResponse,
   PlanTarget,
   PlanWishlistItem,
+  TransactionResponse,
 } from "@/types/api";
 
 /**
@@ -74,6 +75,11 @@ const deposits = new Map<string, number>();
  * saved but, being last cycle's money, takes nothing from this one.
  */
 const carried = new Map<string, number>();
+/**
+ * Money taken back out of a fund to cover a shortfall: it leaves the fund
+ * and joins this cycle's cash.
+ */
+const withdrawals = new Map<string, number>();
 /** Whether the cycle that just ended has been closed. */
 let cycleClosed = false;
 /** Leftover kept as money for this cycle instead of going to a fund. */
@@ -98,6 +104,7 @@ export function resetPlanMock() {
   addedWishes.length = 0;
   removedWishes.clear();
   carried.clear();
+  withdrawals.clear();
   cycleClosed = false;
   leftoverKept = 0;
 }
@@ -142,6 +149,20 @@ export function depositPlanTargetMock(
 ): PlanTarget | null {
   if (!buildTargets("safe", new Date()).some((t) => t.id === id)) return null;
   deposits.set(id, (deposits.get(id) ?? 0) + amount);
+  return buildTargets("safe", new Date()).find((t) => t.id === id)!;
+}
+
+/**
+ * Takes money out of a fund to cover a shortfall; null when there is no
+ * such fund or it holds less than `amount`.
+ */
+export function withdrawPlanTargetMock(
+  id: string,
+  amount: number
+): PlanTarget | null {
+  const fund = buildTargets("safe", new Date()).find((t) => t.id === id);
+  if (!fund || amount > fund.saved) return null;
+  withdrawals.set(id, (withdrawals.get(id) ?? 0) + amount);
   return buildTargets("safe", new Date()).find((t) => t.id === id)!;
 }
 
@@ -309,7 +330,8 @@ function target(now: Date, stored: StoredTarget): PlanTarget {
   const saved =
     stored.saved +
     (deposits.get(stored.id) ?? 0) +
-    (carried.get(stored.id) ?? 0);
+    (carried.get(stored.id) ?? 0) -
+    (withdrawals.get(stored.id) ?? 0);
   const remaining = Math.max(0, stored.goal - saved);
   const monthsLeft =
     stored.monthly_deposit > 0
@@ -416,7 +438,9 @@ export function buildPlanMock(
   status: FinancialStatus = "safe",
   now: Date = new Date(),
   /** Dummy only: show the payday "close last cycle" step. */
-  closing = false
+  closing = false,
+  /** Dompet: what really went out, against the plan. */
+  transactions: TransactionResponse[] = []
 ): PlanResponse {
   const nextPayday = addDays(now, DAYS_TO_PAYDAY);
   const cycleStart = new Date(
@@ -436,10 +460,43 @@ export function buildPlanMock(
     targets.reduce((sum, t) => sum + t.monthly_deposit, 0) + manual;
   // Only income already received counts; what is still on its way is
   // shown apart and joins the daily limit when it lands.
+  const withdrawn = [...withdrawals.values()].reduce((sum, w) => sum + w, 0);
   const received = income.entries
     .filter((entry) => entry.received)
-    .reduce((sum, entry) => sum + entry.amount, leftoverKept);
+    .reduce((sum, entry) => sum + entry.amount, leftoverKept + withdrawn);
   const free = received - bills - savings;
+
+  // What really happened, from Dompet. A payment tied to a bill is
+  // the bill's; everything else this cycle is day-to-day spending.
+  const today = toDateInputValue(now);
+  const thisCycle = transactions.filter(
+    (tx) => toDateInputValue(new Date(tx.date)) >= toDateInputValue(cycleStart)
+  );
+  const dayToDay = thisCycle.filter((tx) => !tx.bill_id);
+  const spent = dayToDay.reduce((sum, tx) => sum + tx.total_amount, 0);
+  const spentBeforeToday = dayToDay
+    .filter((tx) => toDateInputValue(new Date(tx.date)) < today)
+    .reduce((sum, tx) => sum + tx.total_amount, 0);
+  const paidBills = buildBillsMock(now).bills.filter(
+    (bill) => bill.paid_on !== null
+  );
+  const billsPaid = paidBills.reduce(
+    (sum, bill) => sum + (bill.paid_amount ?? bill.amount),
+    0
+  );
+  const billsPaidPlanned = paidBills.reduce(
+    (sum, bill) => sum + bill.amount,
+    0
+  );
+  // A bill that cost more than planned comes out of the day-to-day.
+  const billsOver = billsPaid - billsPaidPlanned;
+  const remaining = free - spent - billsOver;
+  // Re-worked every day: what is left from before today, spread over the
+  // days still to go (today included), so today's figure holds all day.
+  const dailyLimit = Math.max(
+    0,
+    Math.floor((free - spentBeforeToday - billsOver) / DAYS_TO_PAYDAY)
+  );
   const wishlistItems = buildWishlist(now, free);
 
   return {
@@ -455,8 +512,13 @@ export function buildPlanMock(
       bills,
       savings,
       free,
-      daily_limit: Math.max(0, Math.floor(free / DAYS_TO_PAYDAY)),
-      status,
+      spent,
+      bills_paid: billsPaid,
+      bills_paid_planned: billsPaidPlanned,
+      remaining,
+      daily_limit: dailyLimit,
+      // Money that ran out is a stop, whatever the plan looked like.
+      status: remaining < 0 ? "stop" : status,
     },
     targets,
     wishlist: {

@@ -8,13 +8,13 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "use-intl";
 
-import { Button } from "@/components/ui/button";
 import { daysUntil, toLocalDate } from "@/features/plan/bills-utils";
 import { DebtDetail } from "@/features/plan/components/bills/debt-detail";
-import { usePayBill } from "@/features/plan/hooks/use-bills";
 import { ringDashArray, shareOf } from "@/features/plan/utils";
+import { ROUTES } from "@/lib/constants";
 import { INTL_LOCALE } from "@/lib/i18n/config";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { Bill, BillKind, Debt } from "@/types/api";
@@ -31,13 +31,18 @@ const KIND_ICON: Record<BillKind, LucideIcon> = {
  * One bill. A bill that pays down a debt wears a ring around its icon for
  * how much of the debt is paid off, and one line with what is left, the
  * loan's details behind "Detail" — so a debt is listed only once. Late
- * bills get a red date and a light red wash; the button stays the same.
+ * bills get a red date and a light red wash.
+ *
+ * Rencana is the plan: a bill turns paid only when its payment is logged
+ * in Dompet, so "Catat bayar" opens that entry for this bill. A paid
+ * bill shows what it really cost when that differs from the plan.
  */
 export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
   const t = useTranslations("plan.bills");
   const locale = useLocale();
-  const pay = usePayBill();
   const paid = bill.paid_on !== null;
+  const paidAmount = paid ? bill.paid_amount : null;
+  const diff = paidAmount !== null ? paidAmount - bill.amount : 0;
   const days = daysUntil(bill.due_date);
   const late = !paid && days < 0;
   const Icon = paid ? Check : KIND_ICON[bill.kind];
@@ -154,13 +159,29 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
       </p>
 
       <div className="flex flex-col items-end gap-1.5 lg:contents">
-        <span
-          className={cn(
-            "text-[15px] font-semibold tabular-nums lg:text-right",
-            paid && "text-muted-foreground"
+        <span className="flex flex-col items-end lg:items-end">
+          <span
+            className={cn(
+              "text-[15px] font-semibold tabular-nums",
+              paid && "text-muted-foreground"
+            )}
+          >
+            {money(paidAmount ?? bill.amount)}
+          </span>
+          {/* Paid at a different amount: what was planned, and by how much. */}
+          {diff !== 0 && (
+            <span
+              className={cn(
+                "text-[11px] tabular-nums",
+                diff > 0 ? "text-status-stop-strong" : "text-status-safe-strong"
+              )}
+            >
+              {t(diff > 0 ? "costMore" : "costLess", {
+                amount: money(Math.abs(diff)),
+                plan: money(bill.amount),
+              })}
+            </span>
           )}
-        >
-          {money(bill.amount)}
         </span>
         <div className="flex lg:justify-end">
           {paid ? (
@@ -168,15 +189,13 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
               {t("paid")}
             </span>
           ) : (
-            <Button
-              variant="outline"
-              disabled={pay.isPending}
-              onClick={() => pay.mutate(bill.id)}
+            <Link
+              href={`${ROUTES.TRANSACTIONS.LIST}?add=manual&bill=${encodeURIComponent(bill.id)}`}
               aria-label={t("payLabel", { name: bill.name })}
-              className="h-11 rounded-full px-4 text-xs font-semibold sm:h-9"
+              className="inline-flex h-11 items-center rounded-full border border-border px-4 text-xs font-semibold transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9"
             >
-              {pay.isPending ? t("paying") : t("pay")}
-            </Button>
+              {t("pay")}
+            </Link>
           )}
         </div>
       </div>

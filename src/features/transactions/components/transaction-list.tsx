@@ -155,14 +155,8 @@ function TransactionRow({
           {tx.description}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {tx.bill_id ? (
-            t("billPayment")
-          ) : (
-            <>
-              {categoryLabel(tx.category)} ·{" "}
-              {t("itemCount", { count: tx.items.length })}
-            </>
-          )}
+          {categoryLabel(tx.category)} ·{" "}
+          {t("itemCount", { count: tx.items.length })}
         </p>
       </div>
       <span className="text-[15px] font-semibold tabular-nums text-foreground">

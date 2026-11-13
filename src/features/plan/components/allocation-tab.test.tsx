@@ -2,9 +2,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setupServer } from "msw/node";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { AllocationTab } from "@/features/plan/components/allocation-tab";
+import { BillsSection } from "@/features/plan/components/bills/bills-section";
 import { configureApiClient } from "@/lib/api-client";
 import { renderWithIntl } from "@/lib/i18n/testing";
 import { resetBillsMock } from "@/mocks/bills";
@@ -13,7 +22,10 @@ import { buildPlanMock, resetPlanMock } from "@/mocks/plan";
 import { apiClientSession } from "@/stores/api-client-session";
 import { useAuthStore } from "@/stores/auth";
 
-// Alokasi against the dummy API: the money map, then the bills it starts with.
+// The money map's bills column opens Dompet through the router.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+// Rencana and the bills (shown in Dompet) against the dummy API.
 const server = setupServer(...handlers);
 configureApiClient(apiClientSession);
 
@@ -25,32 +37,38 @@ beforeEach(() => {
   useAuthStore.setState({ token: "mock-token", user: null });
 });
 
-function renderTab() {
+function render(ui: React.ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return renderWithIntl(
-    <QueryClientProvider client={client}>
-      <AllocationTab plan={buildPlanMock("safe")} />
-    </QueryClientProvider>
+    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
   );
 }
 
-describe("AllocationTab", () => {
-  it("reads like the money map: map, bills, savings, wishlist", async () => {
-    renderTab();
-    await screen.findByRole("heading", { name: "Tagihan & utang" });
+const renderTab = () => {
+  const plan = buildPlanMock("safe");
+  return render(
+    <BillsSection
+      id="bills"
+      allocation={plan.allocation}
+      daysToPayday={plan.days_to_payday}
+    />
+  );
+};
+
+describe("Rencana", () => {
+  it("is planning only: the map, savings and the wishlist", () => {
+    render(<AllocationTab plan={buildPlanMock("safe")} />);
     const headings = screen
       .getAllByRole("heading", { level: 2 })
       .map((h) => h.textContent);
-    expect(headings).toEqual([
-      "Alokasi uang",
-      "Tagihan & utang",
-      "Tabungan",
-      "Wishlist",
-    ]);
+    expect(headings).toEqual(["Alokasi uang", "Tabungan", "Wishlist"]);
   });
+});
 
+// Bills now live in Dompet, against the same dummy API.
+describe("BillsSection", () => {
   it("lists what is still to pay, the paid ones folded away", async () => {
     const user = userEvent.setup();
     renderTab();
@@ -87,16 +105,14 @@ describe("AllocationTab", () => {
     expect(screen.getByText(/kena denda 5%/)).toBeInTheDocument();
   });
 
-  it("marks a bill paid", async () => {
-    const user = userEvent.setup();
+  it("sends a bill's payment to Dompet instead of ticking it here", async () => {
     renderTab();
-    await user.click(
-      await screen.findByRole("button", {
-        name: "Tandai Sewa kos sudah dibayar",
-      })
+    const link = await screen.findByRole("link", {
+      name: "Catat pembayaran Sewa kos",
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/transactions?add=manual&bill=bill-rent"
     );
-    expect(
-      await screen.findByRole("button", { name: "Sudah dibayar (3)" })
-    ).toBeInTheDocument();
   });
 });

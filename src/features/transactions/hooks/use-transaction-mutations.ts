@@ -1,17 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { transactionsApi } from "@/features/transactions/api";
-import { transactionKeys } from "@/features/transactions/query-keys";
 import { ApiError } from "@/lib/api-client";
 import type {
   CreateTransactionRequest,
   UpdateTransactionRequest,
 } from "@/types/api";
 
-/** Every write can change totals, lists and details — refresh them all. */
+/**
+ * Every write is real money moving: it changes the lists here, and also
+ * Rencana (what is really left, a bill paid) and Beranda's daily limit —
+ * so refresh everything.
+ */
 function useInvalidateTransactions() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: transactionKeys.all });
+  return () => queryClient.invalidateQueries();
 }
 
 /**

@@ -131,7 +131,7 @@ function LogStep({
           hint={t("manualHint")}
         />
         <LogOption
-          href={`${ROUTES.PLAN}?tab=income&add=income`}
+          href={`${ROUTES.TRANSACTIONS.LIST}?tab=income&add=income`}
           preview={<IncomePreview />}
           title={t("income")}
           hint={t("incomeHint")}

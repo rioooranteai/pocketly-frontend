@@ -50,7 +50,8 @@ export function TargetsTab({ id, plan }: { id: string; plan: PlanResponse }) {
               key={target.id}
               target={target}
               cash={{
-                free: Math.max(0, plan.allocation.free),
+                // Only money really still there: the plan minus what Dompet spent.
+                free: Math.max(0, plan.allocation.remaining),
                 dailyLimit: plan.allocation.daily_limit,
                 daysToPayday: plan.days_to_payday,
               }}

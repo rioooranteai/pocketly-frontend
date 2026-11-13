@@ -6,24 +6,22 @@ import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
-import { IncomeTab } from "@/features/plan/components/income/income-tab";
 import { CycleCloseBanner } from "@/features/plan/components/cycle-close";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
 import { AllocationTab } from "@/features/plan/components/allocation-tab";
 import { usePlan } from "@/features/plan/hooks/use-plan";
-import { usePlanTab } from "@/features/plan/hooks/use-plan-tab";
 import { ROUTES } from "@/lib/constants";
 
 /**
- * Rencana: where the money is decided before it is spent. Two tabs —
- * what comes in, and where it goes (bills, savings, the wishlist, in the
- * money map's order).
+ * Rencana: planning only — where the money is meant to go before it is
+ * spent: the allocation, savings and the wishlist. The real money (what
+ * came in, what went out, the bills to pay) is in Dompet; the plan is
+ * measured against it.
  */
 export function PlanView() {
   const { data, isLoading, isError, refetch } = usePlan();
-  const { tab, setTab } = usePlanTab();
   const t = useTranslations("plan");
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -47,22 +45,18 @@ export function PlanView() {
         searchPlaceholder={t("searchPlaceholder")}
         onSubmit={openSearch}
       />
-      <PlanHeader tab={tab} onTabChange={setTab} plan={data} />
+      <PlanHeader plan={data} />
       {data?.cycle_close && (
         <CycleCloseBanner close={data.cycle_close} targets={data.targets} />
       )}
 
-      <div role="tabpanel" id="plan-panel" aria-labelledby={`plan-tab-${tab}`}>
-        {isError ? (
-          <PlanError onRetry={() => void refetch()} />
-        ) : isLoading || !data ? (
-          <PlanSkeleton />
-        ) : tab === "income" ? (
-          <IncomeTab plan={data} />
-        ) : (
-          <AllocationTab plan={data} />
-        )}
-      </div>
+      {isError ? (
+        <PlanError onRetry={() => void refetch()} />
+      ) : isLoading || !data ? (
+        <PlanSkeleton />
+      ) : (
+        <AllocationTab plan={data} />
+      )}
     </div>
   );
 }

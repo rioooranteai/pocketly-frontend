@@ -7,7 +7,6 @@ import {
   isTargetLate,
   monthFromNow,
   monthsUntil,
-  parsePlanTab,
   requiredMonthlyDeposit,
   ringDashArray,
   shareOf,
@@ -26,20 +25,6 @@ const target = (fields: Partial<PlanTarget>): PlanTarget => ({
   projected_month: "2029-01",
   months_covered: null,
   ...fields,
-});
-
-describe("parsePlanTab", () => {
-  it("accepts the two tabs and falls back to income", () => {
-    expect(parsePlanTab("income")).toBe("income");
-    expect(parsePlanTab("allocation")).toBe("allocation");
-    expect(parsePlanTab("wishlist")).toBe("income");
-    expect(parsePlanTab(null)).toBe("income");
-  });
-
-  it("sends the merged tabs' old links to Alokasi", () => {
-    expect(parsePlanTab("bills")).toBe("allocation");
-    expect(parsePlanTab("targets")).toBe("allocation");
-  });
 });
 
 describe("shareOf", () => {

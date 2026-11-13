@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "use-intl";
 
 import { DraftNotice } from "@/components/shared/feedback/draft-notice";
 import { clearDraft, useDraftField } from "@/stores/drafts";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import {
   Dialog,
@@ -121,7 +122,7 @@ function BillForm({
   const valid = name.trim() !== "" && value > 0 && due !== "";
   const money = (n: number) => formatCurrency(n, locale);
   const after = dailyLimitAfter(
-    Math.max(0, allocation.free),
+    Math.max(0, allocation.remaining),
     value,
     daysToPayday
   );
@@ -181,12 +182,11 @@ function BillForm({
           <label htmlFor={ids.due} className={LABEL}>
             {t("due")}
           </label>
-          <input
+          <DatePicker
             id={ids.due}
-            type="date"
             value={due}
-            onChange={(e) => setDue(e.target.value)}
-            className={FIELD}
+            onChange={setDue}
+            className="mt-1.5"
           />
         </div>
         {debt && (

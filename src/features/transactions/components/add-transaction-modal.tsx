@@ -33,6 +33,8 @@ interface AddTransactionModalProps {
   /** Which step to open on; "choose" shows the manual/scan picker first. */
   startAt: AddTransactionStart;
   onClose: () => void;
+  /** Manual entry for this bill (from "Catat bayar" in Rencana). */
+  billId?: string;
 }
 
 /**
@@ -51,6 +53,7 @@ interface AddTransactionModalProps {
 export function AddTransactionModal({
   startAt,
   onClose,
+  billId,
 }: AddTransactionModalProps) {
   const [step, setStep] = useState<Step>(START_STEP[startAt]);
   const [scanResult, setScanResult] = useState<TransactionResponse | null>(
@@ -107,7 +110,9 @@ export function AddTransactionModal({
         // its picture.
         <DialogContent
           showClose
-          className="max-w-4xl p-0 md:flex md:flex-col md:overflow-hidden"
+          // Don't land focus (and its ring) on the receipt photo.
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="max-w-7xl p-0 outline-none md:flex md:h-[min(86vh,880px)] md:max-h-[86vh] md:flex-col md:overflow-hidden"
         >
           {scanResult && (
             <ScanReviewStep
@@ -131,7 +136,11 @@ export function AddTransactionModal({
             />
           )}
           {step === "manual" && (
-            <ManualEntryStep onBack={backToChoose} onSaved={close} />
+            <ManualEntryStep
+              onBack={backToChoose}
+              onSaved={close}
+              billId={billId}
+            />
           )}
           {step === "scan-upload" && (
             <ScanUploadStep

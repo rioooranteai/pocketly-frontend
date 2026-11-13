@@ -112,7 +112,7 @@ function WishForm({
   const valid = name.trim() !== "" && value > 0;
   const money = (n: number) => formatCurrency(n, locale);
   const after = dailyLimitAfter(
-    plan.allocation.free,
+    plan.allocation.remaining,
     value,
     plan.days_to_payday
   );

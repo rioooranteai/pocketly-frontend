@@ -65,7 +65,7 @@ function buildBills(now: Date): HomeBill[] {
 
 /**
  * The month's three biggest categories, summed from the same transactions
- * Arus Kas lists, so the two pages always agree.
+ * Dompet lists, so the two pages always agree.
  */
 export function topCategories(
   transactions: TransactionResponse[],
@@ -207,13 +207,23 @@ export function buildHomeMock(
   now: Date = new Date(),
   transactions: TransactionResponse[] = createSeedTransactions()
 ): HomeResponse {
-  const { allowance, health } = buildState(status, now);
+  // The same plan Rencana shows, measured against Dompet: its daily
+  // limit is re-worked from what is really left, and money that ran out
+  // turns the day to stop.
+  const plan = buildPlanMock(status, now, false, transactions);
+  const state = buildState(plan.allocation.status, now);
+  const allowance = {
+    ...state.allowance,
+    daily_limit: plan.allocation.daily_limit,
+  };
+  const { health } = state;
   // Summed from Rencana's savings funds: everything saved ÷ every goal.
-  const targets = buildPlanMock(status, now).targets;
+  const targets = plan.targets;
   const saved = targets.reduce((sum, t) => sum + t.saved, 0);
   const goal = targets.reduce((sum, t) => sum + t.goal, 0);
-  // Spent today, from the same transactions Arus Kas lists — bill
-  // payments left out, since bills come out before the daily limit.
+  // Spent today, from the same transactions Dompet lists. Payments
+  // tied to a bill are left out: bills are set aside in Rencana before
+  // the daily limit, so paying one doesn't eat into the day.
   const spentToday = transactions
     .filter((tx) => {
       const date = new Date(tx.date);

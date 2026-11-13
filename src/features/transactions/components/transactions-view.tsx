@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Camera, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
@@ -36,7 +36,11 @@ function getDayPart(date = new Date()) {
   return "night";
 }
 
-export function TransactionsView() {
+/**
+ * Dompet's "Pengeluaran" tab: every purchase logged. `tabs` is Dompet's
+ * tab row, set between the search bar and the list.
+ */
+export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
   const t = useTranslations("transactions");
   const locale = useLocale();
   const firstName =
@@ -60,15 +64,20 @@ export function TransactionsView() {
   // balance check links here to log what was missed.
   const searchParams = useSearchParams();
   const [addStart, setAddStart] = useState<AddTransactionStart | null>(null);
+  // `&bill=` (from "Catat bayar" in Rencana): log that bill's payment.
+  const [addBill, setAddBill] = useState<string | undefined>(undefined);
   useEffect(() => {
     const add = searchParams.get("add");
     if (add !== "scan" && add !== "manual") return;
     // Let the page settle first, then pop the form in — not a jump cut.
     // The param is dropped so a reload doesn't open it again.
+    const bill = searchParams.get("bill") ?? undefined;
     const timer = window.setTimeout(() => {
+      setAddBill(add === "manual" ? bill : undefined);
       setAddStart(add);
       const url = new URL(window.location.href);
       url.searchParams.delete("add");
+      url.searchParams.delete("bill");
       window.history.replaceState(null, "", url);
     }, 300);
     return () => window.clearTimeout(timer);
@@ -98,11 +107,17 @@ export function TransactionsView() {
         onSearchChange={setSearch}
         searchPlaceholder={t("searchPlaceholder")}
       />
+      {tabs}
 
       {/* Header, filters and list share one card.
           scroll-mt: paging lands just above the card, not flush against the edge. */}
       <div
         ref={listTopRef}
+        {...(tabs && {
+          role: "tabpanel",
+          id: "wallet-panel",
+          "aria-labelledby": "wallet-tab-expenses",
+        })}
         className="flex flex-1 scroll-mt-4 flex-col overflow-hidden rounded-[20px] bg-card"
       >
         <div className="flex items-center justify-between gap-4 px-4 pt-5 md:px-6">
@@ -180,7 +195,11 @@ export function TransactionsView() {
       {addStart && (
         <AddTransactionModal
           startAt={addStart}
-          onClose={() => setAddStart(null)}
+          billId={addBill}
+          onClose={() => {
+            setAddStart(null);
+            setAddBill(undefined);
+          }}
         />
       )}
     </div>

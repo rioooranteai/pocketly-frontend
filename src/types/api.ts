@@ -51,11 +51,22 @@ export interface TransactionItem {
 }
 
 /**
- * Body for POST /transactions and PUT /transactions/:id. `category`,
- * `total_amount` and `id` are computed by the server — never send them.
+ * Body for POST /transactions and PUT /transactions/:id. `total_amount`
+ * and `id` are computed by the server — never send them.
  */
 export interface CreateTransactionRequest {
   description: string;
+  /**
+   * PROPOSED. The category the user picked; when left out, the server
+   * picks one itself as before (AI for scans, keywords for manual).
+   */
+  category?: Category;
+  /**
+   * PROPOSED. The bill in Rencana this pays, picked by the user. The
+   * bill turns paid with this amount; a transaction without one is
+   * day-to-day spending.
+   */
+  bill_id?: string;
   /** Full RFC 3339 with time and offset; a bare date is rejected. */
   date: string;
   /** At least one; PUT replaces the whole list. */
@@ -73,11 +84,7 @@ export interface TransactionResponse {
   date: string;
   /** Items carry no id of their own. */
   items: TransactionItem[];
-  /**
-   * PROPOSED. Set when this is a bill payment made with "Sudah bayar" in
-   * Rencana. Bills are set aside before the daily limit, so these never
-   * count against it — and are never counted twice.
-   */
+  /** PROPOSED. The bill in Rencana this paid, if any. */
   bill_id?: string | null;
 }
 
@@ -262,7 +269,7 @@ export interface HomePattern {
   extra_until_payday: number;
   /** The daily limit if it keeps up: that extra spread over the days left. */
   daily_limit_after: number;
-  /** Word to search Arus Kas for, to list these purchases, e.g. "kopi". */
+  /** Word to search Dompet for, to list these purchases, e.g. "kopi". */
   query: string;
 }
 
@@ -426,6 +433,29 @@ export interface PlanAllocation {
   savings: number;
   /** What is left for the day-to-day; negative when over-committed. */
   free: number;
+  /**
+   * PROPOSED. Day-to-day spending logged in Dompet this cycle (every
+   * transaction not paying a bill).
+   */
+  spent: number;
+  /**
+   * PROPOSED. What the bills paid so far really cost, from Dompet — may
+   * differ from what was planned for them.
+   */
+  bills_paid: number;
+  /** PROPOSED. What the paid bills were planned at. */
+  bills_paid_planned: number;
+  /**
+   * PROPOSED. Really left for the day-to-day until payday: `free` minus
+   * `spent`, minus whatever the paid bills cost beyond their plan (plus
+   * what they came in under). Negative means the money ran out.
+   */
+  remaining: number;
+  /**
+   * Re-worked every day from what is really left: (`free` − spending
+   * before today − bills over plan) ÷ days to payday. Overspending
+   * yesterday lowers today; saving raises it.
+   */
   daily_limit: number;
   /** Same three bands as Beranda. */
   status: FinancialStatus;
@@ -564,6 +594,11 @@ export interface Bill {
   recurrence: BillRecurrence;
   /** When it was paid; null while unpaid. yyyy-mm-dd. */
   paid_on: string | null;
+  /**
+   * PROPOSED. What the payment logged in Dompet really came to; null
+   * while unpaid.
+   */
+  paid_amount: number | null;
   /** Installments and debts: this payment is `number` of `total`. */
   installment: { number: number; total: number } | null;
   /** The `Debt` this payment pays down, if any. */

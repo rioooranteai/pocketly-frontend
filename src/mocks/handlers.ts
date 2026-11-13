@@ -2,7 +2,12 @@ import { delay, http, HttpResponse } from "msw";
 
 import { API_BASE_URL, VALIDATION } from "@/lib/constants";
 import { toRfc3339 } from "@/lib/utils";
-import { addBillMock, buildBillsMock, payBillMock } from "@/mocks/bills";
+import {
+  addBillMock,
+  buildBillsMock,
+  payBillMock,
+  unpayBillMock,
+} from "@/mocks/bills";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { checkBalanceMock, expectedBalance } from "@/mocks/balance";
 import { buildHomeMock } from "@/mocks/home";
@@ -14,6 +19,7 @@ import {
   buildPlanMock,
   depositPlanTargetMock,
   removePlanIncomeMock,
+  withdrawPlanTargetMock,
   updatePlanIncomeMock,
 } from "@/mocks/plan";
 import { mockDb } from "@/mocks/db";
@@ -131,8 +137,9 @@ function fromRequest(
   return {
     id,
     description: body.description.trim(),
-    category: guessCategory(body),
+    category: body.category ?? guessCategory(body),
     date: body.date,
+    bill_id: body.bill_id ?? null,
     items,
     total_amount: items.reduce(
       (sum, item) => sum + item.quantity * item.price,
@@ -227,7 +234,7 @@ export const dataHandlers = [
     // `?close=1` previews the payday "close last cycle" step.
     const closing = new URL(request.url).searchParams.get("close") === "1";
     return HttpResponse.json({
-      data: buildPlanMock(status, new Date(), closing),
+      data: buildPlanMock(status, new Date(), closing, mockDb.list()),
     });
   }),
 
@@ -325,19 +332,9 @@ export const dataHandlers = [
     if (unauthorized) return unauthorized;
     const bill = payBillMock(String(params.id));
     if (!bill) return fail(404, "bill not found");
-    // The payment shows up in Arus Kas once, marked as a bill, so it is
-    // never logged again by hand and never counted against the daily limit.
-    if (!mockDb.list().some((tx) => tx.bill_id === bill.id)) {
-      mockDb.insert({
-        id: `tx-bill-${bill.id}`,
-        description: bill.name,
-        category: bill.category,
-        total_amount: bill.amount,
-        date: toRfc3339(new Date()),
-        items: [{ name: bill.name, quantity: 1, price: bill.amount }],
-        bill_id: bill.id,
-      });
-    }
+    // Rencana is the plan, Dompet is what really happened: ticking a
+    // bill off only moves the plan along. The real payment is logged in
+    // Dompet like any other spending.
     return HttpResponse.json({ message: "bill paid", data: bill });
   }),
 
@@ -367,6 +364,24 @@ export const dataHandlers = [
       { status: 201 }
     );
   }),
+
+  // Proposed: money taken back out of a fund to cover a shortfall.
+  http.post(
+    api("/plan/targets/:id/withdrawals"),
+    async ({ request, params }) => {
+      await delay(400);
+      const unauthorized = authError(request);
+      if (unauthorized) return unauthorized;
+      const body = (await request.json()) as CreatePlanDepositRequest;
+      if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
+      const target = withdrawPlanTargetMock(String(params.id), body.amount);
+      if (!target) return fail(400, "not enough in this fund");
+      return HttpResponse.json(
+        { message: "withdrawal added", data: target },
+        { status: 201 }
+      );
+    }
+  ),
 
   http.post(api("/plan/wishlist"), async ({ request }) => {
     await delay(400);
@@ -399,6 +414,20 @@ export const dataHandlers = [
     const invalid = validate(body);
     if (invalid) return fail(400, invalid);
     const tx = fromRequest(body, crypto.randomUUID());
+    // Paying a bill from Dompet ticks it off in Rencana, at what it
+    // really cost.
+    if (tx.bill_id) {
+      if (
+        !payBillMock(
+          tx.bill_id,
+          new Date(),
+          tx.total_amount,
+          tx.date.slice(0, 10)
+        )
+      ) {
+        return fail(400, "bill not found");
+      }
+    }
     return HttpResponse.json(
       { message: "Transaction created successfully", data: mockDb.insert(tx) },
       { status: 201 }
@@ -414,10 +443,23 @@ export const dataHandlers = [
     if (invalid) return fail(400, invalid);
     const existing = mockDb.find(String(params.id));
     if (!existing) return fail(404, "Transaction not found");
-    // Items replaced wholesale; category and total recomputed.
+    // Items replaced wholesale; category and total recomputed. A bill
+    // payment stays tied to its bill, which takes the new amount.
+    const next = {
+      ...fromRequest(body, existing.id),
+      bill_id: existing.bill_id,
+    };
+    if (next.bill_id) {
+      payBillMock(
+        next.bill_id,
+        new Date(),
+        next.total_amount,
+        next.date.slice(0, 10)
+      );
+    }
     return HttpResponse.json({
       message: "Transaction updated successfully",
-      data: mockDb.update(existing.id, fromRequest(body, existing.id)),
+      data: mockDb.update(existing.id, next),
     });
   }),
 
@@ -425,6 +467,9 @@ export const dataHandlers = [
     await delay(400);
     const unauthorized = authError(request);
     if (unauthorized) return unauthorized;
+    const existing = mockDb.find(String(params.id));
+    // Deleting a bill's payment leaves the bill unpaid again.
+    if (existing?.bill_id) unpayBillMock(existing.bill_id);
     return mockDb.remove(String(params.id))
       ? new HttpResponse(null, { status: 204 })
       : fail(404, "Transaction not found");

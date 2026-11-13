@@ -61,6 +61,10 @@ export function toTransactionPayload(
 ): CreateTransactionRequest {
   return {
     description: value.description.trim(),
+    // Only a picked category is sent; without one the server picks.
+    ...(value.category ? { category: value.category } : {}),
+    // Tied to a bill, the payment ticks it off in Rencana.
+    ...(value.billId ? { bill_id: value.billId } : {}),
     date: toPayloadDate(value.date, original?.date),
     items: applyDiscount(
       value.items.map((item) => ({
@@ -79,6 +83,9 @@ export function toTransactionFieldsValue(
 ): TransactionFieldsValue {
   return {
     description: transaction.description,
+    // An AI miss starts unpicked, so the user has to choose one.
+    category:
+      transaction.category === "uncategorized" ? "" : transaction.category,
     // Local day, matching how the list groups it (scans come back in UTC).
     date: toDateInputValue(new Date(transaction.date)),
     items: transaction.items.map((item) =>

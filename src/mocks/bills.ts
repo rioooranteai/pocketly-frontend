@@ -15,6 +15,8 @@ import type { Bill, BillsResponse, CreateBillRequest, Debt } from "@/types/api";
 const DAYS_TO_PAYDAY = 27;
 
 const paid = new Map<string, string>();
+/** What each payment logged in Dompet really came to, by bill id. */
+const paidAmounts = new Map<string, number>();
 /** Bills and debts added through the form, until reload. */
 const addedBills: Bill[] = [];
 const addedDebts: (Omit<Debt, "paid_count" | "remaining" | "payoff_month"> & {
@@ -23,6 +25,7 @@ const addedDebts: (Omit<Debt, "paid_count" | "remaining" | "payoff_month"> & {
 
 export function resetBillsMock() {
   paid.clear();
+  paidAmounts.clear();
   addedBills.length = 0;
   addedDebts.length = 0;
 }
@@ -43,7 +46,7 @@ function monthOf(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
-type Seed = Omit<Bill, "due_date" | "paid_on"> & {
+type Seed = Omit<Bill, "due_date" | "paid_on" | "paid_amount"> & {
   dueIn: number;
   /** Paid this many days ago (before the screen opened). */
   paidAgo?: number;
@@ -143,7 +146,12 @@ function buildBills(now: Date): Bill[] {
     ...bill,
     paid_on: paid.get(bill.id) ?? null,
   }));
-  return [...seeded, ...added];
+  // Seeded "paid before" bills cost what was planned.
+  return [...seeded, ...added].map((bill) => ({
+    ...bill,
+    paid_amount:
+      bill.paid_on === null ? null : (paidAmounts.get(bill.id) ?? bill.amount),
+  }));
 }
 
 /** Total of this cycle's bills, paid or not — what Rencana sets aside. */
@@ -164,6 +172,7 @@ export function addBillMock(body: CreateBillRequest): Bill {
     due_date: body.due_date,
     recurrence: body.kind === "once" ? "once" : "monthly",
     paid_on: null,
+    paid_amount: null,
     installment: debtId ? { number: 1, total: times } : null,
     debt_id: debtId,
   };
@@ -250,9 +259,24 @@ export function buildBillsMock(now: Date = new Date()): BillsResponse {
   };
 }
 
-/** Marks a bill paid today; null when there is no such bill. */
-export function payBillMock(id: string, now: Date = new Date()): Bill | null {
+/**
+ * Marks a bill paid — on `date`, for `amount` when a payment in Dompet
+ * says what it really cost; null when there is no such bill.
+ */
+export function payBillMock(
+  id: string,
+  now: Date = new Date(),
+  amount?: number,
+  date: string = toDateInputValue(now)
+): Bill | null {
   if (!buildBills(now).some((bill) => bill.id === id)) return null;
-  if (!paid.has(id)) paid.set(id, toDateInputValue(now));
+  paid.set(id, date);
+  if (amount !== undefined) paidAmounts.set(id, amount);
   return buildBills(now).find((bill) => bill.id === id) ?? null;
+}
+
+/** The payment behind a bill was deleted from Dompet: unpaid again. */
+export function unpayBillMock(id: string) {
+  paid.delete(id);
+  paidAmounts.delete(id);
 }

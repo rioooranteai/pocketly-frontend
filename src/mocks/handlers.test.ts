@@ -145,8 +145,10 @@ describe("plan mock", () => {
   it("adds up, and lands on Beranda's daily allowance in every state", () => {
     const now = new Date(2026, 8, 28, 9, 0);
     for (const status of ["safe", "warning", "stop"] as const) {
-      const plan = buildPlanMock(status, now);
-      const home = buildHomeMock(status, now);
+      // Both measured against the same Dompet.
+      const transactions = createSeedTransactions(now);
+      const plan = buildPlanMock(status, now, false, transactions);
+      const home = buildHomeMock(status, now, transactions);
       const a = plan.allocation;
 
       // Only received income counts; the rest waits as pending.
@@ -160,6 +162,36 @@ describe("plan mock", () => {
       expect(plan.days_to_payday).toBe(home.health.days_to_payday);
       expect(plan.wishlist.items).toHaveLength(home.wishlist.total);
     }
+  });
+
+  it("measures the plan against what Dompet really spent", () => {
+    const now = new Date(2026, 8, 28, 9, 0);
+    const spend = (amount: number, daysAgo: number) => ({
+      id: `t-${daysAgo}-${amount}`,
+      description: "Belanja",
+      category: "food" as const,
+      total_amount: amount,
+      date: new Date(2026, 8, 28 - daysAgo, 12).toISOString(),
+      items: [{ name: "x", quantity: 1, price: amount }],
+    });
+    const plain = buildPlanMock("safe", now, false, []).allocation;
+    expect(plain.remaining).toBe(plain.free);
+
+    // Yesterday's 270.000 comes off what is left and off today's limit.
+    const after = buildPlanMock("safe", now, false, [
+      spend(270_000, 1),
+    ]).allocation;
+    expect(after.spent).toBe(270_000);
+    expect(after.remaining).toBe(plain.free - 270_000);
+    expect(after.daily_limit).toBe(Math.floor((plain.free - 270_000) / 27));
+
+    // Spending past the plan turns it to stop, with the gap to cover.
+    const over = buildPlanMock("safe", now, false, [
+      spend(plain.free + 50_000, 1),
+    ]).allocation;
+    expect(over.remaining).toBe(-50_000);
+    expect(over.status).toBe("stop");
+    expect(over.daily_limit).toBe(0);
   });
 
   it("serves the proposed plan, with ?status= as a preview", async () => {
@@ -181,6 +213,23 @@ describe("bills mock", () => {
     ).toBe(1_954_990);
   });
 
+  it("ticks a bill off when its payment is logged in Dompet", async () => {
+    const tx = await transactionsApi.create({
+      description: "Sewa kos",
+      bill_id: "bill-rent",
+      date: "2026-09-28T10:00:00+07:00",
+      items: [{ name: "Sewa kos", quantity: 1, price: 1_250_000 }],
+    });
+    let rent = (await billsApi.list()).bills.find((b) => b.id === "bill-rent")!;
+    expect(rent.paid_on).toBe("2026-09-28");
+    // What it really cost, not what was planned.
+    expect(rent.paid_amount).toBe(1_250_000);
+
+    await transactionsApi.remove(tx.id);
+    rent = (await billsApi.list()).bills.find((b) => b.id === "bill-rent")!;
+    expect(rent.paid_on).toBeNull();
+  });
+
   it("pays a bill and moves its debt along", async () => {
     const before = await billsApi.list();
     const paylater = before.debts.find((d) => d.id === "debt-paylater")!;
@@ -188,13 +237,10 @@ describe("bills mock", () => {
     const bill = await billsApi.pay("bill-paylater");
     expect(bill.paid_on).not.toBeNull();
 
-    // The payment lands in Arus Kas once, marked as a bill.
-    await billsApi.pay("bill-paylater");
-    const payments = mockDb
-      .list()
-      .filter((tx) => tx.bill_id === "bill-paylater");
-    expect(payments).toHaveLength(1);
-    expect(payments[0].total_amount).toBe(bill.amount);
+    // Only the plan moves; Dompet is left to what was really logged.
+    expect(mockDb.list().some((tx) => tx.id.startsWith("tx-bill-"))).toBe(
+      false
+    );
 
     const after = await billsApi.list();
     const debt = after.debts.find((d) => d.id === "debt-paylater")!;

@@ -16,6 +16,7 @@ const bill = (fields: Partial<Bill>): Bill => ({
   due_date: "2026-10-01",
   recurrence: "monthly",
   paid_on: null,
+  paid_amount: null,
   installment: null,
   debt_id: null,
   ...fields,
