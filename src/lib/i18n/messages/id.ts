@@ -11,6 +11,51 @@ export const id = {
     reset: "Kembali ke ukuran awal",
     hint: "Scroll untuk zoom, geser untuk melihat bagian lain.",
   },
+  assistant: {
+    title: "Asisten Pocketly",
+    subtitle:
+      "Membaca rencana dan dompetmu. Tidak memindahkan uang tanpa izinmu.",
+    newChat: "Mulai baru",
+    inputLabel: "Pesan untuk asisten",
+    placeholder: "Tanya apa saja soal uangmu…",
+    send: "Kirim",
+    disclaimer:
+      "Asisten bisa keliru. Cek lagi angka penting sebelum memutuskan.",
+    failed: "Asisten gagal menjawab. Coba kirim lagi.",
+    buyPrefill: "Mau beli ",
+    empty: {
+      greeting: "Halo {name}, mau cek apa hari ini?",
+      greetingPlain: "Halo, mau cek apa hari ini?",
+      intro:
+        "Aku menjawab dari rencana, tagihan, dan pengeluaranmu sendiri. Sebelum menyarankan sesuatu, aku tanya dulu.",
+      starters: {
+        buy: {
+          title: "Cek sebelum beli",
+          prompt: "Mau beli sepatu lari 450 ribu, aman?",
+        },
+        left: {
+          title: "Sisa uangku",
+          prompt: "Sisa uangku berapa sampai gajian?",
+        },
+        bills: {
+          title: "Tagihan",
+          prompt: "Tagihan apa saja yang belum dibayar?",
+        },
+        save: { title: "Rencanakan tabungan", prompt: "Bantu aku nabung" },
+      },
+    },
+    check: {
+      verdict: {
+        safe: "Aman dibeli",
+        warning: "Pikir dulu",
+        stop: "Belum aman dibeli",
+      },
+      daily: "Jatah harian sampai gajian",
+      why: "Kenapa?",
+      whyTitle: "Kenapa begitu untuk {item}?",
+      whyDescription: "Alasan di balik jawaban asisten.",
+    },
+  },
   wallet: {
     tabs: {
       label: "Bagian dompet",
@@ -52,6 +97,7 @@ export const id = {
     dashboard: "Dashboard",
     plan: "Rencana",
     transactions: "Dompet",
+    assistant: "Asisten",
     notFound: "Halaman tidak ditemukan",
     error: "Terjadi kesalahan",
   },
@@ -136,6 +182,8 @@ export const id = {
   nav: {
     home: "Beranda",
     wallet: "Dompet",
+    buyAction: "Mau beli sesuatu?",
+    buyHint: "Cek dulu sebelum keluar uang",
     plan: "Rencana",
     accountMenu: "Menu akun",
     mainNavigation: "Navigasi utama",

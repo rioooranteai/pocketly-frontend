@@ -8,6 +8,7 @@ import {
   payBillMock,
   unpayBillMock,
 } from "@/mocks/bills";
+import { assistantReplyMock } from "@/mocks/assistant";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { checkBalanceMock, expectedBalance } from "@/mocks/balance";
 import { buildHomeMock } from "@/mocks/home";
@@ -25,6 +26,7 @@ import {
 import { mockDb } from "@/mocks/db";
 import { buildTransaction, TEMPLATES } from "@/mocks/seed";
 import type {
+  AssistantChatRequest,
   AuthLoginRequest,
   AuthRegisterRequest,
   Category,
@@ -188,6 +190,23 @@ export const authHandlers = [
 
 /** Everything else: transactions, Beranda, the dashboard, … */
 export const dataHandlers = [
+  // Proposed: the assistant, answering from the user's own plan and
+  // Dompet. `?status=` mirrors /plan so its numbers match the preview.
+  http.post(api("/assistant/chat"), async ({ request }) => {
+    await delay(900);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as AssistantChatRequest;
+    const last = body.messages?.[body.messages.length - 1];
+    if (!last?.text?.trim()) return fail(400, "message must not be empty");
+    const requested = new URL(request.url).searchParams.get("status");
+    const status: FinancialStatus =
+      requested === "warning" || requested === "stop" ? requested : "safe";
+    return HttpResponse.json({
+      data: assistantReplyMock(body, status, new Date(), mockDb.list()),
+    });
+  }),
+
   http.get(api("/transactions"), async ({ request }) => {
     await delay(500); // long enough to see the loading skeleton
     const unauthorized = authError(request);

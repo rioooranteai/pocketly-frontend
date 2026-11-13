@@ -8,6 +8,7 @@ import { useUIStore } from "@/stores/ui-store";
 import { AccountMenu } from "@/components/shared/layout/sidebar/account-menu";
 import { SidebarAvatar } from "@/components/shared/layout/sidebar/sidebar-avatar";
 import { SidebarCollapseToggle } from "@/components/shared/layout/sidebar/sidebar-collapse-toggle";
+import { BuyAction } from "@/components/shared/layout/sidebar/buy-action";
 import { SidebarNav } from "@/components/shared/layout/sidebar/sidebar-nav";
 
 /**
@@ -49,6 +50,7 @@ export function Sidebar({
           {collapsed && <SidebarNav variant="icon" />}
 
           <div className="mt-auto mb-1 flex flex-col items-center gap-3">
+            {collapsed && <BuyAction variant="icon" />}
             <AccountMenu />
             <SidebarAvatar />
           </div>
@@ -79,6 +81,10 @@ export function Sidebar({
             </p>
 
             <SidebarNav variant="row" />
+
+            <div className="mt-auto">
+              <BuyAction variant="row" />
+            </div>
           </div>
         </div>
       </aside>

@@ -8,6 +8,47 @@ export const en: Messages = {
     reset: "Reset zoom",
     hint: "Scroll to zoom, drag to look around.",
   },
+  assistant: {
+    title: "Pocketly assistant",
+    subtitle: "Reads your plan and wallet. Never moves money without you.",
+    newChat: "New chat",
+    inputLabel: "Message to the assistant",
+    placeholder: "Ask anything about your money…",
+    send: "Send",
+    disclaimer:
+      "The assistant can be wrong. Double-check key numbers before deciding.",
+    failed: "The assistant couldn't answer. Try sending again.",
+    buyPrefill: "I want to buy ",
+    empty: {
+      greeting: "Hi {name}, what shall we check today?",
+      greetingPlain: "Hi, what shall we check today?",
+      intro:
+        "I answer from your own plan, bills and spending. Before suggesting anything, I ask first.",
+      starters: {
+        buy: {
+          title: "Check before buying",
+          prompt: "I want to buy running shoes for 450k, is that safe?",
+        },
+        left: {
+          title: "What's left",
+          prompt: "How much do I have left until payday?",
+        },
+        bills: { title: "Bills", prompt: "Which bills are still unpaid?" },
+        save: { title: "Plan savings", prompt: "Help me save" },
+      },
+    },
+    check: {
+      verdict: {
+        safe: "Safe to buy",
+        warning: "Think it over",
+        stop: "Not safe yet",
+      },
+      daily: "Daily limit until payday",
+      why: "Why?",
+      whyTitle: "Why that for {item}?",
+      whyDescription: "The reasons behind the assistant's answer.",
+    },
+  },
   wallet: {
     tabs: {
       label: "Wallet sections",
@@ -50,6 +91,7 @@ export const en: Messages = {
     dashboard: "Dashboard",
     plan: "Plan",
     transactions: "Wallet",
+    assistant: "Assistant",
     notFound: "Page not found",
     error: "Something went wrong",
   },
@@ -133,6 +175,8 @@ export const en: Messages = {
   nav: {
     home: "Home",
     wallet: "Wallet",
+    buyAction: "Thinking of buying?",
+    buyHint: "Check before you spend",
     plan: "Plan",
     accountMenu: "Account menu",
     mainNavigation: "Main navigation",
