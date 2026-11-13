@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { DraftNotice } from "@/components/shared/feedback/draft-notice";
 import { useDraftField } from "@/stores/drafts";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { cn, formatCurrency, toDateInputValue } from "@/lib/utils";
 import type {
@@ -244,13 +245,12 @@ export function IncomeForm({
           <label htmlFor={ids.date} className={LABEL}>
             {t("form.date")}
           </label>
-          <input
+          <DatePicker
             id={ids.date}
-            type="date"
             value={date}
             max={toDateInputValue()}
-            onChange={(e) => setDate(e.target.value)}
-            className={FIELD}
+            onChange={setDate}
+            className="mt-1.5"
           />
         </div>
       )}

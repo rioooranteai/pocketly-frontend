@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -8,6 +15,8 @@ import { cn } from "@/lib/utils";
 export interface SelectOption<T extends string> {
   value: T;
   label: string;
+  /** Optional mark before the label, in the list and on the button. */
+  icon?: ReactNode;
 }
 
 /**
@@ -21,23 +30,26 @@ export function Select<T extends string>({
   value,
   onChange,
   options,
+  placeholder,
   className,
+  triggerClassName,
 }: {
   /** Put the same id on the field's <label htmlFor>. */
   id?: string;
   value: T;
   onChange: (value: T) => void;
   options: SelectOption<T>[];
+  /** Shown, muted, while `value` matches no option (nothing picked yet). */
+  placeholder?: string;
   className?: string;
+  triggerClassName?: string;
 }) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((o) => o.value === value)
-  );
+  const matchIndex = options.findIndex((o) => o.value === value);
+  const selectedIndex = Math.max(0, matchIndex);
   const [active, setActive] = useState(selectedIndex);
 
   // Close on a click anywhere else.
@@ -124,10 +136,18 @@ export function Select<T extends string>({
         className={cn(
           "flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-border bg-background/70 px-3 text-left text-sm transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          open && "ring-2 ring-ring"
+          open && "ring-2 ring-ring",
+          triggerClassName
         )}
       >
-        <span className="truncate">{options[selectedIndex]?.label}</span>
+        {matchIndex === -1 && placeholder ? (
+          <span className="truncate text-muted-foreground">{placeholder}</span>
+        ) : (
+          <span className="flex min-w-0 items-center gap-2">
+            {options[selectedIndex]?.icon}
+            <span className="truncate">{options[selectedIndex]?.label}</span>
+          </span>
+        )}
         <ChevronDown
           size={16}
           aria-hidden="true"
@@ -165,7 +185,10 @@ export function Select<T extends string>({
                   selected && "font-semibold"
                 )}
               >
-                <span className="truncate">{option.label}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {option.icon}
+                  <span className="truncate">{option.label}</span>
+                </span>
                 {selected && (
                   <Check
                     size={16}

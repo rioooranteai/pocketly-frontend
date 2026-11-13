@@ -2,6 +2,20 @@ import type { Messages } from "@/lib/i18n/messages/id";
 
 /** English UI copy. Keys must match the Indonesian reference catalog. */
 export const en: Messages = {
+  imageZoom: {
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    reset: "Reset zoom",
+    hint: "Scroll to zoom, drag to look around.",
+  },
+  datePicker: {
+    placeholder: "Pick a date",
+    choose: "Choose a date",
+    previous: "Previous month",
+    next: "Next month",
+    today: "Today",
+    yesterday: "Yesterday",
+  },
   common: {
     tryAgain: "Try again",
     back: "Back",

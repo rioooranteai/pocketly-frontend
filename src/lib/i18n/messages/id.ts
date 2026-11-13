@@ -5,6 +5,20 @@
  * Syntax: ICU MessageFormat — `{count, plural, …}`, `<tag>…</tag>` for rich text.
  */
 export const id = {
+  imageZoom: {
+    zoomIn: "Perbesar",
+    zoomOut: "Perkecil",
+    reset: "Kembali ke ukuran awal",
+    hint: "Scroll untuk zoom, geser untuk melihat bagian lain.",
+  },
+  datePicker: {
+    placeholder: "Pilih tanggal",
+    choose: "Pilih tanggal",
+    previous: "Bulan sebelumnya",
+    next: "Bulan berikutnya",
+    today: "Hari ini",
+    yesterday: "Kemarin",
+  },
   common: {
     tryAgain: "Coba lagi",
     back: "Kembali",

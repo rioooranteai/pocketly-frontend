@@ -110,12 +110,16 @@ const DialogSplitContent = React.forwardRef<
       ref={ref}
       showClose={false}
       // Focus the modal itself, not its first button: a modal that opens by
-      // itself would otherwise greet the user with a focus ring.
+      // itself would otherwise greet the user with a focus ring. The modal
+      // box itself never shows the browser outline when it holds focus.
       onOpenAutoFocus={(e) => {
         onOpenAutoFocus?.(e);
         e.preventDefault();
       }}
-      className={cn("max-w-5xl overflow-hidden border-0 p-0", className)}
+      className={cn(
+        "max-w-5xl overflow-hidden border-0 p-0 outline-none focus:outline-none focus-visible:outline-none",
+        className
+      )}
       {...props}
     >
       {/* Capped at the screen: a long form scrolls inside the left half,
