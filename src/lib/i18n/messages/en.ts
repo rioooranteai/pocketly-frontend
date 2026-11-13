@@ -150,8 +150,6 @@ export const en: Messages = {
   },
   status: {
     loadingPage: "Loading page",
-    mockMode: "Dummy data mode",
-    mockModeData: "Dummy data mode · real sign-in",
     errorTitle: "Something went wrong",
     errorDescription: "This page failed to load. Try again, or go back.",
     errorCode: "Error code: {digest}",
