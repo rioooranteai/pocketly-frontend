@@ -27,9 +27,10 @@ const EVERY_DAYS = 3;
 /**
  * TEMPORARY, for reviewing the modal: in dummy-data mode it opens on every
  * visit to Beranda, ignoring the 3-day rule and "Nanti saja". Set to false
- * (or delete) once the review is done.
+ * (or delete) once the review is done. Dev builds only, like the mocks
+ * themselves — the env var alone could reach a production build.
  */
-const REVIEW_ALWAYS_OPEN = true;
+const REVIEW_ALWAYS_OPEN = process.env.NODE_ENV === "development";
 /**
  * The first day the reminder may open again: tomorrow after "Nanti saja",
  * EVERY_DAYS later after "Sudah semua". Per browser only.

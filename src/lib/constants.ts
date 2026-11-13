@@ -1,5 +1,8 @@
 import { env } from "@/lib/env";
 
+/** Product name for the wordmark; never translated. */
+export const APP_NAME = "Pocketly";
+
 /**
  * API Configuration
  */

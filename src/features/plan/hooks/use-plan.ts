@@ -25,6 +25,6 @@ export function usePlan() {
 
   return useQuery({
     queryKey: [...planKeys.overview(previewStatus), closing],
-    queryFn: ({ signal }) => planApi.get(previewStatus, signal, closing),
+    queryFn: ({ signal }) => planApi.get({ previewStatus, closing, signal }),
   });
 }

@@ -27,10 +27,18 @@ export const planApi = {
    * it opens the plan in any of the three states. The real backend works
    * the status out itself and ignores the param.
    */
-  get(previewStatus?: FinancialStatus, signal?: AbortSignal, closing = false) {
+  get({
+    previewStatus,
+    closing = false,
+    signal,
+  }: {
+    previewStatus?: FinancialStatus;
+    /** Dummy only: preview the payday "close last cycle" step. */
+    closing?: boolean;
+    signal?: AbortSignal;
+  } = {}) {
     const params = new URLSearchParams();
     if (previewStatus) params.set("status", previewStatus);
-    // Dummy only: preview the payday "close last cycle" step.
     if (closing) params.set("close", "1");
     const query = params.toString() ? `?${params.toString()}` : "";
     return apiClient.get<PlanResponse>(`/plan${query}`, { signal });

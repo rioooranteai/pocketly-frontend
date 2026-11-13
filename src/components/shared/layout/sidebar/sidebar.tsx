@@ -2,6 +2,7 @@
 
 import { Wallet } from "lucide-react";
 
+import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
 import { AccountMenu } from "@/components/shared/layout/sidebar/account-menu";
@@ -73,7 +74,9 @@ export function Sidebar({
               !isDrawer && "w-[204px]"
             )}
           >
-            <p className="px-2.5 text-[25px] font-bold text-white">Pocketly</p>
+            <p className="px-2.5 text-[25px] font-bold text-white">
+              {APP_NAME}
+            </p>
 
             <SidebarNav variant="row" />
           </div>

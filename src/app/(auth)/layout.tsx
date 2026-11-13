@@ -1,6 +1,7 @@
 import { Wallet } from "lucide-react";
 import { LanguageSwitcher } from "@/components/shared/i18n/language-switcher";
 import { AuthVisualPanel } from "@/features/auth/components/auth-visual-panel";
+import { APP_NAME } from "@/lib/constants";
 
 export default function AuthLayout({
   children,
@@ -16,7 +17,9 @@ export default function AuthLayout({
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Wallet size={22} />
             </div>
-            <span className="text-2xl font-bold text-foreground">Pocketly</span>
+            <span className="text-2xl font-bold text-foreground">
+              {APP_NAME}
+            </span>
           </div>
           <LanguageSwitcher />
         </div>

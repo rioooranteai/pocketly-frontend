@@ -163,7 +163,7 @@ describe("plan mock", () => {
   });
 
   it("serves the proposed plan, with ?status= as a preview", async () => {
-    const plan = await planApi.get("stop");
+    const plan = await planApi.get({ previewStatus: "stop" });
     expect(plan.allocation.status).toBe("stop");
     expect(plan.allocation.daily_limit).toBe(0);
     expect((await planApi.get()).allocation.status).toBe("safe");
@@ -208,12 +208,12 @@ describe("bills mock", () => {
 
 describe("money checks", () => {
   it("closes last cycle once, the leftover going into a fund", async () => {
-    const before = await planApi.get(undefined, undefined, true);
+    const before = await planApi.get({ closing: true });
     expect(before.cycle_close?.leftover).toBe(230_000);
     const fund = before.targets[0];
 
     await planApi.closeCycle({ target_id: fund.id });
-    const after = await planApi.get(undefined, undefined, true);
+    const after = await planApi.get({ closing: true });
     expect(after.cycle_close).toBeNull();
     expect(after.targets[0].saved).toBe(fund.saved + 230_000);
     // Last cycle's money: this cycle's cash is untouched.

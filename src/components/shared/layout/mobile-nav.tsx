@@ -11,6 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Sidebar } from "@/components/shared/layout/sidebar/sidebar";
+import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 /** Top bar for small screens; the menu opens the sidebar as a drawer. */
@@ -34,7 +35,9 @@ export function MobileNav({ className }: { className?: string }) {
         <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
           <Wallet size={16} />
         </div>
-        <span className="text-[17px] font-bold text-foreground">Pocketly</span>
+        <span className="text-[17px] font-bold text-foreground">
+          {APP_NAME}
+        </span>
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
