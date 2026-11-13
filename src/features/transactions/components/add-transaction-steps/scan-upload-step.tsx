@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { ReceiptFile } from "@/features/transactions/hooks/use-receipt-file";
 import { BackButton } from "@/features/transactions/components/add-transaction-steps/back-button";
+import { ScanDemo } from "@/features/transactions/components/add-transaction-steps/scan-demo";
 
 interface ScanUploadStepProps {
   receipt: ReceiptFile;
@@ -49,6 +50,8 @@ export function ScanUploadStep({
         className="hidden"
       />
 
+      {!previewUrl && <ScanDemo />}
+
       {!previewUrl ? (
         <button
           type="button"
@@ -66,13 +69,13 @@ export function ScanUploadStep({
           </div>
         </button>
       ) : (
-        <div className="relative overflow-hidden rounded-2xl border border-border">
+        <div className="relative min-h-72 flex-1 overflow-hidden rounded-2xl bg-muted">
           {/* Local blob: preview — next/image can't optimize object URLs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
             alt={t("previewAlt")}
-            className="max-h-72 w-full object-contain bg-muted"
+            className="absolute inset-0 h-full w-full object-contain"
           />
           <button
             type="button"
@@ -87,35 +90,36 @@ export function ScanUploadStep({
 
       {error && <p className="mt-3 text-sm text-expense">{error}</p>}
 
-      <Button
-        type="button"
-        size="lg"
-        onClick={onSubmit}
-        disabled={!file || cooldownSeconds > 0}
-        className="mt-5 w-full gap-2 rounded-full"
-      >
-        {cooldownSeconds > 0 ? (
-          t("retryIn", { seconds: cooldownSeconds })
-        ) : (
-          <>
-            {onManual ? t("scanAgain") : t("scanNow")}
-            <ArrowRight size={16} />
-          </>
+      {/* Footer at the bottom, on the right: the way out to manual entry
+          when the receipt couldn't be read, then the scan. */}
+      <div className="mt-auto flex justify-end gap-2 pt-6">
+        {onManual && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onManual}
+            className="h-11 gap-2 rounded-full px-5 font-semibold"
+          >
+            <PencilLine size={16} />
+            {t("fillManually")}
+          </Button>
         )}
-      </Button>
-
-      {onManual && (
         <Button
           type="button"
-          size="lg"
-          variant="outline"
-          onClick={onManual}
-          className="mt-2 w-full gap-2 rounded-full"
+          onClick={onSubmit}
+          disabled={!file || cooldownSeconds > 0}
+          className="h-11 gap-2 rounded-full px-6 font-semibold"
         >
-          <PencilLine size={16} />
-          {t("fillManually")}
+          {cooldownSeconds > 0 ? (
+            t("retryIn", { seconds: cooldownSeconds })
+          ) : (
+            <>
+              {onManual ? t("scanAgain") : t("scanNow")}
+              <ArrowRight size={16} />
+            </>
+          )}
         </Button>
-      )}
+      </div>
     </>
   );
 }

@@ -271,6 +271,14 @@ export const en: Messages = {
         "Upload a photo of the receipt and AI will read its description and items.",
       uploadPrompt: "Upload a receipt photo",
       uploadHint: "JPG, PNG or WebP, up to 5MB",
+      demo: {
+        shop: "Corner Mart",
+        coffee: "Iced latte",
+        bread: "White bread",
+        eggs: "Eggs 1 kg",
+        total: "Total",
+        ready: "Ready to save",
+      },
       previewAlt: "Receipt preview",
       removeImage: "Remove image",
       retryIn:
