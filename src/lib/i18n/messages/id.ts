@@ -438,7 +438,7 @@ export const id = {
       income: "Catat pemasukan",
       scanHint: "Foto strukmu, AI isi item dan harganya.",
       manualHint: "Ketik sendiri satu belanja.",
-      incomeHint: "Gaji, kiriman, atau uang tambahan.",
+      incomeHint: "Kiriman, bonus, atau uang tambahan.",
       later: "Nanti saja",
       done: "Sudah semua",
     },

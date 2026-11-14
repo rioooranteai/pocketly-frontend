@@ -315,7 +315,12 @@ export interface HomeBalance {
    * this cycle. Money moved to savings is not counted as on hand.
    */
   expected: number;
-  /** When the newest transaction was logged (RFC 3339); null when none. */
+  /**
+   * When the user last logged a transaction themselves (manual or scan),
+   * RFC 3339; null when none. Routine income the system adds on payday
+   * does not count, or the "Update catatan" reminder goes quiet right on
+   * the day spending usually picks up.
+   */
   last_logged_at: string | null;
   /** The last check; null when the user has never checked. */
   last_check: {

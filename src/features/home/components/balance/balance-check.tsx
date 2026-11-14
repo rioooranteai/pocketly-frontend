@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
@@ -16,24 +16,17 @@ import {
   ManualPreview,
   ScanPreview,
 } from "@/features/home/components/balance/log-previews";
-import { daysUntil } from "@/features/home/utils";
+import { daysUntil, isLogReminderDue } from "@/features/home/utils";
 import { ROUTES } from "@/lib/constants";
-import { isApiMocking } from "@/lib/env";
 import { cn, toDateInputValue } from "@/lib/utils";
 import type { HomeBalance } from "@/types/api";
 
-/** Days between checks before Pocketly asks again. */
-const EVERY_DAYS = 3;
+/** How long "Sudah semua" keeps the reminder quiet. */
+const DONE_PUT_OFF_DAYS = 3;
 /**
- * TEMPORARY, for reviewing the modal: in dummy-data mode it opens on every
- * visit to Beranda, ignoring the 3-day rule and "Nanti saja". Set to false
- * (or delete) once the review is done. Dev builds only, like the mocks
- * themselves — the env var alone could reach a production build.
- */
-const REVIEW_ALWAYS_OPEN = process.env.NODE_ENV === "development";
-/**
- * The first day the reminder may open again: tomorrow after "Nanti saja",
- * EVERY_DAYS later after "Sudah semua". Per browser only.
+ * The first day the reminder may open by itself again: tomorrow after it
+ * opened or after "Nanti saja", DONE_PUT_OFF_DAYS later after "Sudah semua".
+ * Only a lower bound — it still waits for a gap in logging. Per browser.
  */
 const NEXT_KEY = "pocketly:balance-next";
 
@@ -47,31 +40,37 @@ function putOff(days: number) {
   }
 }
 
-/** Never checked, or the last check is EVERY_DAYS old — and not put off. */
-function isDue(balance: HomeBalance): boolean {
-  if (typeof window === "undefined") return false;
-  if (REVIEW_ALWAYS_OPEN && isApiMocking) return true;
-  const last = balance.last_check?.checked_at.slice(0, 10);
-  if (last && -daysUntil(last) < EVERY_DAYS) return false;
+function readPutOff(): string | null {
   try {
-    const next = localStorage.getItem(NEXT_KEY);
-    return !next || next <= toDateInputValue();
+    return localStorage.getItem(NEXT_KEY);
   } catch {
-    // Storage blocked: just ask, it can be put off again.
-    return true;
+    // Storage blocked: treat as not put off; at worst it asks once a visit.
+    return null;
   }
 }
 
 /**
  * "Update catatan": a pill in the allowance banner, and a modal that also
- * opens by itself every EVERY_DAYS days, nudging to log what was missed.
- * "Nanti saja" puts it off until tomorrow.
+ * opens by itself when nothing was logged for a while (see
+ * isLogReminderDue), at most once a day. "Nanti saja" puts it off until
+ * tomorrow.
  */
 export function BalanceCheck({ balance }: { balance: HomeBalance }) {
   const t = useTranslations("home.balance");
-  // Opens by itself when a check is due. Beranda renders this only once
-  // its data has loaded in the browser, so reading storage here is safe.
-  const [open, setOpen] = useState(() => isDue(balance));
+  // Beranda renders this only once its data has loaded in the browser, so
+  // reading storage here is safe.
+  const [openedByItself] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      isLogReminderDue(balance.last_logged_at, readPutOff())
+  );
+  const [open, setOpen] = useState(openedByItself);
+
+  // Once a day: closing it any way (Esc, outside click) keeps it quiet
+  // until tomorrow; the buttons may push that further.
+  useEffect(() => {
+    if (openedByItself) putOff(1);
+  }, [openedByItself]);
 
   function close(days: number) {
     putOff(days);
@@ -96,7 +95,10 @@ export function BalanceCheck({ balance }: { balance: HomeBalance }) {
             {lastLoggedText(balance.last_logged_at, t)}
           </DialogDescription>
 
-          <LogStep onLater={() => close(1)} onDone={() => close(EVERY_DAYS)} />
+          <LogStep
+            onLater={() => close(1)}
+            onDone={() => close(DONE_PUT_OFF_DAYS)}
+          />
         </DialogSplitContent>
       </Dialog>
     </>

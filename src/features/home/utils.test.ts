@@ -6,6 +6,7 @@ import {
   formatDueDate,
   formatShortDate,
   greetingOf,
+  isLogReminderDue,
   isOverAllowance,
   ringDashArray,
   usedPercent,
@@ -108,5 +109,35 @@ describe("greetingOf", () => {
     expect(greetingOf(new Date(2026, 8, 28, 7))).toBe("morning");
     expect(greetingOf(new Date(2026, 8, 28, 13))).toBe("afternoon");
     expect(greetingOf(new Date(2026, 8, 28, 20))).toBe("evening");
+  });
+});
+
+describe("isLogReminderDue", () => {
+  const today = new Date(2026, 10, 14, 9, 0); // 14 Nov 2026
+
+  it("stays quiet for new users with nothing logged", () => {
+    expect(isLogReminderDue(null, null, today)).toBe(false);
+  });
+
+  it("stays quiet while the last log is under two days old", () => {
+    expect(isLogReminderDue("2026-11-14T08:00:00+07:00", null, today)).toBe(
+      false
+    );
+    expect(isLogReminderDue("2026-11-13T21:00:00+07:00", null, today)).toBe(
+      false
+    );
+  });
+
+  it("asks once nothing was logged for two days or more", () => {
+    expect(isLogReminderDue("2026-11-12T10:00:00+07:00", null, today)).toBe(
+      true
+    );
+  });
+
+  it("waits until the put-off date, then asks again", () => {
+    const stale = "2026-11-10T10:00:00+07:00";
+    expect(isLogReminderDue(stale, "2026-11-15", today)).toBe(false);
+    expect(isLogReminderDue(stale, "2026-11-14", today)).toBe(true);
+    expect(isLogReminderDue(stale, "2026-11-13", today)).toBe(true);
   });
 });

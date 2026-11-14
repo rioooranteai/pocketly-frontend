@@ -426,7 +426,7 @@ export const en: Messages = {
       income: "Add income",
       scanHint: "Snap the receipt, AI fills in the items.",
       manualHint: "Type in one purchase yourself.",
-      incomeHint: "Salary, transfers or extra money.",
+      incomeHint: "Transfers, bonuses or extra money.",
       later: "Maybe later",
       done: "All logged",
     },

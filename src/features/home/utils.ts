@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/lib/i18n/config";
+import { toDateInputValue } from "@/lib/utils";
 
 /** Share of a limit that is gone, 0–100. Over-spending stops at 100. */
 export function usedPercent(spent: number, limit: number): number {
@@ -75,4 +76,23 @@ export function greetingOf(
   if (hour < 11) return "morning";
   if (hour < 18) return "afternoon";
   return "evening";
+}
+
+/** Days without logging before the "Update catatan" modal opens by itself. */
+export const LOG_GAP_DAYS = 2;
+
+/**
+ * Whether the "Update catatan" modal should open by itself: something was
+ * logged before, but nothing for LOG_GAP_DAYS or more, and the reminder is
+ * not put off past today. New users (nothing logged yet) are left to the
+ * welcome banner. `putOffUntil` is the first `yyyy-mm-dd` it may open again.
+ */
+export function isLogReminderDue(
+  lastLoggedAt: string | null,
+  putOffUntil: string | null,
+  today: Date = new Date()
+): boolean {
+  if (!lastLoggedAt) return false;
+  if (-daysUntil(lastLoggedAt.slice(0, 10), today) < LOG_GAP_DAYS) return false;
+  return !putOffUntil || putOffUntil <= toDateInputValue(today);
 }
