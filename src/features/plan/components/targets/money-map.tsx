@@ -10,7 +10,7 @@ import {
 } from "@/features/plan/components/targets/money-map/stages";
 import { PlanActual } from "@/features/plan/components/targets/plan-actual";
 import { WhyButton } from "@/features/plan/components/why-button";
-import { shareOf } from "@/features/plan/utils";
+import { shareOf } from "@/lib/percent";
 import { formatCurrency } from "@/lib/utils";
 import type { PlanAllocation } from "@/types/api";
 

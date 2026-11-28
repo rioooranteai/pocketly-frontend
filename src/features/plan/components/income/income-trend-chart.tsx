@@ -1,6 +1,6 @@
 import { useLocale } from "use-intl";
 
-import { toLocalDate } from "@/features/plan/utils";
+import { toLocalDate } from "@/lib/dates";
 import { INTL_LOCALE } from "@/lib/i18n/config";
 import { cn, formatCurrency } from "@/lib/utils";
 

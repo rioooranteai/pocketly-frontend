@@ -15,7 +15,8 @@ import {
   putOffReminder,
   readReminderPutOff,
 } from "@/features/home/reminder-schedule";
-import { daysUntil, isLogReminderDue } from "@/features/home/utils";
+import { isLogReminderDue } from "@/features/home/utils";
+import { daysUntil } from "@/lib/dates";
 import { useAutoModal } from "@/stores/auto-modal";
 import type { HomeBalance } from "@/types/api";
 

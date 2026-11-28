@@ -6,12 +6,9 @@ import { WhyButton } from "@/features/plan/components/why-button";
 import { DepositDialog } from "@/features/plan/components/targets/deposit-dialog";
 import type { Cash } from "@/features/plan/components/targets/deposit-form";
 import { ProgressRing } from "@/features/plan/components/targets/progress-ring";
-import {
-  formatMonth,
-  isTargetLate,
-  requiredMonthlyDeposit,
-  shareOf,
-} from "@/features/plan/utils";
+import { isTargetLate, requiredMonthlyDeposit } from "@/features/plan/utils";
+import { formatMonth } from "@/lib/dates";
+import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency, formatDecimal } from "@/lib/utils";
 import type { PlanTarget } from "@/types/api";
 

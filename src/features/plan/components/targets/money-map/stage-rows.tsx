@@ -6,7 +6,7 @@ import {
   type StageKey,
 } from "@/features/plan/components/targets/money-map/stages";
 import { TookLine } from "@/features/plan/components/targets/money-map/took-line";
-import { shareOf } from "@/features/plan/utils";
+import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanAllocation } from "@/types/api";
 

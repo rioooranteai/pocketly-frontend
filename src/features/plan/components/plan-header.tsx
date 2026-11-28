@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "use-intl";
 
-import { formatShortDate, paydayParts } from "@/features/plan/utils";
+import { paydayParts } from "@/features/plan/utils";
+import { formatShortDate } from "@/lib/dates";
 import type { PlanResponse } from "@/types/api";
 
 /**

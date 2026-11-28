@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "use-intl";
 
 import { payoffLabel } from "@/features/plan/components/bills/debt-detail";
 import { strong } from "@/features/plan/components/form-parts";
-import { shareOf } from "@/features/plan/utils";
+import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { Bill, Debt } from "@/types/api";
 

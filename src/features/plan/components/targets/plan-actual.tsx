@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "use-intl";
 
-import { shareOf } from "@/features/plan/utils";
+import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanAllocation } from "@/types/api";
 

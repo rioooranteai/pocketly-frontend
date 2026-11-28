@@ -4,7 +4,7 @@ import { strong } from "@/features/plan/components/form-parts";
 import { SectionHeader } from "@/features/plan/components/section-header";
 import { WishDialog } from "@/features/plan/components/wishlist/wish-dialog";
 import { WishlistItemCard } from "@/features/plan/components/wishlist/wishlist-item-card";
-import { formatShortDate } from "@/features/plan/utils";
+import { formatShortDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 

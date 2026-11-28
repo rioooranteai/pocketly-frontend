@@ -15,11 +15,8 @@ import {
   Segmented,
   strong,
 } from "@/features/plan/components/form-parts";
-import {
-  dailyLimitAfter,
-  formatMonth,
-  monthFromNow,
-} from "@/features/plan/utils";
+import { dailyLimitAfter } from "@/features/plan/utils";
+import { formatMonth, monthFromNow } from "@/lib/dates";
 import { cn, formatCurrency, toDateInputValue } from "@/lib/utils";
 import { useDraftField } from "@/stores/drafts";
 import type { CreateBillRequest, PlanAllocation } from "@/types/api";

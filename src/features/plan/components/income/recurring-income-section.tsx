@@ -4,7 +4,7 @@ import { strong } from "@/features/plan/components/form-parts";
 import { AddIncomeDialog } from "@/features/plan/components/income/add-income-dialog";
 import { IncomeList } from "@/features/plan/components/income/income-list";
 import { SectionHeader } from "@/features/plan/components/section-header";
-import { toLocalDate } from "@/features/plan/utils";
+import { toLocalDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 

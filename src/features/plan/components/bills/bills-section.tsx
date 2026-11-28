@@ -5,17 +5,14 @@ import { AlertTriangle, ChevronDown, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
-import {
-  daysUntil,
-  groupBills,
-  unpaidTotal,
-} from "@/features/plan/bills-utils";
+import { groupBills, unpaidTotal } from "@/features/plan/bills-utils";
 import { AddBillDialog } from "@/features/plan/components/bills/add-bill-dialog";
 import { BillRow } from "@/features/plan/components/bills/bill-row";
 import { BillsSummaryPanel } from "@/features/plan/components/bills/bills-summary-panel";
 import { strong } from "@/features/plan/components/form-parts";
 import { SectionHeader } from "@/features/plan/components/section-header";
 import { useBills } from "@/features/plan/hooks/use-bills";
+import { daysUntil } from "@/lib/dates";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanAllocation } from "@/types/api";
 

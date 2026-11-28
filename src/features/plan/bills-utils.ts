@@ -1,23 +1,5 @@
 import type { Bill } from "@/types/api";
 
-/** Local calendar date from `yyyy-mm-dd` — never UTC, which shifts the day. */
-export function toLocalDate(date: string): Date {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(year, (month ?? 1) - 1, day ?? 1);
-}
-
-/** Whole calendar days from today to `date`: 0 today, negative past. */
-export function daysUntil(date: string, today: Date = new Date()): number {
-  const start = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-  );
-  return Math.round(
-    (toLocalDate(date).getTime() - start.getTime()) / 86_400_000
-  );
-}
-
 export interface BillGroups {
   /** Still to pay, by due date — late ones come first on their own. */
   open: Bill[];

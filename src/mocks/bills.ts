@@ -1,3 +1,4 @@
+import { toLocalDate } from "@/lib/dates";
 import { toDateInputValue } from "@/lib/utils";
 import { addDays, addMonths, DAYS_TO_PAYDAY } from "@/mocks/calendar";
 import type { Bill, BillsResponse, CreateBillRequest, Debt } from "@/types/api";
@@ -26,12 +27,6 @@ export function resetBillsMock() {
   paidAmounts.clear();
   addedBills.length = 0;
   addedDebts.length = 0;
-}
-
-/** `yyyy-mm-dd` as a local date — never UTC, which shifts the day. */
-function localDate(date: string): Date {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(year, month - 1, day);
 }
 
 type Seed = Omit<Bill, "due_date" | "paid_on" | "paid_amount"> & {
@@ -174,7 +169,7 @@ export function addBillMock(body: CreateBillRequest): Bill {
       monthly: body.amount,
       tenor_months: times,
       paidBefore: 0,
-      due_day: localDate(body.due_date).getDate(),
+      due_day: toLocalDate(body.due_date).getDate(),
       late_fee_percent: null,
     });
   }
@@ -193,7 +188,7 @@ function debt(
   const paidCount = paidBefore + (bill?.paid_on ? 1 : 0);
   const left = rest.tenor_months - paidCount;
   // This cycle's payment, then one a month until the last.
-  const due = bill ? localDate(bill.due_date) : new Date();
+  const due = bill ? toLocalDate(bill.due_date) : new Date();
   const last = new Date(
     due.getFullYear(),
     due.getMonth() + Math.max(0, left - (bill?.paid_on ? 0 : 1)),
@@ -228,7 +223,7 @@ export function buildBillsMock(now: Date = new Date()): BillsResponse {
         monthly: 350_000,
         tenor_months: 6,
         paidBefore: 3,
-        due_day: localDate(bills[2].due_date).getDate(),
+        due_day: toLocalDate(bills[2].due_date).getDate(),
         late_fee_percent: 5,
       }),
       debt(bills, {
@@ -239,7 +234,7 @@ export function buildBillsMock(now: Date = new Date()): BillsResponse {
         monthly: 100_000,
         tenor_months: 5,
         paidBefore: 2,
-        due_day: localDate(bills[0].due_date).getDate(),
+        due_day: toLocalDate(bills[0].due_date).getDate(),
         late_fee_percent: null,
       }),
       ...addedDebts.map((fields) => debt(bills, fields)),

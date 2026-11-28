@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { ringDashArray, shareOf } from "@/features/plan/utils";
+import { ringDashArray, shareOf } from "@/lib/percent";
 import { cn } from "@/lib/utils";
 import type { Bill, BillKind, Debt } from "@/types/api";
 

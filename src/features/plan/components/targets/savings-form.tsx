@@ -18,7 +18,7 @@ import {
   useSavingsForm,
   type SavingsDraft,
 } from "@/features/plan/hooks/use-savings-form";
-import { formatMonth, monthFromNow } from "@/features/plan/utils";
+import { formatMonth, monthFromNow } from "@/lib/dates";
 import type { CreatePlanTargetRequest, PlanResponse } from "@/types/api";
 
 /** Deadlines offered: the next three years, month by month. */

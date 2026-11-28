@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "use-intl";
 
-import { daysUntil, toLocalDate } from "@/features/plan/bills-utils";
 import { BillAmount } from "@/features/plan/components/bills/bill-amount";
 import { BillIcon } from "@/features/plan/components/bills/bill-icon";
 import { DebtDetail } from "@/features/plan/components/bills/debt-detail";
 import { ROUTES } from "@/lib/constants";
+import { daysUntil, toLocalDate } from "@/lib/dates";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { Bill, Debt } from "@/types/api";

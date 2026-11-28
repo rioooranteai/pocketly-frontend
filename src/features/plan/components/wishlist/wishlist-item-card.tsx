@@ -2,11 +2,7 @@ import { Clock, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { WhyButton } from "@/features/plan/components/why-button";
-import {
-  daysUntil,
-  formatDayDate,
-  formatShortDate,
-} from "@/features/plan/utils";
+import { daysUntil, formatDayDate, formatShortDate } from "@/lib/dates";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { FinancialStatus, PlanWishlistItem } from "@/types/api";
 

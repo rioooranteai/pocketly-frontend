@@ -7,8 +7,8 @@ import {
   PassCardEmpty,
 } from "@/features/home/components/passes/pass-card";
 import { WishlistIllustration } from "@/features/home/components/passes/wishlist-illustration";
-import { daysUntil, formatShortDate } from "@/features/home/utils";
 import { ROUTES } from "@/lib/constants";
+import { daysUntil, formatShortDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import type { HomeWishlist } from "@/types/api";
 

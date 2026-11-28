@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { IncomeTrendTile } from "@/features/plan/components/income/income-trend-tile";
 import { IncomeSplitRing } from "@/features/plan/components/income/income-split-ring";
 import { StatCard, Tile } from "@/features/plan/components/income/income-tile";
-import { shareOf } from "@/features/plan/utils";
+import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 

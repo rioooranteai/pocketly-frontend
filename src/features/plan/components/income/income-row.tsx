@@ -1,7 +1,7 @@
 import { Banknote, ChevronRight, PenLine } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { formatDayDate } from "@/features/plan/utils";
+import { formatDayDate } from "@/lib/dates";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanIncomeEntry } from "@/types/api";
 

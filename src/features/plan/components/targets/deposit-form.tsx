@@ -10,7 +10,8 @@ import {
   MoneyField,
   strong,
 } from "@/features/plan/components/form-parts";
-import { dailyLimitAfter, shareOf } from "@/features/plan/utils";
+import { dailyLimitAfter } from "@/features/plan/utils";
+import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useDraftField } from "@/stores/drafts";
 import type { PlanTarget } from "@/types/api";

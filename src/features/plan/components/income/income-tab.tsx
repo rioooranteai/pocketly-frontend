@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 import { AddIncomeDialog } from "@/features/plan/components/income/add-income-dialog";
 import { IncomeList } from "@/features/plan/components/income/income-list";
 import { IncomeOverview } from "@/features/plan/components/income/income-overview";
-import { toLocalDate } from "@/features/plan/utils";
+import { toLocalDate } from "@/lib/dates";
 import type { PlanResponse } from "@/types/api";
 
 /**

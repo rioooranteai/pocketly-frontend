@@ -3,15 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   dailyLimitAfter,
   depositFor,
-  formatMonth,
   isTargetLate,
-  monthFromNow,
-  monthsUntil,
   requiredMonthlyDeposit,
-  ringDashArray,
-  shareOf,
 } from "@/features/plan/utils";
 import type { PlanTarget } from "@/types/api";
+import { formatMonth, monthsUntil } from "@/lib/dates";
 
 const target = (fields: Partial<PlanTarget>): PlanTarget => ({
   id: "t",
@@ -25,21 +21,6 @@ const target = (fields: Partial<PlanTarget>): PlanTarget => ({
   projected_month: "2029-01",
   months_covered: null,
   ...fields,
-});
-
-describe("shareOf", () => {
-  it("rounds to whole percents and survives a zero total", () => {
-    expect(shareOf(2_374_990, 6_500_000)).toBe(37);
-    expect(shareOf(10, 0)).toBe(0);
-  });
-});
-
-describe("ringDashArray", () => {
-  it("draws the share of the circumference and clamps out-of-range values", () => {
-    expect(ringDashArray(50, 50)).toBe("157.1 314.2");
-    expect(ringDashArray(150, 50)).toBe("314.2 314.2");
-    expect(ringDashArray(-5, 50)).toBe("0.0 314.2");
-  });
 });
 
 describe("targets", () => {
@@ -81,9 +62,5 @@ describe("savings form maths", () => {
     expect(dailyLimitAfter(2_295_010, 0, 27)).toBe(85_000);
     expect(dailyLimitAfter(2_295_010, 756_000, 27)).toBe(57_000);
     expect(dailyLimitAfter(100_000, 500_000, 27)).toBe(0);
-  });
-
-  it("counts months forward across the year", () => {
-    expect(monthFromNow(3, new Date(2026, 10, 15))).toBe("2027-02");
   });
 });

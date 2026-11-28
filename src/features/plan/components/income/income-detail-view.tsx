@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { SheetTitle } from "@/components/ui/sheet";
-import { toLocalDate } from "@/features/plan/utils";
+import { toLocalDate } from "@/lib/dates";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanIncomeEntry } from "@/types/api";

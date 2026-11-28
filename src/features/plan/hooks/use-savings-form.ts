@@ -1,10 +1,7 @@
 import { useTranslations } from "use-intl";
 
-import {
-  dailyLimitAfter,
-  depositFor,
-  monthFromNow,
-} from "@/features/plan/utils";
+import { dailyLimitAfter, depositFor } from "@/features/plan/utils";
+import { monthFromNow } from "@/lib/dates";
 import { useDraftField } from "@/stores/drafts";
 import type {
   CreatePlanTargetRequest,

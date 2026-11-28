@@ -1,4 +1,4 @@
-import { ringDashArray } from "@/features/plan/utils";
+import { ringDashArray } from "@/lib/percent";
 import { cn } from "@/lib/utils";
 
 const RADIUS = 50;

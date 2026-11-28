@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  daysUntil,
-  groupBills,
-  unpaidTotal,
-} from "@/features/plan/bills-utils";
+import { groupBills, unpaidTotal } from "@/features/plan/bills-utils";
 import type { Bill } from "@/types/api";
 
 const bill = (fields: Partial<Bill>): Bill => ({
@@ -20,16 +16,6 @@ const bill = (fields: Partial<Bill>): Bill => ({
   installment: null,
   debt_id: null,
   ...fields,
-});
-
-const today = new Date(2026, 8, 28, 22, 30);
-
-describe("daysUntil", () => {
-  it("counts calendar days, late in the evening too", () => {
-    expect(daysUntil("2026-09-28", today)).toBe(0);
-    expect(daysUntil("2026-10-01", today)).toBe(3);
-    expect(daysUntil("2026-09-26", today)).toBe(-2);
-  });
 });
 
 describe("groupBills", () => {

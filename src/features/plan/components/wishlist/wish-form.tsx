@@ -13,7 +13,8 @@ import {
   strong,
 } from "@/features/plan/components/form-parts";
 import { PhotoField } from "@/features/plan/components/wishlist/photo-field";
-import { dailyLimitAfter, formatShortDate } from "@/features/plan/utils";
+import { dailyLimitAfter } from "@/features/plan/utils";
+import { formatShortDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import { useDraftField } from "@/stores/drafts";
 import type { CreatePlanWishlistRequest, PlanResponse } from "@/types/api";

@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "use-intl";
 
-import { daysUntil, formatDueDate } from "@/features/home/utils";
 import { getCategoryMeta } from "@/lib/categories";
+import { daysUntil, formatDayDate } from "@/lib/dates";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { HomeBill } from "@/types/api";
 
@@ -34,7 +34,7 @@ export function BillRow({ bill }: { bill: HomeBill }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{bill.name}</p>
         <p className="truncate text-xs text-muted-foreground">
-          {t("due", { date: formatDueDate(bill.due_date, locale), left })}
+          {t("due", { date: formatDayDate(bill.due_date, locale), left })}
         </p>
       </div>
       <span className="shrink-0 text-sm font-semibold tabular-nums">

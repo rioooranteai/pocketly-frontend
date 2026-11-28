@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { toLocalDate } from "@/features/plan/bills-utils";
+import { toLocalDate } from "@/lib/dates";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import { formatCurrency } from "@/lib/utils";
 import type { Debt } from "@/types/api";

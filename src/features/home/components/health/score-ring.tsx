@@ -1,7 +1,7 @@
 import { useTranslations } from "use-intl";
 
+import { ringDashArray } from "@/lib/percent";
 import { STATUS_STYLE } from "@/lib/status-style";
-import { ringDashArray } from "@/features/home/utils";
 import type { FinancialStatus } from "@/types/api";
 
 const RADIUS = 52;
