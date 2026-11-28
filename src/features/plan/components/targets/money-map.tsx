@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowDown } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { PlanActual } from "@/features/plan/components/targets/plan-actual";
 import { WhyButton } from "@/features/plan/components/why-button";
 import { shareOf } from "@/features/plan/utils";
-import { ROUTES } from "@/lib/constants";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanAllocation } from "@/types/api";
 
@@ -20,9 +18,6 @@ const TOP = 34;
 const GAP = 22;
 
 type StageKey = "income" | "bills" | "savings" | "wishlist";
-
-/** Dompet's bills tab. */
-const BILLS_HREF = `${ROUTES.TRANSACTIONS.LIST}?tab=bills`;
 
 /**
  * "Alokasi uang" as a funnel, step by step: the income, what is left
@@ -38,36 +33,32 @@ export function MoneyMap({
   daysToPayday,
 }: {
   allocation: PlanAllocation;
-  /** Ids of the sections below, for the columns to jump to. */
-  sections: { savings: string; wishlist: string };
+  /** Ids of the sections below, one per column, for it to jump to. */
+  sections: Record<StageKey, string>;
   /** What the wishlist would cost if everything on it were bought. */
   wishlistTotal: number;
   daysToPayday: number;
 }) {
   const t = useTranslations("plan.map");
-  const router = useRouter();
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
   // The money left after savings is what the daily limit comes from, so
   // it leads. The wishlist step after it is only a preview.
   const [active, setActive] = useState(2);
 
-  const afterBills = Math.max(0, a.income - a.bills);
+  // Money back out of savings joins the income it starts from, shown
+  // apart so it never reads as income.
+  const start = a.income + a.from_savings;
+  const afterBills = Math.max(0, start - a.bills);
   const free = Math.max(0, a.free);
   const wishlist = Math.min(free, wishlistTotal);
   const stages: { key: StageKey; left: number; took: number }[] = [
-    { key: "income", left: a.income, took: 0 },
-    { key: "bills", left: afterBills, took: a.income - afterBills },
+    { key: "income", left: start, took: 0 },
+    { key: "bills", left: afterBills, took: start - afterBills },
     { key: "savings", left: free, took: afterBills - free },
     { key: "wishlist", left: free - wishlist, took: wishlist },
   ];
   const last = stages.length - 1;
-  // Bills live in Dompet, where they are paid: that column opens it.
-  const targetOf: Partial<Record<StageKey, string>> = {
-    bills: BILLS_HREF,
-    savings: sections.savings,
-    wishlist: sections.wishlist,
-  };
   // How much a step took from the one before, as a small red chip with
   // what took it; the income has nothing before it.
   const tookLine = (stage: (typeof stages)[number]) =>
@@ -80,6 +71,11 @@ export function MoneyMap({
         {a.income_pending > 0 && (
           <span className="inline-flex shrink-0 items-center rounded-full border border-dashed border-foreground/25 px-2 py-0.5 font-medium text-muted-foreground">
             {t("pending", { amount: money(a.income_pending) })}
+          </span>
+        )}
+        {a.from_savings > 0 && (
+          <span className="inline-flex shrink-0 items-center rounded-full border border-dashed border-status-warning-strong/50 px-2 py-0.5 font-medium text-status-warning-strong">
+            {t("fromSavings", { amount: money(a.from_savings) })}
           </span>
         )}
       </>
@@ -96,13 +92,10 @@ export function MoneyMap({
     );
 
   function jump(key: StageKey) {
-    const id = targetOf[key];
-    if (!id) return;
-    if (id === BILLS_HREF) return router.push(BILLS_HREF);
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    document.getElementById(id)?.scrollIntoView({
+    document.getElementById(sections[key])?.scrollIntoView({
       behavior: reduce ? "auto" : "smooth",
       block: "start",
     });
@@ -110,7 +103,7 @@ export function MoneyMap({
 
   const col = WIDTH / stages.length;
   const barHeight = (value: number) =>
-    Math.max(3, (value / Math.max(1, a.income)) * (HEIGHT - TOP));
+    Math.max(3, (value / Math.max(1, start)) * (HEIGHT - TOP));
   const barTop = (value: number) => HEIGHT - barHeight(value);
 
   return (
@@ -150,10 +143,9 @@ export function MoneyMap({
           <li key={stage.key}>
             <button
               type="button"
-              disabled={!targetOf[stage.key]}
               onClick={() => jump(stage.key)}
               className={cn(
-                "flex min-h-11 w-full flex-col gap-1.5 rounded-2xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+                "flex min-h-11 w-full flex-col gap-1.5 rounded-2xl px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 i === last
                   ? "border border-dashed border-foreground/20"
                   : "bg-background/70"
@@ -206,8 +198,7 @@ export function MoneyMap({
               className={cn(
                 "relative border-l border-foreground/8 text-left first:border-l-0 focus-visible:outline-none",
                 i === last && "border-dashed border-foreground/25",
-                targetOf[stage.key] ? "cursor-pointer" : "cursor-default",
-                "transition-colors duration-200",
+                "cursor-pointer transition-colors duration-200",
                 active === i &&
                   "bg-gradient-to-b from-primary/10 via-primary/5 to-transparent"
               )}
@@ -237,16 +228,14 @@ export function MoneyMap({
               <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
                 {tookLine(stage)}
               </p>
-              {stage.key !== "income" && (
-                <p
-                  className={cn(
-                    "mt-1 text-xs font-medium text-primary-strong transition-opacity duration-200",
-                    active === i ? "opacity-100" : "opacity-0"
-                  )}
-                >
-                  {t(`see.${stage.key}`)}
-                </p>
-              )}
+              <p
+                className={cn(
+                  "mt-1 text-xs font-medium text-primary-strong transition-opacity duration-200",
+                  active === i ? "opacity-100" : "opacity-0"
+                )}
+              >
+                {t(`see.${stage.key}`)}
+              </p>
             </div>
           ))}
         </div>

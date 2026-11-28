@@ -25,16 +25,6 @@ export function useDeposit() {
   });
 }
 
-/** Money back out of a fund into this cycle's cash, to cover a shortfall. */
-export function useWithdraw() {
-  const invalidate = useInvalidatePlan();
-  return useMutation({
-    mutationFn: ({ id, amount }: { id: string; amount: number }) =>
-      planApi.withdraw(id, { amount }),
-    onSuccess: invalidate,
-  });
-}
-
 export function useAddWish() {
   const invalidate = useInvalidatePlan();
   return useMutation({

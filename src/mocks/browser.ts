@@ -1,5 +1,6 @@
 import { setupWorker } from "msw/browser";
 
+import { resetAgentMock } from "@/mocks/agent";
 import { resetMockDb } from "@/mocks/db";
 import { dataHandlers, handlers } from "@/mocks/handlers";
 
@@ -18,4 +19,9 @@ declare global {
     pocketlyMock?: { reset: () => void };
   }
 }
-window.pocketlyMock = { reset: resetMockDb };
+window.pocketlyMock = {
+  reset: () => {
+    resetMockDb();
+    resetAgentMock();
+  },
+};

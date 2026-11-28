@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "use-intl";
 
-import { STATUS_STYLE } from "@/features/home/status";
+import { STATUS_STYLE } from "@/lib/status-style";
 import { isOverAllowance, usedPercent } from "@/features/home/utils";
 import { formatCurrency } from "@/lib/utils";
 import type { HomeAllowance } from "@/types/api";

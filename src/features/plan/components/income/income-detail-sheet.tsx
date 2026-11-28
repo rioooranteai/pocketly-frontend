@@ -68,9 +68,10 @@ export function IncomeDetailSheet({
                 {t("detail.editTitle")}
               </SheetTitle>
               <SheetDescription className="mt-1 mb-5 text-sm text-muted-foreground">
-                {t("form.description")}
+                {t(`form.description.${recurring ? "recurring" : "oneOff"}`)}
               </SheetDescription>
               <IncomeForm
+                kind={shown.kind}
                 initial={shown}
                 defaultDay={shown.day_of_month ?? 1}
                 isPending={update.isPending}

@@ -436,7 +436,16 @@ export interface PlanAllocation {
   bills: number;
   /** This cycle's deposits into savings targets. */
   savings: number;
-  /** What is left for the day-to-day; negative when over-committed. */
+  /**
+   * PROPOSED. Taken back out of savings by the agent this cycle to cover
+   * spending past the plan (see PlanResponse.rebalance); 0 otherwise.
+   * Not income: it is money the user already had.
+   */
+  from_savings: number;
+  /**
+   * What is left for the day-to-day: `income + from_savings − bills −
+   * savings`; negative when over-committed.
+   */
   free: number;
   /**
    * PROPOSED. Day-to-day spending logged in Dompet this cycle (every
@@ -549,30 +558,33 @@ export interface PlanResponse {
     recheck_date: string;
   };
   /**
-   * PROPOSED. Set on payday until the user closes the cycle that just
-   * ended; null the rest of the time.
+   * PROPOSED. What the agent already did this cycle because Dompet spent
+   * past the plan; null when nothing needed balancing.
    */
-  cycle_close: PlanCycleClose | null;
+  rebalance: PlanRebalance | null;
 }
 
-/** What closing the last cycle does — shown once, on payday. */
-export interface PlanCycleClose {
-  /** Money left over from the cycle that ended. */
-  leftover: number;
-  /** Recurring bills carried into the new cycle. */
-  recurring_bills: number;
-  /** Debts whose next installment comes up. */
-  installments: number;
-  /** Wishlist items checked again, and how many are now safe to buy. */
-  wishlist_checked: number;
-  wishlist_safe: number;
+/**
+ * The agent's balancing, taken in its fixed order of priority: defer the
+ * wishlist, cut this cycle's deposits into ordinary funds, then take from
+ * what those funds hold (the daily limit follows from what is left).
+ * Bills, installments and the emergency fund are never touched without
+ * talking it through, so what is still missing after that is reported.
+ */
+export interface PlanRebalance {
+  /** How far spending went past the plan, before the agent stepped in. */
+  shortfall: number;
+  /** In the order they were taken. */
+  steps: PlanRebalanceStep[];
+  /** Still missing after every step the agent may take alone; 0 when covered. */
+  still_short: number;
 }
 
-/** Closing the last cycle (proposed `POST /plan/cycle/close`, mock only). */
-export interface ClosePlanCycleRequest {
-  /** Fund the leftover goes into; null keeps it as money left this cycle. */
-  target_id: string | null;
-}
+export type PlanRebalanceStep =
+  | { kind: "wishlist_deferred"; count: number }
+  /** `target` is the user's own wording. */
+  | { kind: "savings_deposit_cut"; target: string; amount: number }
+  | { kind: "savings_withdrawn"; target: string; amount: number };
 
 // ============ Bills / Tagihan & utang (Rencana) Types (PROPOSED) ============
 //
@@ -692,4 +704,83 @@ export interface AssistantMessage {
 /** The conversation so far, oldest first; the last one is the new question. */
 export interface AssistantChatRequest {
   messages: { role: AssistantRole; text: string }[];
+}
+
+// ─── Agent reports (proposed, mock only) ────────────────────────────────
+// Pocketly runs the plan on its own: whenever something happens to the
+// money it re-checks the plan, changes what needs changing, and reports
+// back. The user is never asked to approve or undo — they read what
+// changed and, if their reality is different, talk it through with
+// Asisten, which adjusts the plan again.
+
+/**
+ * What set the agent off: something that moved money, or what the user
+ * told Asisten about their reality (the agent re-plans from that too).
+ */
+export type AgentTrigger =
+  | {
+      kind: "expense" | "income" | "bill_paid" | "payday";
+      /** The user's own wording, e.g. "Sepatu futsal". Not translated. */
+      name: string;
+      amount: number;
+      /** RFC 3339 */
+      occurred_at: string;
+    }
+  | {
+      kind: "conversation";
+      /** RFC 3339 */
+      occurred_at: string;
+    };
+
+/** One thing the agent changed, as facts; the catalog words it. */
+export type AgentChange =
+  | { kind: "status"; from: FinancialStatus; to: FinancialStatus }
+  | {
+      /** What a fund holds, e.g. last cycle's leftover put into it. */
+      kind: "savings_balance";
+      /** The user's own wording. */
+      target: string;
+      from: number;
+      to: number;
+    }
+  | { kind: "daily_limit"; from: number; to: number }
+  | {
+      kind: "wishlist_verdict";
+      /** The user's own wording. */
+      item: string;
+      from: FinancialStatus;
+      to: FinancialStatus;
+    }
+  | {
+      kind: "savings_deposit";
+      /** The user's own wording. */
+      target: string;
+      from: number;
+      to: number;
+    };
+
+export interface AgentReport {
+  id: string;
+  /** RFC 3339 */
+  created_at: string;
+  trigger: AgentTrigger;
+  changes: AgentChange[];
+  /** Why, written by the agent in the user's language. */
+  reason: string;
+  read: boolean;
+}
+
+/**
+ * `GET /agent/reports` — this cycle's reports, newest first. Unread ones
+ * open as a modal; all of them stay readable in Asisten. The agent only
+ * reports a meaningful change (status, a wishlist verdict, a savings
+ * deposit); smaller ones are applied without a report.
+ */
+export interface AgentReportsResponse {
+  reports: AgentReport[];
+}
+
+/** `POST /agent/reports/read` */
+export interface MarkAgentReportsReadRequest {
+  ids: string[];
 }

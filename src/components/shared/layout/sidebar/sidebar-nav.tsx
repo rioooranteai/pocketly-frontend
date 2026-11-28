@@ -1,14 +1,14 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "use-intl";
-import { House, Target, WalletCards } from "lucide-react";
+import { House, Sparkles, Target, WalletCards } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { ROUTES } from "@/lib/constants";
 import { SidebarNavItem } from "@/components/shared/layout/sidebar/sidebar-nav-item";
 
-// At most four destinations. Dompet holds the real money (purchases,
-// income, bills); Rencana the planning. Dompet is still served at
-// /transactions.
+// At most four destinations. Dompet logs what happened (money out and
+// in), Rencana holds what the plan is built on, Asisten is where the
+// user talks to Pocketly. Dompet is still served at /transactions.
 const NAV_ITEMS = [
   { labelKey: "home", href: ROUTES.DASHBOARD, icon: House },
   {
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
     icon: WalletCards,
   },
   { labelKey: "plan", href: ROUTES.PLAN, icon: Target },
+  { labelKey: "assistant", href: ROUTES.CHATBOT, icon: Sparkles },
 ] as const;
 
 /** The main destinations: icon buttons in the rail, labeled rows in the panel. */

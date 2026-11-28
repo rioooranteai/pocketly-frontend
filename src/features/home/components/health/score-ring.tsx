@@ -1,13 +1,15 @@
 import { useTranslations } from "use-intl";
 
-import { STATUS_STYLE } from "@/features/home/status";
+import { STATUS_STYLE } from "@/lib/status-style";
 import { ringDashArray } from "@/features/home/utils";
-import { cn } from "@/lib/utils";
 import type { FinancialStatus } from "@/types/api";
 
 const RADIUS = 52;
 
-/** The health score as a ring, with the status word pinned to its corner. */
+/**
+ * The health score as a ring, tinted by today's status. The status word
+ * itself is said once, in the allowance banner beside it.
+ */
 export function ScoreRing({
   score,
   status,
@@ -16,7 +18,6 @@ export function ScoreRing({
   status: FinancialStatus;
 }) {
   const t = useTranslations("home.health");
-  const tStatus = useTranslations("home.status");
   const style = STATUS_STYLE[status];
 
   return (
@@ -59,17 +60,6 @@ export function ScoreRing({
           {t("scoreOf")}
         </span>
       </div>
-
-      {/* Sits on the ring's top-right shoulder (≈45°). The box corner
-          itself is empty space at this size, so the badge moves in a bit. */}
-      <span
-        className={cn(
-          "absolute top-2 -right-1 flex h-[26px] items-center rounded-full px-3 text-xs font-bold shadow-[0_0_0_3px_var(--card)]",
-          style.pill
-        )}
-      >
-        {tStatus(status)}
-      </span>
     </div>
   );
 }

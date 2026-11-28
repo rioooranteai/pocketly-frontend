@@ -8,19 +8,18 @@ import {
   payBillMock,
   unpayBillMock,
 } from "@/mocks/bills";
+import { agentReportsMock, markAgentReportsReadMock } from "@/mocks/agent";
 import { assistantReplyMock } from "@/mocks/assistant";
 import { buildDashboardMock } from "@/mocks/dashboard";
 import { checkBalanceMock, expectedBalance } from "@/mocks/balance";
 import { buildHomeMock } from "@/mocks/home";
 import {
   addPlanIncomeMock,
-  closePlanCycleMock,
   addPlanTargetMock,
   addPlanWishMock,
   buildPlanMock,
   depositPlanTargetMock,
   removePlanIncomeMock,
-  withdrawPlanTargetMock,
   updatePlanIncomeMock,
 } from "@/mocks/plan";
 import { mockDb } from "@/mocks/db";
@@ -31,7 +30,6 @@ import type {
   AuthRegisterRequest,
   Category,
   CheckBalanceRequest,
-  ClosePlanCycleRequest,
   CreateBillRequest,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
@@ -39,6 +37,7 @@ import type {
   CreatePlanWishlistRequest,
   CreateTransactionRequest,
   FinancialStatus,
+  MarkAgentReportsReadRequest,
   TransactionResponse,
 } from "@/types/api";
 
@@ -229,6 +228,24 @@ export const dataHandlers = [
   // Proposed endpoint, not in the backend contract yet (see HomeResponse).
   // `?status=` is a dummy-mode convenience so Beranda can be reviewed in
   // all three states; the real backend works the status out itself.
+  // Proposed endpoints, not in the backend contract yet (see AgentReport).
+  http.get(api("/agent/reports"), async ({ request }) => {
+    await delay(300);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    return HttpResponse.json({ data: { reports: agentReportsMock() } });
+  }),
+
+  http.post(api("/agent/reports/read"), async ({ request }) => {
+    await delay(200);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as MarkAgentReportsReadRequest;
+    if (!Array.isArray(body.ids)) return fail(400, "ids must be an array");
+    markAgentReportsReadMock(body.ids);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
   http.get(api("/home"), async ({ request }) => {
     await delay(400);
     const unauthorized = authError(request);
@@ -250,20 +267,9 @@ export const dataHandlers = [
     const requested = new URL(request.url).searchParams.get("status");
     const status: FinancialStatus =
       requested === "warning" || requested === "stop" ? requested : "safe";
-    // `?close=1` previews the payday "close last cycle" step.
-    const closing = new URL(request.url).searchParams.get("close") === "1";
     return HttpResponse.json({
-      data: buildPlanMock(status, new Date(), closing, mockDb.list()),
+      data: buildPlanMock(status, new Date(), mockDb.list()),
     });
-  }),
-
-  http.post(api("/plan/cycle/close"), async ({ request }) => {
-    await delay(400);
-    const unauthorized = authError(request);
-    if (unauthorized) return unauthorized;
-    const body = (await request.json()) as ClosePlanCycleRequest;
-    closePlanCycleMock(body.target_id ?? null);
-    return new HttpResponse(null, { status: 204 });
   }),
 
   http.post(api("/home/balance"), async ({ request }) => {
@@ -383,24 +389,6 @@ export const dataHandlers = [
       { status: 201 }
     );
   }),
-
-  // Proposed: money taken back out of a fund to cover a shortfall.
-  http.post(
-    api("/plan/targets/:id/withdrawals"),
-    async ({ request, params }) => {
-      await delay(400);
-      const unauthorized = authError(request);
-      if (unauthorized) return unauthorized;
-      const body = (await request.json()) as CreatePlanDepositRequest;
-      if (!(body.amount > 0)) return fail(400, "amount must be greater than 0");
-      const target = withdrawPlanTargetMock(String(params.id), body.amount);
-      if (!target) return fail(400, "not enough in this fund");
-      return HttpResponse.json(
-        { message: "withdrawal added", data: target },
-        { status: 201 }
-      );
-    }
-  ),
 
   http.post(api("/plan/wishlist"), async ({ request }) => {
     await delay(400);

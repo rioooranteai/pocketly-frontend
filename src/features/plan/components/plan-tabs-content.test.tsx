@@ -17,7 +17,7 @@ const withQuery = (ui: React.ReactElement) => (
 );
 
 describe("Rencana tabs", () => {
-  it("income: recurring and one-off entries", () => {
+  it("Dompet income: what came in, extras logged here", () => {
     renderWithIntl(
       <QueryClientProvider client={new QueryClient()}>
         <IncomeTab plan={buildPlanMock("warning", now)} />
@@ -26,7 +26,7 @@ describe("Rencana tabs", () => {
     expect(screen.getByText("Gaji")).toBeInTheDocument();
     expect(screen.getByText("Freelance desain")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Tambah pemasukan" })
+      screen.getByRole("button", { name: "Catat pemasukan" })
     ).toBeInTheDocument();
   });
 

@@ -6,7 +6,6 @@ import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
-import { CycleCloseBanner } from "@/features/plan/components/cycle-close";
 import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
@@ -15,10 +14,10 @@ import { usePlan } from "@/features/plan/hooks/use-plan";
 import { ROUTES } from "@/lib/constants";
 
 /**
- * Rencana: planning only — where the money is meant to go before it is
- * spent: the allocation, savings and the wishlist. The real money (what
- * came in, what went out, the bills to pay) is in Dompet; the plan is
- * measured against it.
+ * Rencana: everything the plan is built on and where the money is meant
+ * to go — scheduled income, bills and debts, savings and the wishlist —
+ * set up once and rarely changed. What really happens to the money is
+ * logged in Dompet; the plan is measured against it.
  */
 export function PlanView() {
   const { data, isLoading, isError, refetch } = usePlan();
@@ -46,9 +45,6 @@ export function PlanView() {
         onSubmit={openSearch}
       />
       <PlanHeader plan={data} />
-      {data?.cycle_close && (
-        <CycleCloseBanner close={data.cycle_close} targets={data.targets} />
-      )}
 
       {isError ? (
         <PlanError onRetry={() => void refetch()} />

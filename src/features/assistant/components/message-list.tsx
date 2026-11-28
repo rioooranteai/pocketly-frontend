@@ -1,25 +1,9 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
-
+import { AssistantAvatar } from "@/components/shared/assistant-avatar";
 import { PurchaseCheckCard } from "@/features/assistant/components/purchase-check-card";
 import { cn } from "@/lib/utils";
 import type { AssistantMessage } from "@/types/api";
-
-/** The assistant's mark beside its messages. */
-export function AssistantAvatar({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground",
-        className
-      )}
-    >
-      <Sparkles size={15} />
-    </span>
-  );
-}
 
 /**
  * The conversation: the user's questions on the right, the assistant's

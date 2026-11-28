@@ -8,9 +8,41 @@ export const en: Messages = {
     reset: "Reset zoom",
     hint: "Scroll to zoom, drag to look around.",
   },
+  agent: {
+    report: {
+      eyebrow: "Pocketly report",
+      title: "I've adjusted your plan",
+      trigger: {
+        expense: "After you logged {name} {amount} at {time}.",
+        income: "After {name} {amount} came in at {time}.",
+        bill_paid: "After {name} {amount} was paid at {time}.",
+        payday: "Payday: {name} {amount} came in at {time}.",
+        conversation: "After you talked it through in Assistant at {time}.",
+      },
+      changes: "What changed",
+      discuss: "Talk it through with Pocketly",
+      ok: "Got it",
+    },
+    history: {
+      title: "Pocketly reports",
+      hint: "Everything I changed this cycle, and why.",
+      meta: "{date} · {count, plural, one {# change} other {# changes}}",
+      empty: "No changes this cycle yet.",
+      failed: "Couldn't load the reports.",
+    },
+    change: {
+      status: "Money status",
+      daily_limit: "Daily limit",
+      savings_balance: "{target} balance",
+      savings_deposit: "{target} deposit this month",
+      wishlist_verdict: "Wishlist: {item}",
+      becomes: "becomes",
+    },
+  },
   assistant: {
     title: "Pocketly assistant",
-    subtitle: "Reads your plan and wallet. Never moves money without you.",
+    subtitle:
+      "Runs your plan and reports every change. Tell me what you need and I'll adjust.",
     newChat: "New chat",
     inputLabel: "Message to the assistant",
     placeholder: "Ask anything about your money…",
@@ -19,6 +51,7 @@ export const en: Messages = {
       "The assistant can be wrong. Double-check key numbers before deciding.",
     failed: "The assistant couldn't answer. Try sending again.",
     buyPrefill: "I want to buy ",
+    reportPrefill: "About the plan change just now, ",
     empty: {
       greeting: "Hi {name}, what shall we check today?",
       greetingPlain: "Hi, what shall we check today?",
@@ -54,7 +87,6 @@ export const en: Messages = {
       label: "Wallet sections",
       expenses: "Spending",
       income: "Income",
-      bills: "Bills & debts",
     },
   },
   datePicker: {
@@ -178,6 +210,7 @@ export const en: Messages = {
     buyAction: "Thinking of buying?",
     buyHint: "Check before you spend",
     plan: "Plan",
+    assistant: "Assistant",
     accountMenu: "Account menu",
     mainNavigation: "Main navigation",
     logout: "Log out",
@@ -221,13 +254,7 @@ export const en: Messages = {
     uncategorized: "Uncategorized",
   },
   transactions: {
-    greeting: {
-      morning: "Good morning, {name}!",
-      midday: "Good afternoon, {name}!",
-      afternoon: "Good afternoon, {name}!",
-      night: "Good evening, {name}!",
-      fallbackName: "there",
-    },
+    title: "Money out",
     searchPlaceholder: "Search descriptions or items…",
     scanReceipt: "Scan Receipt",
     addManual: "Add Manually",
@@ -370,18 +397,14 @@ export const en: Messages = {
   home: {
     loadFailed: "Couldn't load your home screen.",
     loading: "Loading your home screen",
-    searchPlaceholder: "Search transactions, bills or items…",
-    status: {
-      safe: "Safe",
-      warning: "Careful",
-      stop: "Stop",
-    },
+    searchPlaceholder: "Search transactions or items…",
     greeting: {
       morning: "Good morning, {name}",
       afternoon: "Good afternoon, {name}",
       evening: "Good evening, {name}",
     },
     allowance: {
+      seeRebalance: "See what Pocketly did",
       used: "{spent} of {limit} spent",
       over: "{amount} past today's allowance",
       usedShare: "{percent, number}%",
@@ -432,7 +455,7 @@ export const en: Messages = {
     },
     categories: {
       title: "Where most of your money went this month",
-      viewAll: "See dashboard",
+      viewAll: "See transactions",
       count: "{count, plural, one {# transaction} other {# transactions}}",
       share: "{share, number}%",
       shareLabel: "{share, number}% of this month's spending",
@@ -447,7 +470,6 @@ export const en: Messages = {
       dailyLabel: "Daily limit",
       dailyAfter: "{now} → {after}",
       seeTransactions: "See the purchases",
-      actions: "Spending pattern actions",
       empty: "No pattern stands out yet",
       emptyHint: "Pocketly will flag a habit once it starts costing you.",
     },
@@ -460,7 +482,6 @@ export const en: Messages = {
       recheckValue: "On payday",
       remainingLabel: "That's in",
       remainingValue: "{count, plural, one {# day} other {# days}}",
-      actions: "Wishlist actions",
       empty: "Your wishlist is empty",
       emptyHint: "Things you put off through the assistant show up here.",
     },
@@ -499,7 +520,7 @@ export const en: Messages = {
     title: "Plan",
     loading: "Loading plan",
     loadFailed: "Couldn't load your plan.",
-    searchPlaceholder: "Search transactions, bills or items…",
+    searchPlaceholder: "Search transactions or items…",
     cycle: "Cycle {start} – {end}",
     paydayLabel: "Next payday",
     soon: "Coming soon",
@@ -515,16 +536,24 @@ export const en: Messages = {
       warning: "Careful",
       stop: "Stop",
     },
-    days: "{count, plural, one {# day} other {# days}}",
     income: {
       title: "Income this month",
       recurring: "Scheduled",
-      listTitle: "Income",
       oneOff: "Extra",
       recurringMeta: "{source}, day {day, number} of each month",
       oneOffMeta: "{source}, came in {date}",
-      actions: "Actions for {name}",
-      empty: "No income yet. Add your salary or first income with Add income.",
+      schedule: {
+        title: "Recurring income",
+        summary:
+          "<b>{amount}</b> a month from {count, plural, one {# source} other {# sources}}. It shows up in Wallet when it lands.",
+        empty:
+          "No recurring income yet. Add your salary so Pocketly can build your plan.",
+      },
+      log: {
+        title: "Money in this cycle",
+        empty:
+          "Nothing has come in this cycle yet. Income set up in Plan shows up here when it lands.",
+      },
       stats: {
         trend: "Income trend",
         range: "Trend range",
@@ -533,21 +562,13 @@ export const en: Messages = {
         changeDown: "−{amount} ({percent, number}%) on the last cycle",
         changeFlat: "Same as the last cycle",
         averageValue: "Average {amount}",
-        thisCycle: "This cycle",
         split: "Scheduled vs extra",
-        next: "Next income",
-        nextWhen: "{name}, in {count, plural, one {# day} other {# days}}",
-        nextToday: "{name}, today",
-        nextNone: "Nothing pending",
-        nextNoneHint: "All scheduled income for this cycle is in.",
         total: "Total income",
         up: "{percent, number}% up on the last cycle",
         down: "{percent, number}% down on the last cycle",
         flat: "Same as the last cycle",
         noPrevious: "Your first cycle",
         percent: "{percent, number}%",
-        nextCycle: "Next cycle",
-        payday: "Starts {date}",
       },
       sources: {
         salary: "Salary",
@@ -566,7 +587,10 @@ export const en: Messages = {
         gift: "Gift",
         other: "Other",
       },
-      add: "Add income",
+      add: {
+        recurring: "Add recurring income",
+        oneOff: "Log income",
+      },
       detail: {
         editTitle: "Edit income",
         deleteTitle: "Delete this income?",
@@ -581,12 +605,15 @@ export const en: Messages = {
         delete: "Delete",
       },
       form: {
-        title: "Add income",
-        description:
-          "Scheduled income comes in every month at a fixed amount; extras are recorded once.",
-        type: "Income type",
-        salary: "Scheduled",
-        extra: "Extra",
+        title: {
+          recurring: "Add recurring income",
+          oneOff: "Log income",
+        },
+        description: {
+          recurring:
+            "Comes in every month at a fixed amount, like a salary. Pocketly builds your plan from it.",
+          oneOff: "Money outside the usual: a transfer, a bonus, or a project.",
+        },
         category: "Category",
         name: "Name",
         salaryNamePlaceholder: "e.g. Office salary, Family support",
@@ -613,7 +640,6 @@ export const en: Messages = {
       panel: {
         month: "This month",
         paidOf: "<b>{paid}</b> of {total} paid",
-        unpaid: "Still to pay",
         late: "Late",
         lateValue: "{count, plural, one {# bill} other {# bills}}",
         debts: "Debts",
@@ -689,43 +715,22 @@ export const en: Messages = {
         },
       },
     },
-    cycleClose: {
-      banner: "Payday is here. Last cycle left <b>{amount}</b>.",
-      bannerHint: "Close last cycle first, so the new one starts clean.",
-      open: "Close last cycle",
-      title: "Close last cycle",
-      description: "Just once each payday.",
-      where: "Where should the {amount} go?",
-      fundHint: "{saved} of {goal}",
-      keep: "Keep it as money left",
-      keepHint: "Counted in this cycle's daily limit",
-      automatic: "Done for you",
-      bills:
-        "{count, plural, one {# recurring bill comes} other {# recurring bills come}} back in the new cycle",
-      installments:
-        "{count, plural, one {# installment moves} other {# installments move}} to the next payment",
-      wishlist:
-        "{count, plural, one {# wishlist item} other {# wishlist items}} checked again, {safe, number} safe to buy",
-      submit: "Start the new cycle",
-      saving: "Saving…",
-      cancel: "Cancel",
-      failed: "Couldn't save. Try again.",
-    },
-    shortfall: {
-      title: "You're {amount} short until payday",
-      body: "Spending in Wallet has gone past the money the plan left. Choose how to cover it — nothing is moved for you.",
-      fromSavings: "Take from savings",
-      wishlist: "Put off the wishlist",
-      tighten: "I'll cut back",
-      withdraw: {
-        title: "Take from savings",
-        description: "You're {amount} short. Pick the fund that covers it.",
-        fund: "From fund",
-        amount: "Amount to take",
-        tooMuch: "This fund only holds {amount}.",
-        covers: "That covers it. This fund keeps {left}.",
-        partly: "Still {gap} short after this.",
+    rebalance: {
+      title: "Pocketly has balanced your plan",
+      body: "Spending in Wallet went <b>{amount}</b> past the plan. Here's what I did, in order of priority:",
+      steps: {
+        wishlist_deferred:
+          "Put off {count, plural, one {# wishlist item} other {# wishlist items}} until payday",
+        savings_deposit_cut:
+          "Cut this month's <b>{target}</b> deposit by <b>{amount}</b>",
+        savings_withdrawn: "Took <b>{amount}</b> from <b>{target}</b> savings",
       },
+      untouched: "Bills, installments and your emergency fund are untouched.",
+      covered:
+        "Your plan adds up again. Daily limit until payday: <b>{daily}</b>.",
+      stillShort:
+        "Still {amount} short of payday. I can't close the rest alone without your emergency fund. Let's work it out together, without borrowing.",
+      discuss: "Talk it through",
     },
     map: {
       actual: {
@@ -737,7 +742,7 @@ export const en: Messages = {
         billsUnder: "{amount} under plan",
         dayToDay: "Money left",
         spentOf: "{spent} of {total}",
-        left: "{amount} left · today's limit {daily}",
+        left: "{amount} left",
         ranOut: "{amount} over what was left",
       },
       title: "Money allocation",
@@ -749,6 +754,7 @@ export const en: Messages = {
         wishlist: "If the wishlist is bought",
       },
       pending: "+{amount} still coming",
+      fromSavings: "+{amount} from savings",
       took: {
         income: "Already received",
         bills: "to bills & debts",
@@ -756,7 +762,8 @@ export const en: Messages = {
         wishlist: "to the wishlist",
       },
       see: {
-        bills: "See in Wallet",
+        income: "See recurring income",
+        bills: "See bills",
         savings: "See savings",
         wishlist: "See the wishlist",
       },
@@ -784,13 +791,8 @@ export const en: Messages = {
       emptyTitle: "Start your first savings",
       emptyHint: "For something you want to buy, or an emergency fund.",
       saved: "Saved so far",
-      savedOf: "of {goal} across {count, plural, one {# fund} other {# funds}}",
       deposit: "Monthly deposits",
-      depositNote:
-        "{percent, number}% of income · set aside before your allowance",
       primary: "Main fund (shown on Home)",
-      primaryNote: "{name} · reached ~{month}",
-      noPrimary: "Not chosen yet",
       tag: {
         primary: "Main fund",
         emergency: "Emergency fund, {months} months covered",
@@ -799,10 +801,8 @@ export const en: Messages = {
       progress: "{saved} / {goal}",
       percent: "{percent, number}%",
       deadline: "Deadline",
-      noDeadline: "None",
       monthly: "Deposit",
       perMonth: "{amount}/mo",
-      eta: "Expected",
       note: {
         onTrack: "On track for the {deadline} deadline.",
         late: "Behind its deadline. Needs {amount}/mo to make {deadline}.",
@@ -858,7 +858,6 @@ export const en: Messages = {
         after: "Saved becomes <b>{saved}</b> of {goal} ({percent, number}%).",
       },
       add: "Deposit",
-      actions: "Actions for {name}",
       empty: "No savings yet.",
     },
     wishlist: {
@@ -874,30 +873,21 @@ export const en: Messages = {
       emptyTitle: "Not sure about a purchase? Park it here",
       emptyHint:
         "It waits until payday, then Pocketly checks whether it's safe to buy.",
-      header:
-        "Wishlist · {count, plural, one {# item} other {# items}} · {amount} on hold until {date}",
       why: {
         now: "Buying it now drops your daily allowance from {daily} to {after} until payday.",
         wait: "Wait until {date} and setting aside {perDay} a day pays for it in cash.",
       },
       deferredPill: "Put off {date}",
-      recheckPill: "Checked again {date}",
       price: "Price",
-      waiting: "Held for",
-      perDay: "Save per day",
       progress: "{percent, number}% of the way to payday",
-      daysLeft: "{count, plural, one {# day} other {# days}} left",
       eyebrow: "On hold until payday",
       from: "Today",
       intro:
         "Things you put off with the Assistant. On payday Pocketly checks again which ones are safe to buy.",
       total: "On hold",
       left: "In",
-      deferred: "Put off",
-      recheck: "Checked again",
       recheckValue: "On payday, {date}",
       check: "Check it now",
-      toTarget: "Start saving",
       add: "Add wish",
       form: {
         title: "Add to wishlist",
@@ -916,7 +906,6 @@ export const en: Messages = {
         impact:
           "Buying it now makes the daily limit <b>{after}</b> (now {now}).",
       },
-      remove: "Remove {name}",
     },
   },
   dashboard: {

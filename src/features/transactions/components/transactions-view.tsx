@@ -25,16 +25,6 @@ import {
   TRANSACTIONS_PAGE_SIZE,
 } from "@/features/transactions/list-utils";
 import { paginate } from "@/lib/pagination";
-import { useAuthStore } from "@/stores/auth";
-
-/** Part of the day for the greeting, by local time. */
-function getDayPart(date = new Date()) {
-  const hour = date.getHours();
-  if (hour >= 4 && hour < 11) return "morning";
-  if (hour >= 11 && hour < 15) return "midday";
-  if (hour >= 15 && hour < 18) return "afternoon";
-  return "night";
-}
 
 /**
  * Dompet's "Pengeluaran" tab: every purchase logged. `tabs` is Dompet's
@@ -43,9 +33,6 @@ function getDayPart(date = new Date()) {
 export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
   const t = useTranslations("transactions");
   const locale = useLocale();
-  const firstName =
-    useAuthStore((s) => s.user?.name?.trim().split(/\s+/)[0]) ??
-    t("greeting.fallbackName");
   const { data, isLoading, isError, refetch } = useTransactions();
 
   const {
@@ -123,7 +110,7 @@ export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
         <div className="flex items-center justify-between gap-4 px-4 pt-5 md:px-6">
           <div className="min-w-0">
             <h1 className="text-[26px] font-medium tracking-tight text-foreground lg:text-[32px]">
-              {t(`greeting.${getDayPart()}`, { name: firstName })}
+              {t("title")}
             </h1>
             <TransactionsSummaryLine
               transactions={data}

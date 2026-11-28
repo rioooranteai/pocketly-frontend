@@ -7,6 +7,14 @@ async function logIn(page: Page) {
   await page.getByPlaceholder("Kata sandi kamu").fill("rahasia123");
   await page.getByRole("button", { name: "Masuk" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  // Pocketly reports what it changed in the plan; it is read first. Wait
+  // for the server to hear it, or the next page load shows it again.
+  const markedRead = page.waitForResponse((r) =>
+    r.url().endsWith("/agent/reports/read")
+  );
+  await page.getByRole("button", { name: "Oke, paham" }).click();
+  await markedRead;
+  await expect(page.getByRole("dialog")).toBeHidden();
 }
 
 test("rejects a wrong password", async ({ page }) => {

@@ -11,10 +11,41 @@ export const id = {
     reset: "Kembali ke ukuran awal",
     hint: "Scroll untuk zoom, geser untuk melihat bagian lain.",
   },
+  agent: {
+    report: {
+      eyebrow: "Laporan Pocketly",
+      title: "Rencanamu sudah kusesuaikan",
+      trigger: {
+        expense: "Setelah kamu mencatat {name} {amount} pukul {time}.",
+        income: "Setelah {name} {amount} masuk pukul {time}.",
+        bill_paid: "Setelah {name} {amount} dibayar pukul {time}.",
+        payday: "Gajian hari ini: {name} {amount} masuk pukul {time}.",
+        conversation: "Setelah kamu bercerita di Asisten pukul {time}.",
+      },
+      changes: "Yang berubah",
+      discuss: "Diskusikan dengan Pocketly",
+      ok: "Oke, paham",
+    },
+    history: {
+      title: "Laporan Pocketly",
+      hint: "Semua yang kuubah siklus ini, dan alasannya.",
+      meta: "{date} · {count, plural, other {# perubahan}}",
+      empty: "Belum ada perubahan siklus ini.",
+      failed: "Laporan gagal dimuat.",
+    },
+    change: {
+      status: "Status keuangan",
+      daily_limit: "Jatah harian",
+      savings_balance: "Isi {target}",
+      savings_deposit: "Setoran {target} bulan ini",
+      wishlist_verdict: "Wishlist: {item}",
+      becomes: "menjadi",
+    },
+  },
   assistant: {
     title: "Asisten Pocketly",
     subtitle:
-      "Membaca rencana dan dompetmu. Tidak memindahkan uang tanpa izinmu.",
+      "Mengatur rencanamu dan melapor setiap ada perubahan. Ceritakan kebutuhanmu, nanti kusesuaikan.",
     newChat: "Mulai baru",
     inputLabel: "Pesan untuk asisten",
     placeholder: "Tanya apa saja soal uangmu…",
@@ -23,6 +54,7 @@ export const id = {
       "Asisten bisa keliru. Cek lagi angka penting sebelum memutuskan.",
     failed: "Asisten gagal menjawab. Coba kirim lagi.",
     buyPrefill: "Mau beli ",
+    reportPrefill: "Soal perubahan rencana tadi, ",
     empty: {
       greeting: "Halo {name}, mau cek apa hari ini?",
       greetingPlain: "Halo, mau cek apa hari ini?",
@@ -61,7 +93,6 @@ export const id = {
       label: "Bagian dompet",
       expenses: "Pengeluaran",
       income: "Pemasukan",
-      bills: "Tagihan & utang",
     },
   },
   datePicker: {
@@ -185,6 +216,7 @@ export const id = {
     buyAction: "Mau beli sesuatu?",
     buyHint: "Cek dulu sebelum keluar uang",
     plan: "Rencana",
+    assistant: "Asisten",
     accountMenu: "Menu akun",
     mainNavigation: "Navigasi utama",
     logout: "Keluar",
@@ -231,13 +263,7 @@ export const id = {
     uncategorized: "Belum dikategorikan",
   },
   transactions: {
-    greeting: {
-      morning: "Selamat pagi, {name}!",
-      midday: "Selamat siang, {name}!",
-      afternoon: "Selamat sore, {name}!",
-      night: "Selamat malam, {name}!",
-      fallbackName: "kamu",
-    },
+    title: "Uang keluar",
     searchPlaceholder: "Cari deskripsi atau item…",
     scanReceipt: "Scan Struk",
     addManual: "Tambah Manual",
@@ -379,18 +405,14 @@ export const id = {
   home: {
     loadFailed: "Gagal memuat beranda.",
     loading: "Memuat beranda",
-    searchPlaceholder: "Cari transaksi, tagihan, atau item…",
-    status: {
-      safe: "Aman",
-      warning: "Waspada",
-      stop: "Stop",
-    },
+    searchPlaceholder: "Cari transaksi atau item…",
     greeting: {
       morning: "Selamat pagi, {name}",
       afternoon: "Selamat siang, {name}",
       evening: "Selamat malam, {name}",
     },
     allowance: {
+      seeRebalance: "Lihat yang Pocketly lakukan",
       used: "Terpakai {spent} dari {limit}",
       over: "Lewat {amount} dari jatah hari ini",
       usedShare: "{percent, number}%",
@@ -444,7 +466,7 @@ export const id = {
     },
     categories: {
       title: "Paling banyak dibelanjakan bulan ini",
-      viewAll: "Lihat dashboard",
+      viewAll: "Lihat transaksi",
       count: "{count, plural, other {# transaksi}}",
       share: "{share, number}%",
       shareLabel: "{share, number}% dari pengeluaran bulan ini",
@@ -459,7 +481,6 @@ export const id = {
       dailyLabel: "Jatah harian",
       dailyAfter: "{now} → {after}",
       seeTransactions: "Lihat transaksinya",
-      actions: "Aksi pola belanja",
       empty: "Belum ada pola yang menonjol",
       emptyHint: "Pocketly kabari kalau ada kebiasaan yang mulai mahal.",
     },
@@ -472,7 +493,6 @@ export const id = {
       recheckValue: "Saat gajian",
       remainingLabel: "Tinggal",
       remainingValue: "{count, plural, other {# hari}}",
-      actions: "Aksi wishlist",
       empty: "Wishlist masih kosong",
       emptyHint: "Barang yang kamu tunda lewat Asisten muncul di sini.",
     },
@@ -511,7 +531,7 @@ export const id = {
     title: "Rencana",
     loading: "Memuat rencana",
     loadFailed: "Gagal memuat rencana.",
-    searchPlaceholder: "Cari transaksi, tagihan, atau item…",
+    searchPlaceholder: "Cari transaksi atau item…",
     cycle: "Siklus {start} – {end}",
     paydayLabel: "Gajian berikutnya",
     soon: "Segera hadir",
@@ -527,17 +547,24 @@ export const id = {
       warning: "Waspada",
       stop: "Stop",
     },
-    days: "{count, plural, other {# hari}}",
     income: {
       title: "Pemasukan bulan ini",
       recurring: "Terjadwal",
-      listTitle: "Pemasukan",
       oneOff: "Tambahan",
       recurringMeta: "{source}, tiap tanggal {day, number}",
       oneOffMeta: "{source}, masuk {date}",
-      actions: "Aksi {name}",
-      empty:
-        "Belum ada pemasukan. Catat gaji atau pemasukan pertamamu dengan tombol Tambah pemasukan.",
+      schedule: {
+        title: "Pemasukan rutin",
+        summary:
+          "<b>{amount}</b> tiap bulan dari {count, plural, other {# sumber}}. Masuk otomatis ke Dompet saat tiba.",
+        empty:
+          "Belum ada pemasukan rutin. Tambahkan gajimu supaya Pocketly bisa menyusun rencana.",
+      },
+      log: {
+        title: "Uang masuk siklus ini",
+        empty:
+          "Belum ada uang masuk siklus ini. Gaji yang sudah diatur di Rencana muncul di sini saat tiba.",
+      },
       stats: {
         trend: "Tren pemasukan",
         range: "Rentang tren",
@@ -546,21 +573,13 @@ export const id = {
         changeDown: "−{amount} ({percent, number}%) dari siklus lalu",
         changeFlat: "Sama dengan siklus lalu",
         averageValue: "Rata-rata {amount}",
-        thisCycle: "Siklus ini",
         split: "Terjadwal vs tambahan",
-        next: "Pemasukan berikutnya",
-        nextWhen: "{name}, {count, plural, other {# hari}} lagi",
-        nextToday: "{name}, hari ini",
-        nextNone: "Tidak ada yang ditunggu",
-        nextNoneHint: "Semua pemasukan terjadwal siklus ini sudah masuk.",
         total: "Total pemasukan",
         up: "{percent, number}% dari siklus sebelumnya",
         down: "Turun {percent, number}% dari siklus sebelumnya",
         flat: "Sama dengan siklus sebelumnya",
         noPrevious: "Siklus pertamamu",
         percent: "{percent, number}%",
-        nextCycle: "Siklus berikutnya",
-        payday: "Mulai {date}",
       },
       sources: {
         salary: "Gaji",
@@ -579,7 +598,10 @@ export const id = {
         gift: "Hadiah",
         other: "Lainnya",
       },
-      add: "Tambah pemasukan",
+      add: {
+        recurring: "Tambah pemasukan rutin",
+        oneOff: "Catat pemasukan",
+      },
       detail: {
         editTitle: "Ubah pemasukan",
         deleteTitle: "Hapus pemasukan?",
@@ -593,12 +615,16 @@ export const id = {
         delete: "Hapus",
       },
       form: {
-        title: "Tambah pemasukan",
-        description:
-          "Terjadwal masuk tiap bulan dengan jumlah tetap; tambahan dicatat sekali.",
-        type: "Jenis pemasukan",
-        salary: "Terjadwal",
-        extra: "Tambahan",
+        title: {
+          recurring: "Tambah pemasukan rutin",
+          oneOff: "Catat pemasukan",
+        },
+        description: {
+          recurring:
+            "Masuk tiap bulan dengan jumlah tetap, misalnya gaji. Pocketly menyusun rencanamu dari sini.",
+          oneOff:
+            "Uang masuk di luar yang rutin: kiriman, bonus, atau hasil proyek.",
+        },
         category: "Kategori",
         name: "Nama",
         salaryNamePlaceholder: "mis. Gaji kantor, Kiriman ortu",
@@ -625,7 +651,6 @@ export const id = {
       panel: {
         month: "Bulan ini",
         paidOf: "<b>{paid}</b> dari {total} sudah dibayar",
-        unpaid: "Belum dibayar",
         late: "Telat",
         lateValue: "{count, plural, other {# tagihan}}",
         debts: "Utang",
@@ -701,45 +726,23 @@ export const id = {
         },
       },
     },
-    cycleClose: {
-      banner: "Gajian sudah masuk. Siklus lalu tersisa <b>{amount}</b>.",
-      bannerHint:
-        "Tutup siklus lalu dulu, supaya siklus baru mulai dengan rapi.",
-      open: "Tutup siklus lalu",
-      title: "Tutup siklus lalu",
-      description: "Cukup sekali tiap gajian.",
-      where: "Sisa {amount} mau ke mana?",
-      fundHint: "{saved} dari {goal}",
-      keep: "Biarkan jadi uang sisa",
-      keepHint: "Ikut dihitung ke jatah harian siklus ini",
-      automatic: "Yang berjalan otomatis",
-      bills:
-        "{count, plural, other {# tagihan rutin}} muncul lagi di siklus baru",
-      installments:
-        "{count, plural, other {# cicilan}} maju ke pembayaran berikutnya",
-      wishlist:
-        "{count, plural, other {# barang wishlist}} dicek ulang, {safe, plural, other {# aman dibeli}}",
-      submit: "Mulai siklus baru",
-      saving: "Menyimpan…",
-      cancel: "Batal",
-      failed: "Gagal menyimpan. Coba lagi.",
-    },
-    shortfall: {
-      title: "Uangmu kurang {amount} sampai gajian",
-      body: "Belanja di Dompet sudah melewati uang sisa di rencana. Pilih cara menutupnya, tidak ada yang dipindah otomatis.",
-      fromSavings: "Ambil dari tabungan",
-      wishlist: "Tunda wishlist",
-      tighten: "Saya akan berhemat",
-      withdraw: {
-        title: "Ambil dari tabungan",
-        description:
-          "Uangmu kurang {amount}. Pilih tabungan yang dipakai untuk menutupnya.",
-        fund: "Dari tabungan",
-        amount: "Jumlah yang diambil",
-        tooMuch: "Isi tabungan ini cuma {amount}.",
-        covers: "Kekurangannya tertutup. Sisa tabungan ini {left}.",
-        partly: "Masih kurang {gap} setelah ini.",
+    rebalance: {
+      title: "Pocketly sudah menyeimbangkan rencanamu",
+      body: "Belanja di Dompet melewati rencana sebanyak <b>{amount}</b>. Ini yang sudah kulakukan, sesuai urutan prioritas:",
+      steps: {
+        wishlist_deferred:
+          "Menunda {count, plural, other {# barang}} di wishlist sampai gajian",
+        savings_deposit_cut:
+          "Mengurangi setoran <b>{target}</b> bulan ini sebesar <b>{amount}</b>",
+        savings_withdrawn:
+          "Mengambil <b>{amount}</b> dari tabungan <b>{target}</b>",
       },
+      untouched: "Tagihan, cicilan, dan dana darurat tidak kusentuh.",
+      covered:
+        "Rencanamu kembali cukup. Jatah harian sampai gajian: <b>{daily}</b>.",
+      stillShort:
+        "Masih kurang {amount} sampai gajian. Sisanya tidak bisa kututup sendiri tanpa dana darurat. Yuk, kita bahas caranya, tanpa pinjaman.",
+      discuss: "Diskusikan",
     },
     map: {
       actual: {
@@ -751,7 +754,7 @@ export const id = {
         billsUnder: "Hemat {amount} dari rencana",
         dayToDay: "Uang sisa",
         spentOf: "{spent} dari {total}",
-        left: "Sisa {amount} · jatah hari ini {daily}",
+        left: "Sisa {amount}",
         ranOut: "Lebih {amount} dari uang sisa",
       },
       title: "Alokasi uang",
@@ -763,6 +766,7 @@ export const id = {
         wishlist: "Kalau wishlist dibeli",
       },
       pending: "+{amount} belum masuk",
+      fromSavings: "+{amount} dari tabungan",
       took: {
         income: "Yang sudah masuk",
         bills: "untuk tagihan & utang",
@@ -770,7 +774,8 @@ export const id = {
         wishlist: "untuk wishlist",
       },
       see: {
-        bills: "Lihat di Dompet",
+        income: "Lihat pemasukan rutin",
+        bills: "Lihat tagihan",
         savings: "Lihat tabungan",
         wishlist: "Lihat wishlist",
       },
@@ -798,12 +803,8 @@ export const id = {
       emptyTitle: "Mulai tabungan pertamamu",
       emptyHint: "Untuk barang yang mau dibeli, atau dana darurat.",
       saved: "Sudah terkumpul",
-      savedOf: "dari {goal} di {count, plural, other {# tabungan}}",
       deposit: "Setoran per bulan",
-      depositNote: "{percent, number}% pemasukan · disisihkan sebelum jatah",
       primary: "Tabungan utama (tampil di Beranda)",
-      primaryNote: "{name} · tercapai ±{month}",
-      noPrimary: "Belum dipilih",
       tag: {
         primary: "Tabungan utama",
         emergency: "Dana darurat, cukup {months} bulan",
@@ -812,10 +813,8 @@ export const id = {
       progress: "{saved} / {goal}",
       percent: "{percent, number}%",
       deadline: "Tenggat",
-      noDeadline: "Tidak ada",
       monthly: "Setoran",
       perMonth: "{amount}/bln",
-      eta: "Perkiraan tercapai",
       note: {
         onTrack: "Sesuai jalur untuk tenggat {deadline}.",
         late: "Telat dari tenggat. Butuh {amount}/bln supaya tepat {deadline}.",
@@ -872,7 +871,6 @@ export const id = {
           "Terkumpul jadi <b>{saved}</b> dari {goal} ({percent, number}%).",
       },
       add: "Setor",
-      actions: "Aksi tabungan {name}",
       empty: "Belum ada tabungan.",
     },
     wishlist: {
@@ -888,30 +886,21 @@ export const id = {
       emptyTitle: "Ragu mau beli sesuatu? Simpan di sini dulu",
       emptyHint:
         "Barangnya ditahan sampai gajian, lalu Pocketly cek lagi apakah aman dibeli.",
-      header:
-        "Wishlist · {count, plural, other {# barang}} · {amount} ditahan sampai {date}",
       why: {
         now: "Kalau dibeli sekarang, jatah harianmu turun dari {daily} jadi {after} sampai gajian.",
         wait: "Kalau ditunda sampai {date}, cukup sisihkan {perDay} per hari dan barangnya bisa dibeli tunai.",
       },
       deferredPill: "Ditunda {date}",
-      recheckPill: "Dicek lagi {date}",
       price: "Harga",
-      waiting: "Sudah ditahan",
-      perDay: "Nabung/hari",
       progress: "{percent, number}% menuju gajian",
-      daysLeft: "{count, plural, other {# hari}} lagi",
       eyebrow: "Ditunda sampai gajian",
       from: "Hari ini",
       intro:
         "Barang yang kamu tunda lewat Asisten. Saat gajian, Pocketly cek lagi mana yang aman dibeli.",
       total: "Total ditunda",
       left: "Tinggal",
-      deferred: "Ditunda",
-      recheck: "Dicek lagi",
       recheckValue: "Saat gajian, {date}",
       check: "Cek beli sekarang",
-      toTarget: "Mulai menabung",
       add: "Tambah wishlist",
       form: {
         title: "Tambah wishlist",
@@ -930,7 +919,6 @@ export const id = {
         impact:
           "Kalau beli sekarang, jatah harian jadi <b>{after}</b> (sekarang {now}).",
       },
-      remove: "Hapus {name}",
     },
   },
   dashboard: {

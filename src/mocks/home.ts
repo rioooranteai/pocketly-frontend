@@ -210,7 +210,7 @@ export function buildHomeMock(
   // The same plan Rencana shows, measured against Dompet: its daily
   // limit is re-worked from what is really left, and money that ran out
   // turns the day to stop.
-  const plan = buildPlanMock(status, now, false, transactions);
+  const plan = buildPlanMock(status, now, transactions);
   const state = buildState(plan.allocation.status, now);
   const allowance = {
     ...state.allowance,

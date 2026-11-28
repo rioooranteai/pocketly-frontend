@@ -19,7 +19,11 @@ import {
 import { daysUntil, isLogReminderDue } from "@/features/home/utils";
 import { ROUTES } from "@/lib/constants";
 import { cn, toDateInputValue } from "@/lib/utils";
+import { useAutoModal } from "@/stores/auto-modal";
 import type { HomeBalance } from "@/types/api";
+
+/** This modal's name in the auto-modal slot. */
+const SLOT = "log-reminder";
 
 /** How long "Sudah semua" keeps the reminder quiet. */
 const DONE_PUT_OFF_DAYS = 3;
@@ -53,24 +57,38 @@ function readPutOff(): string | null {
  * "Update catatan": a pill in the allowance banner, and a modal that also
  * opens by itself when nothing was logged for a while (see
  * isLogReminderDue), at most once a day. "Nanti saja" puts it off until
- * tomorrow.
+ * tomorrow. It takes turns with the agent's report (see useAutoModal):
+ * when the report is already showing, the reminder stays quiet this visit.
  */
 export function BalanceCheck({ balance }: { balance: HomeBalance }) {
   const t = useTranslations("home.balance");
+  const claim = useAutoModal((s) => s.claim);
+  const release = useAutoModal((s) => s.release);
   // Beranda renders this only once its data has loaded in the browser, so
   // reading storage here is safe.
   const [openedByItself] = useState(
     () =>
       typeof window !== "undefined" &&
-      isLogReminderDue(balance.last_logged_at, readPutOff())
+      isLogReminderDue(balance.last_logged_at, readPutOff()) &&
+      claim(SLOT)
   );
-  const [open, setOpen] = useState(openedByItself);
+  const [open, setOpenState] = useState(openedByItself);
 
   // Once a day: closing it any way (Esc, outside click) keeps it quiet
   // until tomorrow; the buttons may push that further.
   useEffect(() => {
     if (openedByItself) putOff(1);
   }, [openedByItself]);
+
+  // Leaving Beranda with it open must not keep the slot.
+  useEffect(() => () => release(SLOT), [release]);
+
+  // Opened by hand it holds the slot too, so a report waits behind it.
+  function setOpen(next: boolean) {
+    if (next) claim(SLOT);
+    else release(SLOT);
+    setOpenState(next);
+  }
 
   function close(days: number) {
     putOff(days);

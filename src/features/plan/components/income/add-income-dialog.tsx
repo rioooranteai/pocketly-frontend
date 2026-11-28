@@ -16,19 +16,30 @@ import {
 } from "@/components/ui/dialog";
 import { IncomeForm } from "@/features/plan/components/income/income-form";
 import { useAddIncome } from "@/features/plan/hooks/use-income-mutations";
+import type { PlanIncomeEntry } from "@/types/api";
 
-/** Unsaved "Tambah pemasukan" input, kept while the modal is closed. */
-const INCOME_DRAFT = "income:add";
-
-/** "Tambah pemasukan": the button and the modal with the income form. */
-export function AddIncomeDialog({ defaultDay }: { defaultDay: number }) {
+/**
+ * The add button and its modal. Rencana sets up scheduled income
+ * ("recurring"); Dompet logs an extra that came in ("one_off").
+ */
+export function AddIncomeDialog({
+  kind,
+  defaultDay,
+}: {
+  kind: PlanIncomeEntry["kind"];
+  defaultDay: number;
+}) {
   const t = useTranslations("plan.income");
   const add = useAddIncome();
   const [open, setOpen] = useState(false);
+  // Unsaved input, one draft per kind, kept while the modal is closed.
+  const draftKey = `income:add:${kind}`;
+  const copy = kind === "recurring" ? "recurring" : "oneOff";
 
-  // `?add=income` (from Beranda's "Catat pemasukan") pops the form open
-  // once the page has settled; the param is dropped so a reload doesn't.
+  // `?add=income` (from Beranda's "Catat pemasukan") pops Dompet's form
+  // open once the page has settled; the param is dropped so a reload doesn't.
   useEffect(() => {
+    if (kind !== "one_off") return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("add") !== "income") return;
     const timer = window.setTimeout(() => {
@@ -37,7 +48,7 @@ export function AddIncomeDialog({ defaultDay }: { defaultDay: number }) {
       window.history.replaceState(null, "", url);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [kind]);
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -49,28 +60,29 @@ export function AddIncomeDialog({ defaultDay }: { defaultDay: number }) {
       <DialogTrigger asChild>
         <Button className="h-10 gap-2 rounded-full px-4 font-semibold">
           <Plus size={16} aria-hidden="true" />
-          {t("add")}
+          {t(`add.${copy}`)}
         </Button>
       </DialogTrigger>
       <DialogSplitContent>
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold tracking-tight text-balance">
-            {t("form.title")}
+            {t(`form.title.${copy}`)}
           </DialogTitle>
           <DialogDescription className="text-pretty">
-            {t("form.description")}
+            {t(`form.description.${copy}`)}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-1 flex-col">
           <IncomeForm
-            draftKey={INCOME_DRAFT}
+            kind={kind}
+            draftKey={draftKey}
             defaultDay={defaultDay}
             isPending={add.isPending}
             isError={add.isError}
             onSubmit={(data) =>
               add.mutate(data, {
                 onSuccess: () => {
-                  clearDraft(INCOME_DRAFT);
+                  clearDraft(draftKey);
                   onOpenChange(false);
                 },
               })

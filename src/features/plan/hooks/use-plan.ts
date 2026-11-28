@@ -20,11 +20,8 @@ export function usePlan() {
       ? (requested as FinancialStatus)
       : undefined;
 
-  // `?close=1` previews the payday "close last cycle" step.
-  const closing = isApiMocking && params.get("close") === "1";
-
   return useQuery({
-    queryKey: [...planKeys.overview(previewStatus), closing],
-    queryFn: ({ signal }) => planApi.get({ previewStatus, closing, signal }),
+    queryKey: planKeys.overview(previewStatus),
+    queryFn: ({ signal }) => planApi.get({ previewStatus, signal }),
   });
 }

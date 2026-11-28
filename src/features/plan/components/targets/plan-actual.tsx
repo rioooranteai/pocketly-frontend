@@ -53,10 +53,7 @@ export function PlanActual({ allocation: a }: { allocation: PlanAllocation }) {
           note={
             over
               ? t("ranOut", { amount: money(-a.remaining) })
-              : t("left", {
-                  amount: money(a.remaining),
-                  daily: money(a.daily_limit),
-                })
+              : t("left", { amount: money(a.remaining) })
           }
           noteTone={over ? "over" : "muted"}
         />

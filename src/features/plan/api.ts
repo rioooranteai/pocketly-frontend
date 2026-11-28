@@ -2,7 +2,6 @@ import { apiClient } from "@/lib/api-client";
 import type {
   Bill,
   BillsResponse,
-  ClosePlanCycleRequest,
   CreateBillRequest,
   CreatePlanDepositRequest,
   CreatePlanIncomeRequest,
@@ -29,24 +28,13 @@ export const planApi = {
    */
   get({
     previewStatus,
-    closing = false,
     signal,
   }: {
     previewStatus?: FinancialStatus;
-    /** Dummy only: preview the payday "close last cycle" step. */
-    closing?: boolean;
     signal?: AbortSignal;
   } = {}) {
-    const params = new URLSearchParams();
-    if (previewStatus) params.set("status", previewStatus);
-    if (closing) params.set("close", "1");
-    const query = params.toString() ? `?${params.toString()}` : "";
+    const query = previewStatus ? `?status=${previewStatus}` : "";
     return apiClient.get<PlanResponse>(`/plan${query}`, { signal });
-  },
-
-  /** Closes the cycle that just ended (proposed endpoint, mock only). */
-  closeCycle(data: ClosePlanCycleRequest) {
-    return apiClient.post<void>("/plan/cycle/close", data);
   },
 
   /** Adds a salary or an extra income (proposed endpoint, mock only). */
@@ -69,11 +57,6 @@ export const planApi = {
 
   deposit(id: string, data: CreatePlanDepositRequest) {
     return apiClient.post<PlanTarget>(`/plan/targets/${id}/deposits`, data);
-  },
-
-  /** Takes money back out of a fund to cover a shortfall (proposed). */
-  withdraw(id: string, data: CreatePlanDepositRequest) {
-    return apiClient.post<PlanTarget>(`/plan/targets/${id}/withdrawals`, data);
   },
 
   /** Puts something on the wishlist by hand (proposed endpoint, mock only). */

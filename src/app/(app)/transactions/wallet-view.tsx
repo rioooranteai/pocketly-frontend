@@ -7,14 +7,11 @@ import { useTranslations } from "use-intl";
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
 import { PageTabs } from "@/components/shared/navigation/page-tabs";
-import {
-  WalletBillsPanel,
-  WalletIncomePanel,
-} from "@/features/plan/components/wallet-panels";
+import { WalletIncomePanel } from "@/features/plan/components/wallet-panels";
 import { TransactionsView } from "@/features/transactions/components/transactions-view";
 import { ROUTES } from "@/lib/constants";
 
-const WALLET_TABS = ["expenses", "income", "bills"] as const;
+const WALLET_TABS = ["expenses", "income"] as const;
 type WalletTab = (typeof WALLET_TABS)[number];
 
 function parseTab(value: string | null): WalletTab {
@@ -24,10 +21,11 @@ function parseTab(value: string | null): WalletTab {
 }
 
 /**
- * Dompet: the real money. What went out, what came in, and the bills that
- * have to be paid — composed here because each lives in its own feature
- * (transactions, and the plan's income and bills). Rencana keeps only the
- * planning. The open tab is in the URL (`?tab=`), so links land on it.
+ * Dompet: the log of what really happened — what went out and what came
+ * in, bill payments included. Composed here because each lives in its own
+ * feature (transactions, and the plan's income). What repeats or is
+ * promised — scheduled income, bills, debts — is set up in Rencana.
+ * The open tab is in the URL (`?tab=`), so links land on it.
  */
 export function WalletView() {
   const t = useTranslations("wallet");
@@ -86,7 +84,7 @@ export function WalletView() {
         id="wallet-panel"
         aria-labelledby={`wallet-tab-${tab}`}
       >
-        {tab === "income" ? <WalletIncomePanel /> : <WalletBillsPanel />}
+        <WalletIncomePanel />
       </div>
     </div>
   );

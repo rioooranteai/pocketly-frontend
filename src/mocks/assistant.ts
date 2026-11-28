@@ -1,5 +1,6 @@
 import { formatCurrency, toRfc3339 } from "@/lib/utils";
 import { buildBillsMock } from "@/mocks/bills";
+import { addAgentReportMock } from "@/mocks/agent";
 import { addPlanWishMock, buildPlanMock } from "@/mocks/plan";
 import type {
   AssistantChatRequest,
@@ -141,7 +142,7 @@ export function assistantReplyMock(
   const history = body.messages;
   const question = history[history.length - 1]?.text ?? "";
   const text = question.toLowerCase();
-  const plan = buildPlanMock(status, now, false, transactions);
+  const plan = buildPlanMock(status, now, transactions);
   const a = plan.allocation;
   const days = plan.days_to_payday;
   const previous = history[history.length - 2];
@@ -156,7 +157,45 @@ export function assistantReplyMock(
       Math.floor((a.remaining - monthly) / Math.max(1, days))
     );
     return reply(
-      `Kalau ${money(monthly)} disisihkan bulan ini, jatah harianmu jadi ${money(daily)} (sekarang ${money(a.daily_limit)}). Kalau cocok, buat tabungannya di Rencana — aku tidak memindahkan uang sendiri.`,
+      `Kalau ${money(monthly)} disisihkan bulan ini, jatah harianmu jadi ${money(daily)} (sekarang ${money(a.daily_limit)}). Kalau cocok, buat tabungannya di Rencana. Setorannya nanti kuatur sendiri dan kulaporkan.`,
+      { suggestions: ["Sisa uangku berapa?"] }
+    );
+  }
+
+  // "Diskusikan" from an agent report: say what changed, then ask about
+  // the user's reality — that is what the agent re-plans from.
+  if (has(text, "perubahan rencana")) {
+    return reply(
+      "Tadi setoran Liburan Bali bulan ini kukurangi Rp150.000 dan jaket denim kutunda, supaya tagihan listrik tanggal 20 tetap aman. Ada yang beda dari kenyataanmu? Misalnya sepatu futsal itu untuk turnamen, atau ada uang masuk yang belum tercatat. Ceritakan saja, nanti rencananya kususun ulang.",
+      {
+        suggestions: [
+          "Sepatunya untuk turnamen minggu depan",
+          "Ada uang masuk yang belum kucatat",
+        ],
+      }
+    );
+  }
+
+  // The user's reality, told after a report: the agent re-plans from it
+  // and reports again, the same way as after anything else.
+  if (has(text, "turnamen")) {
+    addAgentReportMock({
+      created_at: toRfc3339(now),
+      trigger: { kind: "conversation", occurred_at: toRfc3339(now) },
+      changes: [
+        {
+          kind: "savings_deposit",
+          target: "Liburan Bali",
+          from: 250_000,
+          to: 320_000,
+        },
+        { kind: "daily_limit", from: 118_000, to: 112_000 },
+      ],
+      reason:
+        "Sepatu futsal kutandai sebagai kebutuhan, bukan belanja impulsif, jadi tidak masuk pola belanjamu. Supaya Liburan Bali tidak terlalu tertinggal, setorannya kukembalikan sebagian. Gantinya, jatah harianmu turun Rp6.000 sampai gajian. Jaket denim tetap kutunda.",
+    });
+    return reply(
+      "Oke, sepatu futsal kuanggap kebutuhan. Rencananya sudah kususun ulang, laporannya kukirim sekarang.",
       { suggestions: ["Sisa uangku berapa?"] }
     );
   }

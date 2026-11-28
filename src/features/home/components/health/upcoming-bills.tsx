@@ -40,7 +40,7 @@ export function UpcomingBills({ bills }: { bills: HomeBill[] }) {
 
         {/* The full list lives in Rencana → Alokasi. */}
         <Link
-          href={`${ROUTES.TRANSACTIONS.LIST}?tab=bills`}
+          href={`${ROUTES.PLAN}#plan-bills`}
           className="flex h-10 w-full items-center justify-center rounded-full bg-card pt-0.5 text-[13px] font-semibold hover:bg-card/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("viewAll")}

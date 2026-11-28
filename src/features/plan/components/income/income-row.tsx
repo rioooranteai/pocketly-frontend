@@ -5,12 +5,15 @@ import { formatDayDate } from "@/features/plan/utils";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanIncomeEntry } from "@/types/api";
 
-/** One income entry: what it is, when it came in, how much. */
+/** One income entry: what it is, when it lands or came in, how much. */
 export function IncomeRow({
   entry,
+  meta,
   onSelect,
 }: {
   entry: PlanIncomeEntry;
+  /** The monthly schedule (Rencana) or the date it came in (Dompet). */
+  meta: "schedule" | "date";
   /** Opens the entry's detail panel. */
   onSelect: (entry: PlanIncomeEntry) => void;
 }) {
@@ -41,7 +44,7 @@ export function IncomeRow({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{entry.name}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {recurring && entry.day_of_month !== null
+            {meta === "schedule" && entry.day_of_month !== null
               ? t("recurringMeta", {
                   source: t(`sources.${entry.source}`),
                   day: entry.day_of_month,

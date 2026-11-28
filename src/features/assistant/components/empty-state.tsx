@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "use-intl";
 
-import { AssistantAvatar } from "@/features/assistant/components/message-list";
+import { AssistantAvatar } from "@/components/shared/assistant-avatar";
 import { useAuthStore } from "@/stores/auth";
 
 const STARTERS: { key: "buy" | "left" | "bills" | "save"; icon: LucideIcon }[] =

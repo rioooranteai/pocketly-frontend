@@ -44,9 +44,10 @@ const FIELD =
 const LABEL = "text-xs font-medium text-muted-foreground";
 
 /**
- * The income form, shared by "Tambah pemasukan" and the detail panel's
- * edit mode: scheduled (monthly, with the day it lands) or an extra
- * (one-off, with the date it came in), each with its own categories.
+ * The income form, shared by the add modals and the detail panel's edit
+ * mode. The kind is fixed by where it opens: scheduled income (monthly,
+ * with the day it lands) is set up in Rencana, an extra (one-off, with
+ * the date it came in) is logged in Dompet. Each has its own categories.
  */
 export function IncomeForm({
   initial,
@@ -56,7 +57,10 @@ export function IncomeForm({
   onSubmit,
   onCancel,
   draftKey,
+  kind,
 }: {
+  /** Scheduled ("recurring") or an extra ("one_off"). */
+  kind: PlanIncomeEntry["kind"];
   /** Where unsaved input is kept while the modal is closed (adding only). */
   draftKey?: string;
   /** The entry being edited; omitted when adding a new one. */
@@ -78,22 +82,11 @@ export function IncomeForm({
     date: useId(),
   };
 
-  const startsScheduled = initial ? initial.kind === "recurring" : true;
-  const [isScheduled, setIsScheduled] = useDraftField(
+  const isScheduled = kind === "recurring";
+  const [source, setSource] = useDraftField<IncomeSource>(
     draftKey,
-    "isScheduled",
-    startsScheduled
-  );
-  // Each type remembers its own category, so switching back keeps it.
-  const [scheduledSource, setScheduledSource] = useDraftField<IncomeSource>(
-    draftKey,
-    "scheduledSource",
-    initial && startsScheduled ? initial.source : "salary"
-  );
-  const [extraSource, setExtraSource] = useDraftField<IncomeSource>(
-    draftKey,
-    "extraSource",
-    initial && !startsScheduled ? initial.source : "freelance"
+    "source",
+    initial?.source ?? (isScheduled ? "salary" : "freelance")
   );
   const [name, setName] = useDraftField(draftKey, "name", initial?.name ?? "");
   const [amount, setAmount] = useDraftField(
@@ -109,11 +102,9 @@ export function IncomeForm({
   const [date, setDate] = useDraftField(
     draftKey,
     "date",
-    initial && !startsScheduled ? initial.received_on : toDateInputValue()
+    initial && !isScheduled ? initial.received_on : toDateInputValue()
   );
 
-  const source = isScheduled ? scheduledSource : extraSource;
-  const setSource = isScheduled ? setScheduledSource : setExtraSource;
   const sources = isScheduled ? SCHEDULED_SOURCES : EXTRA_SOURCES;
   const value = Number(amount);
   const valid = name.trim() !== "" && value > 0;
@@ -143,32 +134,6 @@ export function IncomeForm({
   return (
     <form onSubmit={submit} className="flex flex-1 flex-col gap-3.5">
       {draftKey && <DraftNotice draftKey={draftKey} />}
-      <div>
-        <p className={LABEL}>{t("form.type")}</p>
-        <div
-          role="group"
-          aria-label={t("form.type")}
-          className="mt-1.5 grid grid-cols-2 gap-1 rounded-full bg-background p-1"
-        >
-          {[true, false].map((scheduled) => (
-            <button
-              key={String(scheduled)}
-              type="button"
-              aria-pressed={isScheduled === scheduled}
-              onClick={() => setIsScheduled(scheduled)}
-              className={cn(
-                "h-9 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isScheduled === scheduled
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-foreground/70 hover:text-foreground"
-              )}
-            >
-              {t(scheduled ? "form.salary" : "form.extra")}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div>
         <label htmlFor={ids.source} className={LABEL}>
           {t("form.category")}

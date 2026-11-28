@@ -1,25 +1,18 @@
-import {
-  CalendarClock,
-  ChartPie,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import { ChartPie, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { NextIncomeTile } from "@/features/plan/components/income/income-insights";
 import { IncomeTrendTile } from "@/features/plan/components/income/income-trend-tile";
 import { IncomeSplitRing } from "@/features/plan/components/income/income-split-ring";
 import { StatCard, Tile } from "@/features/plan/components/income/income-tile";
-import { formatDayDate, shareOf } from "@/features/plan/utils";
+import { shareOf } from "@/features/plan/utils";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
 
 /**
  * "Pemasukan bulan ini" at a glance. Left: the total with its change
- * against the last cycle, the days until the next cycle and the
- * next income due, over the six-cycle trend. Right: the
- * ring splitting scheduled income from extras, with its legend.
+ * against the last cycle, over the six-cycle trend. Right: the ring
+ * splitting scheduled income from extras, with its legend. What is
+ * still due, and when, belongs to the schedule in Rencana.
  */
 export function IncomeOverview({ plan }: { plan: PlanResponse }) {
   const t = useTranslations("plan");
@@ -51,37 +44,23 @@ export function IncomeOverview({ plan }: { plan: PlanResponse }) {
           split ring, as tall as both rows. */}
       <div className="mt-3.5 grid gap-3 xl:grid-cols-5">
         <div className="flex min-w-0 flex-col gap-3 xl:col-span-3">
-          <div className="grid gap-3 md:grid-cols-3">
-            <StatCard
-              highlighted
-              icon={Wallet}
-              title={t("income.stats.total")}
-              value={formatCurrency(income.total, locale)}
-            >
-              <TrendIcon size={14} aria-hidden="true" className="shrink-0" />
-              <span className="truncate">
-                {change === null
-                  ? t("income.stats.noPrevious")
-                  : change === 0
-                    ? t("income.stats.flat")
-                    : t(change > 0 ? "income.stats.up" : "income.stats.down", {
-                        percent: Math.abs(change),
-                      })}
-              </span>
-            </StatCard>
-            <StatCard
-              icon={CalendarClock}
-              title={t("income.stats.nextCycle")}
-              value={t("days", { count: plan.days_to_payday })}
-            >
-              <span className="truncate">
-                {t("income.stats.payday", {
-                  date: formatDayDate(plan.next_payday, locale),
-                })}
-              </span>
-            </StatCard>
-            <NextIncomeTile income={income} />
-          </div>
+          <StatCard
+            highlighted
+            icon={Wallet}
+            title={t("income.stats.total")}
+            value={formatCurrency(income.total, locale)}
+          >
+            <TrendIcon size={14} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">
+              {change === null
+                ? t("income.stats.noPrevious")
+                : change === 0
+                  ? t("income.stats.flat")
+                  : t(change > 0 ? "income.stats.up" : "income.stats.down", {
+                      percent: Math.abs(change),
+                    })}
+            </span>
+          </StatCard>
           <IncomeTrendTile
             income={income}
             cycleStart={plan.cycle_start}

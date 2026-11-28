@@ -147,7 +147,7 @@ describe("plan mock", () => {
     for (const status of ["safe", "warning", "stop"] as const) {
       // Both measured against the same Dompet.
       const transactions = createSeedTransactions(now);
-      const plan = buildPlanMock(status, now, false, transactions);
+      const plan = buildPlanMock(status, now, transactions);
       const home = buildHomeMock(status, now, transactions);
       const a = plan.allocation;
 
@@ -157,7 +157,7 @@ describe("plan mock", () => {
       expect(a.savings).toBe(
         plan.targets.reduce((s, t) => s + t.monthly_deposit, 0)
       );
-      expect(a.free).toBe(a.income - a.bills - a.savings);
+      expect(a.free).toBe(a.income + a.from_savings - a.bills - a.savings);
       expect(a.daily_limit).toBe(home.allowance.daily_limit);
       expect(plan.days_to_payday).toBe(home.health.days_to_payday);
       expect(plan.wishlist.items).toHaveLength(home.wishlist.total);
@@ -174,19 +174,17 @@ describe("plan mock", () => {
       date: new Date(2026, 8, 28 - daysAgo, 12).toISOString(),
       items: [{ name: "x", quantity: 1, price: amount }],
     });
-    const plain = buildPlanMock("safe", now, false, []).allocation;
+    const plain = buildPlanMock("safe", now, []).allocation;
     expect(plain.remaining).toBe(plain.free);
 
     // Yesterday's 270.000 comes off what is left and off today's limit.
-    const after = buildPlanMock("safe", now, false, [
-      spend(270_000, 1),
-    ]).allocation;
+    const after = buildPlanMock("safe", now, [spend(270_000, 1)]).allocation;
     expect(after.spent).toBe(270_000);
     expect(after.remaining).toBe(plain.free - 270_000);
     expect(after.daily_limit).toBe(Math.floor((plain.free - 270_000) / 27));
 
     // Spending past the plan turns it to stop, with the gap to cover.
-    const over = buildPlanMock("safe", now, false, [
+    const over = buildPlanMock("safe", now, [
       spend(plain.free + 50_000, 1),
     ]).allocation;
     expect(over.remaining).toBe(-50_000);
@@ -198,6 +196,8 @@ describe("plan mock", () => {
     const plan = await planApi.get({ previewStatus: "stop" });
     expect(plan.allocation.status).toBe("stop");
     expect(plan.allocation.daily_limit).toBe(0);
+    // In the stop story the agent has already balanced what it could.
+    expect(plan.rebalance?.still_short).toBeGreaterThan(0);
     expect((await planApi.get()).allocation.status).toBe("safe");
   });
 });
@@ -253,19 +253,6 @@ describe("bills mock", () => {
 });
 
 describe("money checks", () => {
-  it("closes last cycle once, the leftover going into a fund", async () => {
-    const before = await planApi.get({ closing: true });
-    expect(before.cycle_close?.leftover).toBe(230_000);
-    const fund = before.targets[0];
-
-    await planApi.closeCycle({ target_id: fund.id });
-    const after = await planApi.get({ closing: true });
-    expect(after.cycle_close).toBeNull();
-    expect(after.targets[0].saved).toBe(fund.saved + 230_000);
-    // Last cycle's money: this cycle's cash is untouched.
-    expect(after.allocation.free).toBe(before.allocation.free);
-  });
-
   it("logs the gap when the real balance is lower", async () => {
     const home = await homeApi.get();
     const actual = home.balance.expected - 50_000;

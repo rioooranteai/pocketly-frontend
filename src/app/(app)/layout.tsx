@@ -1,6 +1,7 @@
 import { Sidebar } from "@/components/shared/layout/sidebar/sidebar";
 import { MobileNav } from "@/components/shared/layout/mobile-nav";
 import { AuthGuard } from "@/components/shared/providers/auth-guard";
+import { AgentReportDialog } from "@/features/agent/components/agent-report-dialog";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,6 +15,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
+      {/* What Pocketly changed in the plan, on whichever page is open. */}
+      <AgentReportDialog />
     </AuthGuard>
   );
 }

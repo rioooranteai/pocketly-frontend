@@ -8,7 +8,7 @@ import type { HomeCategorySpend } from "@/types/api";
 /**
  * Where the month's money went: the three categories with the most spent,
  * summed from the transactions. No caps, just the totals; the full split
- * lives on the Dashboard.
+ * is in Dompet.
  */
 export function TopCategoriesCard({
   categories,
@@ -22,7 +22,7 @@ export function TopCategoriesCard({
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold">{t("title")}</h2>
         <Link
-          href={ROUTES.DASHBOARD}
+          href={ROUTES.TRANSACTIONS.LIST}
           className="rounded-full text-[13px] font-medium text-primary-strong hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("viewAll")}
