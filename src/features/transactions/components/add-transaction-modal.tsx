@@ -8,7 +8,7 @@ import {
   DialogContent,
   DialogSplitContent,
 } from "@/components/ui/dialog";
-import { ApiError, getErrorMessage } from "@/lib/api-client";
+import { ApiError, getErrorMessage } from "@/lib/api-errors";
 import type { TransactionResponse } from "@/types/api";
 import { useScanReceipt } from "@/features/transactions/hooks/use-transaction-mutations";
 import { useReceiptFile } from "@/features/transactions/hooks/use-receipt-file";

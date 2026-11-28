@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl";
 import { clearDraft } from "@/stores/drafts";
 import { DraftNotice } from "@/components/shared/feedback/draft-notice";
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getErrorMessage } from "@/lib/api-client";
+import { getErrorMessage } from "@/lib/api-errors";
 import { useCreateTransaction } from "@/features/transactions/hooks/use-transaction-mutations";
 import { TransactionFieldsForm } from "@/features/transactions/components/transaction-fields-form";
 import { useOpenBills } from "@/features/transactions/hooks/use-transactions";

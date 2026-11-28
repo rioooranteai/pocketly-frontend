@@ -4,57 +4,131 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Layer boundaries (docs/ARCHITECTURE.md): app → features → components →
- * stores → lib/types. A layer may only import the layers below it, and a
- * feature never imports another feature. Tests are exempt so they can
- * wire real pieces together.
+ * Dependency rules (docs/ARCHITECTURE.md), enforced here so they can't be
+ * broken quietly:
+ *
+ * 1. Layers: app → features → components → stores → lib/types. A layer
+ *    may only import the layers below it; a feature never imports another
+ *    feature. The dummy API (mocks) stands in for the backend: lib/types
+ *    only.
+ * 2. Only a feature's api.ts talks HTTP (@/lib/api-client); everything
+ *    else calls it through a hook. Errors come from @/lib/api-errors.
+ * 3. The dummy API (@/mocks) is loaded only by the API-mocking provider.
+ *
+ * ESLint keeps one `no-restricted-imports` per file (a later block
+ * replaces an earlier one), so each file gets all its rules in one block:
+ * a layer's files share one, and a file allowed past rule 2 or 3 gets its
+ * own. Tests are exempt so they can wire real pieces together.
  */
-const restrictLayers = (files, group, message) => ({
-  files,
-  ignores: ["**/*.test.ts", "**/*.test.tsx"],
-  rules: {
-    "no-restricted-imports": ["error", { patterns: [{ group, message }] }],
-  },
-});
+const TESTS = ["**/*.test.ts", "**/*.test.tsx"];
+
+const HTTP = {
+  group: ["@/lib/api-client"],
+  message:
+    "Only a feature's api.ts talks HTTP: call it through a hook. ApiError and getErrorMessage come from @/lib/api-errors.",
+};
+const MOCKS = {
+  group: ["@/mocks", "@/mocks/*"],
+  message:
+    "The dummy API is dev-only: only the API-mocking provider and tests load it.",
+};
 
 const FEATURES = readdirSync("src/features", { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-const layerBoundaries = [
-  restrictLayers(
-    ["src/lib/**", "src/types/**"],
-    ["@/app/*", "@/features/*", "@/components/*", "@/stores/*"],
-    "lib/ and types/ are the bottom layer: inject what they need instead."
-  ),
-  restrictLayers(
-    ["src/stores/**"],
-    ["@/app/*", "@/features/*", "@/components/*"],
-    "Stores may only import lib/ and types/."
-  ),
-  restrictLayers(
-    ["src/components/**"],
-    ["@/app/*", "@/features/*"],
-    "Shared components can't depend on a feature: compose it in app/."
-  ),
-  ...FEATURES.map((feature) =>
-    restrictLayers(
-      [`src/features/${feature}/**`],
-      [
+/**
+ * One layer: its files, what it may not import, and the files inside it
+ * allowed past a guard (`allow`: the guards lifted for those files).
+ */
+const LAYERS = [
+  {
+    files: ["src/lib/**", "src/types/**"],
+    forbid: {
+      group: ["@/app/*", "@/features/*", "@/components/*", "@/stores/*"],
+      message:
+        "lib/ and types/ are the bottom layer: inject what they need instead.",
+    },
+  },
+  {
+    files: ["src/mocks/**"],
+    forbid: {
+      group: ["@/app/*", "@/features/*", "@/components/*", "@/stores/*"],
+      message:
+        "Mocks stand in for the backend: they may only use lib/ and types/.",
+    },
+    // Mocks import each other; they are the dummy API.
+    guards: [HTTP],
+  },
+  {
+    files: ["src/stores/**"],
+    forbid: {
+      group: ["@/app/*", "@/features/*", "@/components/*"],
+      message: "Stores may only import lib/ and types/.",
+    },
+    exceptions: [{ files: ["src/stores/api-client-session.ts"], allow: HTTP }],
+  },
+  {
+    files: ["src/components/**"],
+    forbid: {
+      group: ["@/app/*", "@/features/*"],
+      message:
+        "Shared components can't depend on a feature: compose it in app/.",
+    },
+    exceptions: [
+      {
+        files: ["src/components/shared/providers/api-mocking.tsx"],
+        allow: MOCKS,
+      },
+    ],
+  },
+  ...FEATURES.map((feature) => ({
+    files: [`src/features/${feature}/**`],
+    forbid: {
+      group: [
         "@/app/*",
         ...FEATURES.filter((other) => other !== feature).map(
           (other) => `@/features/${other}/*`
         ),
       ],
-      "Features can't import each other: move shared code to lib/ or components/."
-    )
-  ),
+      message:
+        "Features can't import each other: move shared code to lib/ or components/.",
+    },
+    exceptions: [{ files: [`src/features/${feature}/api.ts`], allow: HTTP }],
+  })),
+  // The top layer may import every layer, but rules 2 and 3 still hold.
+  {
+    files: ["src/app/**"],
+    exceptions: [{ files: ["src/app/providers.tsx"], allow: HTTP }],
+  },
 ];
+
+const restrict = (files, ignores, patterns) => ({
+  files,
+  ignores: [...TESTS, ...ignores],
+  rules: { "no-restricted-imports": ["error", { patterns }] },
+});
+
+const dependencyRules = LAYERS.flatMap(
+  ({ files, forbid, guards = [HTTP, MOCKS], exceptions = [] }) => {
+    const own = forbid ? [forbid] : [];
+    return [
+      restrict(
+        files,
+        exceptions.flatMap((e) => e.files),
+        [...own, ...guards]
+      ),
+      ...exceptions.map((e) =>
+        restrict(e.files, [], [...own, ...guards.filter((g) => g !== e.allow)])
+      ),
+    ];
+  }
+);
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  ...layerBoundaries,
+  ...dependencyRules,
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

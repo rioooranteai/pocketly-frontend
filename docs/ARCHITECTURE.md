@@ -251,6 +251,14 @@ app → features → components → stores → lib / types
   `lib/categories.ts`) moves down to `lib/` or `components/`
 - `lib/` knows nothing about stores; what it needs from them (the auth
   session for `apiClient`) is injected from `app/providers.tsx`
+- Only a feature's `api.ts` imports `@/lib/api-client` (plus the wiring
+  in `app/providers.tsx` and `stores/api-client-session.ts`); everything
+  else calls the API through a hook, and takes `ApiError` /
+  `getErrorMessage` from `@/lib/api-errors`
+- The dummy API (`src/mocks/`) sits beside `lib/`: it may only import
+  `lib/` and `types/`, and only `components/shared/providers/api-mocking.tsx`
+  loads it
+- A page that needs several features is composed in `app/`
 - Tests are exempt, so they can wire real pieces together
 
 ### 2. **Server vs Client Components**
@@ -282,7 +290,7 @@ app → features → components → stores → lib / types
     });
   }
   ```
-- Show API errors with `getErrorMessage(error, fallback)` from `@/lib/api-client`
+- Show API errors with `getErrorMessage(error, fallback)` from `@/lib/api-errors`
 
 ### 4. **State Management**
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, apiClient, configureApiClient } from "@/lib/api-client";
+import { apiClient, configureApiClient } from "@/lib/api-client";
+import { ApiError } from "@/lib/api-errors";
 import { getQueryClient } from "@/lib/query-client";
 import { apiClientSession } from "@/stores/api-client-session";
 import { useAuthStore } from "@/stores/auth";

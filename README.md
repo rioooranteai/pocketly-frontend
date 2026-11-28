@@ -6,6 +6,8 @@ This repository is the frontend only: Next.js 16, React 19, TypeScript, Tailwind
 
 ## Getting started
 
+Needs Node 22.12 or newer (`.nvmrc` pins 24, the current LTS).
+
 ```bash
 cp .env.example .env.local   # then pick a NEXT_PUBLIC_API_MOCKING mode
 npm install

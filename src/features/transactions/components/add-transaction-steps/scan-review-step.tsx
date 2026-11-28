@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl";
 
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ZoomableImage } from "@/components/ui/zoomable-image";
-import { getErrorMessage } from "@/lib/api-client";
+import { getErrorMessage } from "@/lib/api-errors";
 import type { TransactionResponse } from "@/types/api";
 import { useUpdateTransaction } from "@/features/transactions/hooks/use-transaction-mutations";
 import { TransactionFieldsForm } from "@/features/transactions/components/transaction-fields-form";

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { transactionsApi } from "@/features/transactions/api";
-import { ApiError } from "@/lib/api-client";
+import { ApiError } from "@/lib/api-errors";
 import type {
   CreateTransactionRequest,
   UpdateTransactionRequest,

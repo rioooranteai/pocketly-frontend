@@ -1,39 +1,8 @@
 import { API_BASE_URL, API_TIMEOUT } from "@/lib/constants";
-import { parseRetryAfter, toUserMessage } from "@/lib/api-errors";
+import { ApiError, parseRetryAfter, toUserMessage } from "@/lib/api-errors";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { getTranslator } from "@/lib/i18n/translator";
 import type { ApiErrorBody } from "@/types/api";
-
-export class ApiError extends Error {
-  status: number;
-  details?: unknown;
-  /** The backend's raw `error` string, for matching specific failures. */
-  serverMessage?: string;
-  /** Seconds to wait before retrying, from a 429's `Retry-After`. */
-  retryAfter?: number;
-
-  constructor(
-    status: number,
-    message: string,
-    details?: unknown,
-    extra: { serverMessage?: string; retryAfter?: number } = {}
-  ) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.details = details;
-    this.serverMessage = extra.serverMessage;
-    this.retryAfter = extra.retryAfter;
-  }
-}
-
-/**
- * User-facing message for any thrown error: the backend's message for an
- * ApiError, otherwise the caller's fallback (unexpected/non-API errors).
- */
-export function getErrorMessage(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback;
-}
 
 export interface RequestOptions {
   /** Lets TanStack Query cancel in-flight requests (unmount, key change). */

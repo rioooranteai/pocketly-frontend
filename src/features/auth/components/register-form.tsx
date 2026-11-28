@@ -15,7 +15,7 @@ import {
   createRegisterSchema,
   type RegisterFormValues,
 } from "@/features/auth/schemas";
-import { getErrorMessage } from "@/lib/api-client";
+import { getErrorMessage } from "@/lib/api-errors";
 import { ROUTES, VALIDATION } from "@/lib/constants";
 import { getFieldErrors, type FieldErrors } from "@/lib/validation";
 
