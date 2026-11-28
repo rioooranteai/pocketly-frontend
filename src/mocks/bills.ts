@@ -1,4 +1,5 @@
 import { toDateInputValue } from "@/lib/utils";
+import { addDays, addMonths, DAYS_TO_PAYDAY } from "@/mocks/calendar";
 import type { Bill, BillsResponse, CreateBillRequest, Debt } from "@/types/api";
 
 /**
@@ -10,9 +11,6 @@ import type { Bill, BillsResponse, CreateBillRequest, Debt } from "@/types/api";
  * Dates are relative to `now`, so the screen always looks current.
  * "Paid" marks live in memory until reload (or `resetBillsMock()`).
  */
-
-/** Same anchor as Beranda and Rencana: payday is 27 days away. */
-const DAYS_TO_PAYDAY = 27;
 
 const paid = new Map<string, string>();
 /** What each payment logged in Dompet really came to, by bill id. */
@@ -30,20 +28,10 @@ export function resetBillsMock() {
   addedDebts.length = 0;
 }
 
-function addDays(from: Date, days: number): Date {
-  const date = new Date(from);
-  date.setDate(date.getDate() + days);
-  return date;
-}
-
 /** `yyyy-mm-dd` as a local date — never UTC, which shifts the day. */
 function localDate(date: string): Date {
   const [year, month, day] = date.split("-").map(Number);
   return new Date(year, month - 1, day);
-}
-
-function monthOf(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
 type Seed = Omit<Bill, "due_date" | "paid_on" | "paid_amount"> & {
@@ -215,7 +203,7 @@ function debt(
     ...rest,
     paid_count: paidCount,
     remaining: left * rest.monthly,
-    payoff_month: monthOf(last),
+    payoff_month: addMonths(last, 0),
   };
 }
 

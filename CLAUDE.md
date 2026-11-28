@@ -56,7 +56,7 @@ A husky pre-commit hook runs ESLint + Prettier on staged files. CI (`.github/wor
 ✅ **Always:**
 
 - Use TypeScript strict mode (no `any`)
-- Create types in `types/api.ts` matching backend
+- Create types in `types/api/` (one file per domain) matching backend
 - Use path aliases (@/lib, @/components, @/features)
 - Use `cn()` for Tailwind class merging
 - Organize features in `features/` folder

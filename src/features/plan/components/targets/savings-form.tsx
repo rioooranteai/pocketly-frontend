@@ -4,42 +4,25 @@ import { useId, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 
 import { DraftNotice } from "@/components/shared/feedback/draft-notice";
-import { useDraftField } from "@/stores/drafts";
 import { Select } from "@/components/ui/select";
 import {
   FIELD,
   FormFooter,
-  ImpactNote,
   LABEL,
   MoneyField,
   Segmented,
-  strong,
 } from "@/features/plan/components/form-parts";
+import { SavingsImpact } from "@/features/plan/components/targets/savings-impact";
 import {
-  dailyLimitAfter,
-  depositFor,
-  formatMonth,
-  monthFromNow,
-} from "@/features/plan/utils";
-import { formatCurrency } from "@/lib/utils";
-import type {
-  CreatePlanTargetRequest,
-  PlanResponse,
-  PlanTarget,
-} from "@/types/api";
+  COVER,
+  useSavingsForm,
+  type SavingsDraft,
+} from "@/features/plan/hooks/use-savings-form";
+import { formatMonth, monthFromNow } from "@/features/plan/utils";
+import type { CreatePlanTargetRequest, PlanResponse } from "@/types/api";
 
 /** Deadlines offered: the next three years, month by month. */
 const MONTHS = Array.from({ length: 36 }, (_, i) => i + 1);
-/** How many months of spending the emergency fund should cover. */
-const COVER = ["3", "6", "12"] as const;
-type Cover = (typeof COVER)[number];
-
-/** A fund started from somewhere else — a wishlist item. */
-export interface SavingsDraft {
-  name: string;
-  goal: number;
-  fromWishlistId: string;
-}
 
 /**
  * "Tambah tabungan": a savings goal or the emergency fund. Only a few
@@ -74,64 +57,14 @@ export function SavingsForm({
     saved: useId(),
     expense: useId(),
   };
-  const { free, daily_limit: dailyLimit, bills } = plan.allocation;
+  const form = useSavingsForm({ plan, draft, draftKey });
+  const f = form.fields;
   // There is only one emergency fund.
   const hasEmergency = plan.targets.some((x) => x.kind === "emergency");
 
-  const [kind, setKind] = useDraftField<PlanTarget["kind"]>(
-    draftKey,
-    "kind",
-    "goal"
-  );
-  const [name, setName] = useDraftField(draftKey, "name", draft?.name ?? "");
-  const [goal, setGoal] = useDraftField(
-    draftKey,
-    "goal",
-    draft ? String(draft.goal) : ""
-  );
-  const [saved, setSaved] = useDraftField(draftKey, "saved", "");
-  // Each kind keeps its own deadline, so switching back keeps it.
-  const [goalMonths, setGoalMonths] = useDraftField(
-    draftKey,
-    "goalMonths",
-    "6"
-  );
-  const [emergencyMonths, setEmergencyMonths] = useDraftField(
-    draftKey,
-    "emergencyMonths",
-    "12"
-  );
-  // A month of spending: the bills plus a month of the daily limit.
-  const [expense, setExpense] = useDraftField(
-    draftKey,
-    "expense",
-    String(Math.round((bills + dailyLimit * 30) / 100_000) * 100_000)
-  );
-  const [cover, setCover] = useDraftField<Cover>(draftKey, "cover", "3");
-
-  const emergency = kind === "emergency";
-  const months = Number(emergency ? emergencyMonths : goalMonths);
-  const target = emergency ? Number(expense) * Number(cover) : Number(goal);
-  const already = Number(saved);
-  const deposit = depositFor(target, already, months);
-  const after = dailyLimitAfter(free, deposit, plan.days_to_payday);
-  const tight = deposit > 0 && after === 0;
-  const valid = target > 0 && (emergency || name.trim() !== "");
-  const money = (amount: number) => formatCurrency(amount, locale);
-
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!valid || isPending) return;
-    onSubmit({
-      kind,
-      name: emergency ? t("emergencyName") : name.trim(),
-      goal: target,
-      saved: already,
-      deadline: monthFromNow(months),
-      monthly_deposit: deposit,
-      ...(emergency ? { monthly_expense: Number(expense) } : {}),
-      ...(draft ? { from_wishlist_id: draft.fromWishlistId } : {}),
-    });
+    if (form.valid && !isPending) onSubmit(form.toRequest());
   }
 
   return (
@@ -140,8 +73,8 @@ export function SavingsForm({
       <div>
         <Segmented
           label={t("kind")}
-          value={kind}
-          onChange={setKind}
+          value={f.kind}
+          onChange={f.setKind}
           options={[
             { value: "goal", label: t("goal") },
             {
@@ -152,23 +85,23 @@ export function SavingsForm({
           ]}
         />
         <p className="mt-1.5 text-xs text-muted-foreground">
-          {t(emergency ? "emergencyHint" : "goalHint")}
+          {t(form.emergency ? "emergencyHint" : "goalHint")}
         </p>
       </div>
 
-      {emergency ? (
+      {form.emergency ? (
         <>
           <MoneyField
             id={ids.expense}
             label={t("expense")}
             hint={t("expenseHint")}
-            value={expense}
-            onChange={setExpense}
+            value={f.expense}
+            onChange={f.setExpense}
           />
           <Segmented
             label={t("cover")}
-            value={cover}
-            onChange={setCover}
+            value={f.cover}
+            onChange={f.setCover}
             options={COVER.map((c) => ({
               value: c,
               label: t("coverOption", { count: Number(c) }),
@@ -183,8 +116,8 @@ export function SavingsForm({
             </label>
             <input
               id={ids.name}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={f.name}
+              onChange={(e) => f.setName(e.target.value)}
               placeholder={t("namePlaceholder")}
               className={FIELD}
             />
@@ -192,20 +125,20 @@ export function SavingsForm({
           <MoneyField
             id={ids.goal}
             label={t("amount")}
-            value={goal}
-            onChange={setGoal}
+            value={f.goal}
+            onChange={f.setGoal}
           />
         </>
       )}
 
       <div>
         <label htmlFor={ids.deadline} className={LABEL}>
-          {t(emergency ? "readyBy" : "deadline")}
+          {t(form.emergency ? "readyBy" : "deadline")}
         </label>
         <Select
           id={ids.deadline}
-          value={emergency ? emergencyMonths : goalMonths}
-          onChange={emergency ? setEmergencyMonths : setGoalMonths}
+          value={f.months}
+          onChange={f.setMonths}
           options={MONTHS.map((n) => ({
             value: String(n),
             label: t("monthOption", {
@@ -220,44 +153,14 @@ export function SavingsForm({
       <MoneyField
         id={ids.saved}
         label={`${t("saved")} (${tActions("optional")})`}
-        value={saved}
-        onChange={setSaved}
+        value={f.saved}
+        onChange={f.setSaved}
       />
 
-      {target > 0 && (
-        <ImpactNote tight={tight}>
-          {already >= target ? (
-            <p>{t("impact.done")}</p>
-          ) : (
-            <>
-              <p>
-                {emergency
-                  ? t.rich("impact.emergency", {
-                      goal: money(target),
-                      deposit: money(deposit),
-                      b: strong,
-                    })
-                  : t.rich("impact.goal", {
-                      deposit: money(deposit),
-                      b: strong,
-                    })}
-              </p>
-              <p>
-                {tight
-                  ? t("impact.tight")
-                  : t.rich("impact.daily", {
-                      after: money(after),
-                      now: money(dailyLimit),
-                      b: strong,
-                    })}
-              </p>
-            </>
-          )}
-        </ImpactNote>
-      )}
+      <SavingsImpact preview={form.preview} emergency={form.emergency} />
 
       <FormFooter
-        canSubmit={valid}
+        canSubmit={form.valid}
         isPending={isPending}
         isError={isError}
         onCancel={onCancel}

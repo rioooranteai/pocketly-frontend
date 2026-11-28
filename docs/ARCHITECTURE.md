@@ -102,6 +102,19 @@ src/
 │   │   ├── query-keys.ts         # homeKeys factory
 │   │   ├── status.ts             # Status colours + level → band guard
 │   │   └── utils.ts              # Percent, dates, ring, greeting
+│   ├── plan/                     # Rencana (+ Dompet's income panel)
+│   │   ├── components/           # plan-view, allocation-tab (sections in
+│   │   │   │                     # money-map order), rebalance-card, then:
+│   │   │   ├── income/           # Recurring income, Dompet income tab
+│   │   │   ├── bills/            # Bills & debts list, form, rows
+│   │   │   ├── targets/          # Money map (money-map/), savings, deposit
+│   │   │   └── wishlist/         # Wishlist cards, form, photo field
+│   │   ├── hooks/                # use-plan, use-bills, mutations,
+│   │   │                         # use-savings-form (form state)
+│   │   └── api.ts                # GET /plan, /bills … (proposed; mock only)
+│   ├── assistant/                # Asisten's chat (POST /assistant/chat)
+│   ├── agent/                    # Agent reports: the modal (app shell) and
+│   │                             # the history (beside Asisten's chat)
 │   └── dashboard/                # Old charts — moving to Laporan
 │       ├── components/           # Widgets, general → specific (see
 │       │                         # dashboard-view.tsx for the grid order)
@@ -121,17 +134,22 @@ src/
 │   │   ├── translator.ts         # MESSAGES + getTranslator (non-React code)
 │   │   └── testing.tsx           # renderWithIntl for component tests
 │   ├── query-client.ts           # getQueryClient (per-request on server)
+│   ├── status-style.ts           # Aman/Waspada/Stop colours (shared)
 │   ├── utils.ts                  # cn, format*, toDateInputValue
 │   └── constants.ts              # Routes, storage keys, validation
 │
 ├── mocks/                        # Dummy API (MSW) for dev without backend
-│   ├── handlers.ts               # Mirrors the backend endpoints
+│   ├── handlers/                 # One file per domain + shared helpers;
+│   │                             # index.ts composes `handlers`
+│   ├── plan/, assistant/         # Larger mocks, split by part
+│   ├── calendar.ts               # The shared dummy calendar (payday …)
 │   ├── seed.ts, db.ts            # Seed data + sessionStorage-backed store
-│   ├── dashboard.ts              # Seeded dummy GET /dashboard response
+│   ├── home.ts, bills.ts, agent.ts, dashboard.ts, balance.ts
 │   └── browser.ts
 │
 ├── types/
-│   ├── api.ts                    # Backend DTOs & API types
+│   ├── api/                      # Backend DTOs, one file per domain;
+│   │                             # import from "@/types/api" (index.ts)
 │   └── use-intl.d.ts             # Types translation keys + ICU arguments
 │
 └── stores/                       # Zustand stores (client state)
@@ -170,8 +188,8 @@ POST   /transactions/scan         # Upload receipt image → AI extracts items
 
 #### Data Models
 
-> Source of truth: the backend's `docs/api-contract.md`. `src/types/api.ts`
-> mirrors it; when they disagree, the contract wins.
+> Source of truth: the backend's `docs/api-contract.md`. `src/types/api/`
+> mirrors it (one file per domain); when they disagree, the contract wins.
 
 ```typescript
 AuthResponse {            // /register, /login — NOT wrapped in `data`
@@ -283,7 +301,14 @@ app → features → components → stores → lib / types
 - Use path aliases (@/lib, @/components, @/features)
 - Keep page components thin — compose from feature components
 - Use `cn()` for Tailwind class merging
-- Derive types from backend models in `types/api.ts`
+- Derive types from backend models in `types/api/` (one file per domain)
+- Keep components under ~200 lines. When one grows past that, split it
+  by job: form state and its derived values → `hooks/use-*-form.ts`;
+  a dialog and its form → `*-dialog.tsx` + `*-form.tsx`; a view's parts
+  → a folder named after it (e.g. `targets/money-map/`). The original
+  file stays the composer, at the same path, so imports don't change
+- The frontend shows; the backend decides. Mocks serve static dummy
+  data, not business rules (allowance math, verdicts, balancing)
 
 ### Mode data dummy (tanpa backend)
 

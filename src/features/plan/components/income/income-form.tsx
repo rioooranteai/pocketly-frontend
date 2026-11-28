@@ -1,47 +1,43 @@
 "use client";
 
 import { useId, type FormEvent } from "react";
-import { useLocale, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import { DraftNotice } from "@/components/shared/feedback/draft-notice";
-import { useDraftField } from "@/stores/drafts";
-import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
-import { cn, formatCurrency, toDateInputValue } from "@/lib/utils";
+import {
+  FIELD,
+  FormFooter,
+  LABEL,
+  MoneyField,
+} from "@/features/plan/components/form-parts";
+import { toDateInputValue } from "@/lib/utils";
+import { useDraftField } from "@/stores/drafts";
 import type {
   CreatePlanIncomeRequest,
   IncomeSource,
   PlanIncomeEntry,
 } from "@/types/api";
 
-/** Categories offered for each type; "other" closes both lists. */
-const SCHEDULED_SOURCES: IncomeSource[] = [
-  "salary",
-  "allowance",
-  "scholarship",
-  "benefit",
-  "pension",
-  "rent",
-  "retainer",
-  "interest",
-  "side_job",
-  "other",
-];
-const EXTRA_SOURCES: IncomeSource[] = [
-  "freelance",
-  "dividend",
-  "capital_gain",
-  "bonus",
-  "gift",
-  "other",
-];
+/** Categories offered for each kind; "other" closes both lists. */
+const SOURCES: Record<PlanIncomeEntry["kind"], IncomeSource[]> = {
+  recurring: [
+    "salary",
+    "allowance",
+    "scholarship",
+    "benefit",
+    "pension",
+    "rent",
+    "retainer",
+    "interest",
+    "side_job",
+    "other",
+  ],
+  one_off: ["freelance", "dividend", "capital_gain", "bonus", "gift", "other"],
+};
 
 const DAYS_OF_MONTH = Array.from({ length: 28 }, (_, i) => i + 1);
-
-const FIELD =
-  "mt-1.5 h-11 w-full rounded-[12px] border border-border bg-background/70 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const LABEL = "text-xs font-medium text-muted-foreground";
 
 /**
  * The income form, shared by the add modals and the detail panel's edit
@@ -73,7 +69,6 @@ export function IncomeForm({
   onCancel: () => void;
 }) {
   const t = useTranslations("plan.income");
-  const locale = useLocale();
   const ids = {
     source: useId(),
     name: useId(),
@@ -81,12 +76,12 @@ export function IncomeForm({
     day: useId(),
     date: useId(),
   };
-
   const isScheduled = kind === "recurring";
+
   const [source, setSource] = useDraftField<IncomeSource>(
     draftKey,
     "source",
-    initial?.source ?? (isScheduled ? "salary" : "freelance")
+    initial?.source ?? SOURCES[kind][0]
   );
   const [name, setName] = useDraftField(draftKey, "name", initial?.name ?? "");
   const [amount, setAmount] = useDraftField(
@@ -104,30 +99,16 @@ export function IncomeForm({
     "date",
     initial && !isScheduled ? initial.received_on : toDateInputValue()
   );
-
-  const sources = isScheduled ? SCHEDULED_SOURCES : EXTRA_SOURCES;
-  const value = Number(amount);
-  const valid = name.trim() !== "" && value > 0;
+  const valid = name.trim() !== "" && Number(amount) > 0;
 
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!valid || isPending) return;
+    const base = { source, name: name.trim(), amount: Number(amount) };
     onSubmit(
       isScheduled
-        ? {
-            kind: "recurring",
-            source,
-            name: name.trim(),
-            amount: value,
-            day_of_month: Number(day),
-          }
-        : {
-            kind: "one_off",
-            source,
-            name: name.trim(),
-            amount: value,
-            received_on: date,
-          }
+        ? { ...base, kind: "recurring", day_of_month: Number(day) }
+        : { ...base, kind: "one_off", received_on: date }
     );
   }
 
@@ -142,7 +123,7 @@ export function IncomeForm({
           id={ids.source}
           value={source}
           onChange={setSource}
-          options={sources.map((s) => ({
+          options={SOURCES[kind].map((s) => ({
             value: s,
             label: t(`sources.${s}`),
           }))}
@@ -167,24 +148,12 @@ export function IncomeForm({
         />
       </div>
 
-      <div>
-        <label htmlFor={ids.amount} className={LABEL}>
-          {t(isScheduled ? "form.salaryAmount" : "form.amount")}
-        </label>
-        <input
-          id={ids.amount}
-          inputMode="numeric"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-          placeholder="0"
-          className={cn(FIELD, "tabular-nums")}
-        />
-        {value > 0 && (
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-            {formatCurrency(value, locale)}
-          </p>
-        )}
-      </div>
+      <MoneyField
+        id={ids.amount}
+        label={t(isScheduled ? "form.salaryAmount" : "form.amount")}
+        value={amount}
+        onChange={setAmount}
+      />
 
       {isScheduled ? (
         <div>
@@ -220,29 +189,12 @@ export function IncomeForm({
         </div>
       )}
 
-      {isError && (
-        <p role="alert" className="text-sm text-status-stop-strong">
-          {t("form.failed")}
-        </p>
-      )}
-
-      <div className="mt-auto flex justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 rounded-full px-4"
-          onClick={onCancel}
-        >
-          {t("form.cancel")}
-        </Button>
-        <Button
-          type="submit"
-          disabled={!valid || isPending}
-          className="h-10 rounded-full px-5 font-semibold"
-        >
-          {isPending ? t("form.saving") : t("form.save")}
-        </Button>
-      </div>
+      <FormFooter
+        canSubmit={valid}
+        isPending={isPending}
+        isError={isError}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

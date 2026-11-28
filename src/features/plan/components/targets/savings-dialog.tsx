@@ -13,10 +13,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { AddButton } from "@/features/plan/components/form-parts";
-import {
-  SavingsForm,
-  type SavingsDraft,
-} from "@/features/plan/components/targets/savings-form";
+import { SavingsForm } from "@/features/plan/components/targets/savings-form";
+import type { SavingsDraft } from "@/features/plan/hooks/use-savings-form";
 import { useAddTarget } from "@/features/plan/hooks/use-savings-mutations";
 import type { PlanResponse } from "@/types/api";
 

@@ -624,10 +624,6 @@ export const en: Messages = {
         dayOption: "Day {day, number} of each month",
         dayHint: "Counted as fixed income every month.",
         date: "Date received",
-        cancel: "Cancel",
-        save: "Save",
-        saving: "Saving…",
-        failed: "Couldn't save the income. Try again.",
       },
     },
     why: {

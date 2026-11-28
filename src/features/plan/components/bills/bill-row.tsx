@@ -1,59 +1,38 @@
 "use client";
 
-import {
-  Check,
-  CreditCard,
-  Receipt,
-  Repeat,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "use-intl";
 
 import { daysUntil, toLocalDate } from "@/features/plan/bills-utils";
+import { BillAmount } from "@/features/plan/components/bills/bill-amount";
+import { BillIcon } from "@/features/plan/components/bills/bill-icon";
 import { DebtDetail } from "@/features/plan/components/bills/debt-detail";
-import { ringDashArray, shareOf } from "@/features/plan/utils";
 import { ROUTES } from "@/lib/constants";
-import { INTL_LOCALE } from "@/lib/i18n/config";
+import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
 import { cn, formatCurrency } from "@/lib/utils";
-import type { Bill, BillKind, Debt } from "@/types/api";
-
-/** The icon tells the kind apart; colour is kept for status only. */
-const KIND_ICON: Record<BillKind, LucideIcon> = {
-  bill: Receipt,
-  subscription: Repeat,
-  installment: CreditCard,
-  debt: Users,
-};
+import type { Bill, Debt } from "@/types/api";
 
 /**
- * One bill. A bill that pays down a debt wears a ring around its icon for
- * how much of the debt is paid off, and one line with what is left, the
- * loan's details behind "Detail" — so a debt is listed only once. Late
- * bills get a red date and a light red wash.
+ * One bill. A bill that pays down a debt shows how far the debt has come
+ * — in a ring around its icon and in one line, details behind "Detail" —
+ * so a debt is listed only once. Late bills get a red date and a light
+ * red wash.
  *
- * Rencana is the plan: a bill turns paid only when its payment is logged
- * in Dompet, so "Catat bayar" opens that entry for this bill. A paid
- * bill shows what it really cost when that differs from the plan.
+ * A bill turns paid only when its payment is logged in Dompet, so "Catat
+ * bayar" opens that entry for this bill.
  */
 export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
   const t = useTranslations("plan.bills");
-  const locale = useLocale();
+  const locale = useLocale() as Locale;
   const paid = bill.paid_on !== null;
-  const paidAmount = paid ? bill.paid_amount : null;
-  const diff = paidAmount !== null ? paidAmount - bill.amount : 0;
   const days = daysUntil(bill.due_date);
   const late = !paid && days < 0;
-  const Icon = paid ? Check : KIND_ICON[bill.kind];
-  const money = (amount: number) => formatCurrency(amount, locale);
 
   const date = (value: string) =>
     toLocalDate(value).toLocaleDateString(INTL_LOCALE[locale], {
       day: "numeric",
       month: "short",
     });
-
   const when = paid
     ? t("paidOn", { date: date(bill.paid_on!) })
     : late
@@ -62,10 +41,6 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
           date: date(bill.due_date),
           when: days === 0 ? t("dueToday") : t("dueIn", { count: days }),
         });
-
-  const progress = debt
-    ? shareOf(debt.principal - debt.remaining, debt.principal)
-    : 0;
   const whenClass = late
     ? "font-semibold text-status-stop-strong"
     : "text-muted-foreground";
@@ -81,54 +56,7 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
         late && "bg-status-stop-tint/60"
       )}
     >
-      {debt ? (
-        // A debt's icon sits in a ring showing how much of it is paid off.
-        <span aria-hidden="true" className="relative h-10 w-10">
-          <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full">
-            <circle
-              cx="20"
-              cy="20"
-              r="18"
-              fill="none"
-              strokeWidth="3"
-              className="stroke-card"
-            />
-            <circle
-              cx="20"
-              cy="20"
-              r="18"
-              fill="none"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeDasharray={ringDashArray(progress, 18)}
-              transform="rotate(-90 20 20)"
-              className="stroke-primary"
-            />
-          </svg>
-          <span
-            className={cn(
-              "absolute inset-[5px] flex items-center justify-center rounded-full bg-card",
-              late ? "text-status-stop-strong" : "text-foreground/70"
-            )}
-          >
-            <Icon size={15} />
-          </span>
-        </span>
-      ) : (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl bg-card",
-            paid
-              ? "text-status-safe-strong"
-              : late
-                ? "text-status-stop-strong"
-                : "text-foreground/70"
-          )}
-        >
-          <Icon size={18} />
-        </span>
-      )}
+      <BillIcon bill={bill} debt={debt} late={late} />
 
       <div className="min-w-0">
         <p
@@ -146,7 +74,7 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
               {t("row.debt", {
                 paid: debt.paid_count,
                 total: debt.tenor_months,
-                amount: money(debt.remaining),
+                amount: formatCurrency(debt.remaining, locale),
               })}
             </span>
             <DebtDetail debt={debt} />
@@ -159,30 +87,7 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
       </p>
 
       <div className="flex flex-col items-end gap-1.5 lg:contents">
-        <span className="flex flex-col items-end lg:items-end">
-          <span
-            className={cn(
-              "text-[15px] font-semibold tabular-nums",
-              paid && "text-muted-foreground"
-            )}
-          >
-            {money(paidAmount ?? bill.amount)}
-          </span>
-          {/* Paid at a different amount: what was planned, and by how much. */}
-          {diff !== 0 && (
-            <span
-              className={cn(
-                "text-[11px] tabular-nums",
-                diff > 0 ? "text-status-stop-strong" : "text-status-safe-strong"
-              )}
-            >
-              {t(diff > 0 ? "costMore" : "costLess", {
-                amount: money(Math.abs(diff)),
-                plan: money(bill.amount),
-              })}
-            </span>
-          )}
-        </span>
+        <BillAmount bill={bill} />
         <div className="flex lg:justify-end">
           {paid ? (
             <span className="text-xs font-semibold text-status-safe-strong">

@@ -1,4 +1,5 @@
-import { toDateInputValue, toRfc3339 } from "@/lib/utils";
+import { toRfc3339 } from "@/lib/utils";
+import { dayIn, DAYS_TO_PAYDAY } from "@/mocks/calendar";
 import type {
   FinancialStatus,
   HomeBill,
@@ -21,15 +22,6 @@ import { createSeedTransactions } from "@/mocks/seed";
  * the allowance and the score change, which is what the status is about.
  */
 
-/** Payday is the anchor for "how long must this money last". */
-const DAYS_TO_PAYDAY = 27;
-
-function addDays(from: Date, days: number): string {
-  const date = new Date(from);
-  date.setDate(date.getDate() + days);
-  return toDateInputValue(date);
-}
-
 function buildBills(now: Date): HomeBill[] {
   return [
     {
@@ -37,28 +29,28 @@ function buildBills(now: Date): HomeBill[] {
       name: "Sewa kos",
       category: "bills",
       amount: 1_200_000,
-      due_date: addDays(now, 3),
+      due_date: dayIn(now, 3),
     },
     {
       id: "bill-paylater",
       name: "Cicilan paylater (3/6)",
       category: "others",
       amount: 350_000,
-      due_date: addDays(now, 5),
+      due_date: dayIn(now, 5),
     },
     {
       id: "bill-music",
       name: "Langganan musik",
       category: "entertainment",
       amount: 54_990,
-      due_date: addDays(now, 6),
+      due_date: dayIn(now, 6),
     },
     {
       id: "bill-electricity",
       name: "Listrik PLN",
       category: "bills",
       amount: 250_000,
-      due_date: addDays(now, 8),
+      due_date: dayIn(now, 8),
     },
   ];
 }
@@ -131,7 +123,7 @@ function buildWishlist(now: Date): HomeWishlist {
       id: "wish-running-shoes",
       name: "Sepatu lari",
       amount: 450_000,
-      recheck_date: addDays(now, DAYS_TO_PAYDAY),
+      recheck_date: dayIn(now, DAYS_TO_PAYDAY),
     },
   };
 }

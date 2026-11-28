@@ -3,10 +3,8 @@ import { useLocale, useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
 import { WhyButton } from "@/features/plan/components/why-button";
-import {
-  DepositDialog,
-  type Cash,
-} from "@/features/plan/components/targets/deposit-dialog";
+import { DepositDialog } from "@/features/plan/components/targets/deposit-dialog";
+import type { Cash } from "@/features/plan/components/targets/deposit-form";
 import { ProgressRing } from "@/features/plan/components/targets/progress-ring";
 import {
   formatMonth,

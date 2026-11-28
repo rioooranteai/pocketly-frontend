@@ -635,10 +635,6 @@ export const id = {
         dayOption: "Tiap tanggal {day, number}",
         dayHint: "Dihitung sebagai pemasukan tetap tiap bulan.",
         date: "Tanggal masuk",
-        cancel: "Batal",
-        save: "Simpan",
-        saving: "Menyimpan…",
-        failed: "Gagal menyimpan pemasukan. Coba lagi.",
       },
     },
     why: {
