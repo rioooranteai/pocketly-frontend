@@ -1,6 +1,5 @@
 import { authHandlers } from "@/mocks/handlers/auth";
 import { transactionsHandlers } from "@/mocks/handlers/transactions";
-import { dashboardHandlers } from "@/mocks/handlers/dashboard";
 import { homeHandlers } from "@/mocks/handlers/home";
 import { planHandlers } from "@/mocks/handlers/plan";
 import { billsHandlers } from "@/mocks/handlers/bills";
@@ -23,7 +22,6 @@ export { authHandlers };
 /** Everything but sign-in: transactions, Beranda, Rencana, Asisten, … */
 export const dataHandlers = [
   ...transactionsHandlers,
-  ...dashboardHandlers,
   ...homeHandlers,
   ...planHandlers,
   ...billsHandlers,

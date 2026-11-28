@@ -6,7 +6,6 @@
 export type * from "@/types/api/common";
 export type * from "@/types/api/auth";
 export type * from "@/types/api/transactions";
-export type * from "@/types/api/dashboard";
 export type * from "@/types/api/home";
 export type * from "@/types/api/plan";
 export type * from "@/types/api/bills";

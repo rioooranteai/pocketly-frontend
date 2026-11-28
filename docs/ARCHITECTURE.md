@@ -8,7 +8,7 @@
 
 - 📸 Automatically extract expenses from receipt images using AI vision
 - 📝 Manually log financial transactions
-- 📊 View interactive dashboards with spending analytics
+- 🧭 Let an AI agent keep the money plan balanced and report every change
 - 💬 Chat with an AI assistant for financial insights (RAG + NL2SQL)
 - 🔍 Get automatic spending pattern analysis and recommendations
 
@@ -114,15 +114,8 @@ src/
 │   │   │                         # use-savings-form (form state)
 │   │   └── api.ts                # GET /plan, /bills … (proposed; mock only)
 │   ├── assistant/                # Asisten's chat (POST /assistant/chat)
-│   ├── agent/                    # Agent reports: the modal (app shell) and
-│   │                             # the history (beside Asisten's chat)
-│   └── dashboard/                # Old charts — moving to Laporan
-│       ├── components/           # Widgets, general → specific (see
-│       │                         # dashboard-view.tsx for the grid order)
-│       ├── hooks/                # use-dashboard
-│       ├── api.ts                # GET /dashboard (proposed; mock mode only)
-│       ├── query-keys.ts         # dashboardKeys factory
-│       └── utils.ts              # Chart helpers (calendar, heat levels)
+│   └── agent/                    # Agent reports: the modal (app shell) and
+│                                 # the history (beside Asisten's chat)
 │
 ├── lib/                          # Utilities & configuration
 │   ├── api-client.ts             # HTTP client, ApiError, getErrorMessage,
@@ -145,7 +138,7 @@ src/
 │   ├── plan/, assistant/         # Larger mocks, split by part
 │   ├── calendar.ts               # The shared dummy calendar (payday …)
 │   ├── seed.ts, db.ts            # Seed data + sessionStorage-backed store
-│   ├── home.ts, bills.ts, agent.ts, dashboard.ts, balance.ts
+│   ├── home.ts, bills.ts, agent.ts, balance.ts
 │   └── browser.ts
 │
 ├── types/
@@ -382,19 +375,15 @@ with the ID | EN toggle in the sidebar's account menu and on the auth pages.
 | Sidebar active item                | `bg-sidebar-accent`           | `#2A2A2C`              |
 | **Income (positive)**              | `text-income` / `bg-income`   | `#22A06B`              |
 | **Expense/warning (negative)**     | `text-expense` / `bg-expense` | `#E5484D`              |
-| Chart layers                       | `bg-chart-1` … `bg-chart-5`   | Coral → peach gradient |
-| Magnitude ramp (calendar, bars)    | `bg-heat-0` … `bg-heat-4`     | Empty → dark coral     |
 
 **Semantic finance rule:** Always use `income`/`expense` tokens (not `primary`) for money direction indicators — e.g. `+Rp50.000` in green, `-Rp50.000` in red. `primary` (coral) is reserved for brand/CTA/neutral UI, not for signaling good/bad.
 
 ### Charts
 
-Recharts for axis charts (area, bar); plain HTML/SVG for the rest. Rules:
-one series = one color (`primary`), emphasis = one bar in `primary` and
-the rest in `heat-1`, magnitude = the `heat-*` ramp (validated: monotone
-lightness, light end ≥ 2:1 on white). Text never takes the series color.
-Every chart has an `sr-only` table twin. Runtime widths (progress bars)
-use SVG `width` attributes, not inline styles.
+Plain SVG, no chart library (the money map, the income trend, rings and
+bars). Rules: one series = one colour (`primary`); the status colours are
+for status only. Text never takes the series colour. Runtime widths
+(progress bars) use SVG `width` attributes, not inline styles.
 
 ### Border Radius
 

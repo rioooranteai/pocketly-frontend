@@ -4,7 +4,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { transactionsApi } from "@/features/transactions/api";
 import { authApi } from "@/features/auth/api";
-import { dashboardApi } from "@/features/dashboard/api";
 import { homeApi } from "@/features/home/api";
 import { planApi } from "@/features/plan/api";
 import { billsApi } from "@/features/plan/api";
@@ -133,12 +132,6 @@ describe("mock API", () => {
     const error = await transactionsApi.list().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(401);
-  });
-
-  it("serves the proposed dashboard, unwrapped from its envelope", async () => {
-    const dashboard = await dashboardApi.get();
-    expect(dashboard.daily).toHaveLength(35);
-    expect(dashboard.summary.month_total).toBeGreaterThanOrEqual(0);
   });
 });
 
