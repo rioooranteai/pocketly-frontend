@@ -20,14 +20,19 @@ declare global {
  * this module — so the start promise lives on `globalThis`, once per page.
  */
 function startMocking() {
-  globalThis.__pocketlyMockingStart ??= import("@/mocks/browser").then(
-    ({ createWorker }) =>
-      createWorker({ includeAuth: !REAL_AUTH }).start({
-        // Anything without a dummy handler — sign-in in "data" mode —
-        // goes on to the real backend.
-        onUnhandledRequest: "bypass",
-      })
-  );
+  globalThis.__pocketlyMockingStart ??=
+    // Written out here, not through MOCKING_ENABLED, so the bundler can
+    // see the branch is dead in production and leave the mocks out of
+    // the build entirely.
+    process.env.NODE_ENV === "development"
+      ? import("@/mocks/browser").then(({ createWorker }) =>
+          createWorker({ includeAuth: !REAL_AUTH }).start({
+            // Anything without a dummy handler — sign-in in "data" mode —
+            // goes on to the real backend.
+            onUnhandledRequest: "bypass",
+          })
+        )
+      : Promise.resolve();
   return globalThis.__pocketlyMockingStart;
 }
 

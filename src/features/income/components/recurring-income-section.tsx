@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "use-intl";
 import { strong } from "@/components/shared/plan/form-parts";
 import { AddIncomeDialog } from "@/features/income/components/add-income-dialog";
 import { IncomeList } from "@/features/income/components/income-list";
-import { SectionHeader } from "@/components/shared/plan/section-header";
+import { PlanSection } from "@/components/shared/plan/plan-section";
 import { toLocalDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import type { PlanResponse } from "@/types/api";
@@ -32,25 +32,20 @@ export function RecurringIncomeSection({
   );
 
   return (
-    <section
+    <PlanSection
       id={id}
-      aria-labelledby={`${id}-title`}
-      className="scroll-mt-4 rounded-[20px] bg-card p-5"
+      title={t("schedule.title")}
+      summary={
+        recurring.length === 0
+          ? undefined
+          : t.rich("schedule.summary", {
+              amount: formatCurrency(monthly, locale),
+              count: recurring.length,
+              b: strong,
+            })
+      }
+      action={add}
     >
-      <SectionHeader
-        id={`${id}-title`}
-        title={t("schedule.title")}
-        summary={
-          recurring.length === 0
-            ? undefined
-            : t.rich("schedule.summary", {
-                amount: formatCurrency(monthly, locale),
-                count: recurring.length,
-                b: strong,
-              })
-        }
-        action={add}
-      />
       {recurring.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
           {t("schedule.empty")}
@@ -60,6 +55,6 @@ export function RecurringIncomeSection({
           <IncomeList entries={recurring} meta="schedule" />
         </div>
       )}
-    </section>
+    </PlanSection>
   );
 }

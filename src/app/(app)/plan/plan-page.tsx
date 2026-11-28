@@ -1,17 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
+import { SectionError } from "@/components/shared/feedback/section-error";
 import { TopBar } from "@/components/shared/layout/top-bar";
-import { PlanError } from "@/features/plan/components/plan-error";
+import { useTransactionSearch } from "@/components/shared/layout/use-transaction-search";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
 import { AllocationTab } from "@/app/(app)/plan/allocation-tab";
 import { usePlan } from "@/features/plan/hooks/use-plan";
-import { ROUTES } from "@/lib/constants";
 
 /**
  * Rencana: everything the plan is built on and where the money is meant
@@ -22,32 +20,20 @@ import { ROUTES } from "@/lib/constants";
 export function PlanView() {
   const { data, isLoading, isError, refetch } = usePlan();
   const t = useTranslations("plan");
-  const router = useRouter();
-  const [search, setSearch] = useState("");
-
   // Like Beranda: nothing here to search, so Enter opens the transactions.
-  function openSearch() {
-    const query = search.trim();
-    router.push(
-      query
-        ? `${ROUTES.TRANSACTIONS.LIST}?q=${encodeURIComponent(query)}`
-        : ROUTES.TRANSACTIONS.LIST
-    );
-  }
+  const search = useTransactionSearch();
 
   return (
     <div className="flex min-h-full min-w-0 flex-col gap-4 pb-24 lg:pb-0">
       <DocumentTitle page="plan" />
-      <TopBar
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t("searchPlaceholder")}
-        onSubmit={openSearch}
-      />
+      <TopBar {...search} searchPlaceholder={t("searchPlaceholder")} />
       <PlanHeader plan={data} />
 
       {isError ? (
-        <PlanError onRetry={() => void refetch()} />
+        <SectionError
+          message={t("loadFailed")}
+          onRetry={() => void refetch()}
+        />
       ) : isLoading || !data ? (
         <PlanSkeleton />
       ) : (

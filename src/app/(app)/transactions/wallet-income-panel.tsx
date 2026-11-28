@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "use-intl";
+
+import { SectionError } from "@/components/shared/feedback/section-error";
 import { IncomeTab } from "@/features/income/components/income-tab";
-import { PlanError } from "@/features/plan/components/plan-error";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
 import { usePlan } from "@/features/plan/hooks/use-plan";
 
@@ -11,7 +13,12 @@ import { usePlan } from "@/features/plan/hooks/use-plan";
  */
 export function WalletIncomePanel() {
   const { data, isLoading, isError, refetch } = usePlan();
-  if (isError) return <PlanError onRetry={() => void refetch()} />;
+  const t = useTranslations("plan");
+  if (isError) {
+    return (
+      <SectionError message={t("loadFailed")} onRetry={() => void refetch()} />
+    );
+  }
   if (isLoading || !data) return <PlanSkeleton />;
   return <IncomeTab plan={data} />;
 }

@@ -1,6 +1,7 @@
 import { Banknote, Pencil, PenLine, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
+import { MetaItem } from "@/components/shared/detail/meta-item";
 import { Button } from "@/components/ui/button";
 import { SheetTitle } from "@/components/ui/sheet";
 import { toLocalDate } from "@/lib/dates";
@@ -105,15 +106,6 @@ export function IncomeDetailView({
           {t("detail.edit")}
         </Button>
       </div>
-    </div>
-  );
-}
-
-function MetaItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-[14px] bg-background px-3.5 py-3">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium">{value}</dd>
     </div>
   );
 }

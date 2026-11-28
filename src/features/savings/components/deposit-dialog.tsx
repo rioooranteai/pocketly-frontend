@@ -1,16 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "use-intl";
 
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogSplitContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { FormDialog } from "@/components/shared/plan/form-dialog";
 import {
   DepositForm,
   depositDraftKey,
@@ -35,42 +27,34 @@ export function DepositDialog({
 }) {
   const t = useTranslations("plan.targets.depositForm");
   const deposit = useDeposit();
-  const [open, setOpen] = useState(false);
-
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) deposit.reset();
-  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogSplitContent>
-        <DialogHeader>
-          <DialogTitle>{t("title", { name: target.name })}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
-        </DialogHeader>
-        <div className="mt-4 flex flex-1 flex-col">
-          <DepositForm
-            target={target}
-            cash={cash}
-            isPending={deposit.isPending}
-            isError={deposit.isError}
-            onSubmit={(amount) =>
-              deposit.mutate(
-                { id: target.id, amount },
-                {
-                  onSuccess: () => {
-                    clearDraft(depositDraftKey(target.id));
-                    onOpenChange(false);
-                  },
-                }
-              )
-            }
-            onCancel={() => onOpenChange(false)}
-          />
-        </div>
-      </DialogSplitContent>
-    </Dialog>
+    <FormDialog
+      trigger={children}
+      title={t("title", { name: target.name })}
+      description={t("description")}
+      onClose={deposit.reset}
+    >
+      {(close) => (
+        <DepositForm
+          target={target}
+          cash={cash}
+          isPending={deposit.isPending}
+          isError={deposit.isError}
+          onSubmit={(amount) =>
+            deposit.mutate(
+              { id: target.id, amount },
+              {
+                onSuccess: () => {
+                  clearDraft(depositDraftKey(target.id));
+                  close();
+                },
+              }
+            )
+          }
+          onCancel={close}
+        />
+      )}
+    </FormDialog>
   );
 }

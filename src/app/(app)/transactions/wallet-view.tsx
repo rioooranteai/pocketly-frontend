@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "use-intl";
 
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
+import { useTransactionSearch } from "@/components/shared/layout/use-transaction-search";
 import { PageTabs } from "@/components/shared/navigation/page-tabs";
 import { WalletIncomePanel } from "@/app/(app)/transactions/wallet-income-panel";
 import { TransactionsView } from "@/features/transactions/components/transactions-view";
-import { ROUTES } from "@/lib/constants";
 
 const WALLET_TABS = ["expenses", "income"] as const;
 type WalletTab = (typeof WALLET_TABS)[number];
@@ -34,7 +33,8 @@ export function WalletView() {
   const pathname = usePathname();
   const router = useRouter();
   const tab = parseTab(searchParams.get("tab"));
-  const [search, setSearch] = useState("");
+  // Searching is for purchases: Enter opens them, filtered.
+  const search = useTransactionSearch();
 
   function setTab(next: WalletTab) {
     const params = new URLSearchParams(searchParams.toString());
@@ -59,24 +59,12 @@ export function WalletView() {
 
   if (tab === "expenses") return <TransactionsView tabs={tabs} />;
 
-  // Searching is for purchases: Enter opens them, filtered.
-  function openSearch() {
-    const query = search.trim();
-    router.push(
-      query
-        ? `${ROUTES.TRANSACTIONS.LIST}?q=${encodeURIComponent(query)}`
-        : ROUTES.TRANSACTIONS.LIST
-    );
-  }
-
   return (
     <div className="flex min-h-full min-w-0 flex-col gap-5 pb-24 lg:pb-0">
       <DocumentTitle page="transactions" />
       <TopBar
-        search={search}
-        onSearchChange={setSearch}
+        {...search}
         searchPlaceholder={tTransactions("searchPlaceholder")}
-        onSubmit={openSearch}
       />
       {tabs}
       <div

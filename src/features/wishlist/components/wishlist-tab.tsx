@@ -1,7 +1,10 @@
 import { useLocale, useTranslations } from "use-intl";
 
 import { strong } from "@/components/shared/plan/form-parts";
-import { SectionHeader } from "@/components/shared/plan/section-header";
+import {
+  PlanSection,
+  PlanSectionEmpty,
+} from "@/components/shared/plan/plan-section";
 import { WishDialog } from "@/features/wishlist/components/wish-dialog";
 import { WishlistItemCard } from "@/features/wishlist/components/wishlist-item-card";
 import { formatShortDate } from "@/lib/dates";
@@ -17,35 +20,26 @@ export function WishlistTab({ id, plan }: { id: string; plan: PlanResponse }) {
   const empty = items.length === 0;
 
   return (
-    <section
+    <PlanSection
       id={id}
-      aria-labelledby={`${id}-title`}
-      className="scroll-mt-4 rounded-[20px] bg-card p-5"
+      title={t("heading")}
+      summary={
+        empty
+          ? undefined
+          : t.rich("summary", {
+              amount: formatCurrency(total, locale),
+              date: formatShortDate(recheckDate, locale),
+              b: strong,
+            })
+      }
+      action={empty ? undefined : <WishDialog plan={plan} />}
     >
-      <SectionHeader
-        id={`${id}-title`}
-        title={t("heading")}
-        summary={
-          empty
-            ? undefined
-            : t.rich("summary", {
-                amount: formatCurrency(total, locale),
-                date: formatShortDate(recheckDate, locale),
-                b: strong,
-              })
-        }
-        action={empty ? undefined : <WishDialog plan={plan} />}
-      />
       {empty ? (
-        <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl bg-background/70 px-6 py-10 text-center">
-          <div>
-            <p className="text-[15px] font-semibold">{t("emptyTitle")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("emptyHint")}
-            </p>
-          </div>
-          <WishDialog plan={plan} />
-        </div>
+        <PlanSectionEmpty
+          title={t("emptyTitle")}
+          hint={t("emptyHint")}
+          action={<WishDialog plan={plan} />}
+        />
       ) : (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {items.map((item) => (
@@ -60,6 +54,6 @@ export function WishlistTab({ id, plan }: { id: string; plan: PlanResponse }) {
           ))}
         </ul>
       )}
-    </section>
+    </PlanSection>
   );
 }

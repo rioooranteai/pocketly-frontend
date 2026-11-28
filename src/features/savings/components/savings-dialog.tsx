@@ -1,17 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "use-intl";
 
+import { FormDialog } from "@/components/shared/plan/form-dialog";
 import { clearDraft } from "@/stores/drafts";
-import {
-  Dialog,
-  DialogSplitContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { AddButton } from "@/components/shared/plan/form-parts";
 import { SavingsForm } from "@/features/savings/components/savings-form";
 import type { SavingsDraft } from "@/features/savings/hooks/use-savings-form";
@@ -39,42 +31,32 @@ export function SavingsDialog({
   const draftKey = draft
     ? `savings:wish:${draft.fromWishlistId}`
     : "savings:add";
-  const [open, setOpen] = useState(false);
-
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) add.reset();
-  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        {children ?? <AddButton label={t("new")} />}
-      </DialogTrigger>
-      <DialogSplitContent>
-        <DialogHeader>
-          <DialogTitle>{t("form.title")}</DialogTitle>
-          <DialogDescription>{t("form.description")}</DialogDescription>
-        </DialogHeader>
-        <div className="mt-4 flex flex-1 flex-col">
-          <SavingsForm
-            draftKey={draftKey}
-            plan={plan}
-            draft={draft}
-            isPending={add.isPending}
-            isError={add.isError}
-            onSubmit={(data) =>
-              add.mutate(data, {
-                onSuccess: () => {
-                  clearDraft(draftKey);
-                  onOpenChange(false);
-                },
-              })
-            }
-            onCancel={() => onOpenChange(false)}
-          />
-        </div>
-      </DialogSplitContent>
-    </Dialog>
+    <FormDialog
+      trigger={children ?? <AddButton label={t("new")} />}
+      title={t("form.title")}
+      description={t("form.description")}
+      onClose={add.reset}
+    >
+      {(close) => (
+        <SavingsForm
+          draftKey={draftKey}
+          plan={plan}
+          draft={draft}
+          isPending={add.isPending}
+          isError={add.isError}
+          onSubmit={(data) =>
+            add.mutate(data, {
+              onSuccess: () => {
+                clearDraft(draftKey);
+                close();
+              },
+            })
+          }
+          onCancel={close}
+        />
+      )}
+    </FormDialog>
   );
 }

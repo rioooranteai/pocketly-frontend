@@ -10,7 +10,7 @@ import { AddBillDialog } from "@/features/bills/components/add-bill-dialog";
 import { BillRow } from "@/features/bills/components/bill-row";
 import { BillsSummaryPanel } from "@/features/bills/components/bills-summary-panel";
 import { strong } from "@/components/shared/plan/form-parts";
-import { SectionHeader } from "@/components/shared/plan/section-header";
+import { PlanSection } from "@/components/shared/plan/plan-section";
 import { useBills } from "@/features/bills/hooks/use-bills";
 import { daysUntil } from "@/lib/dates";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -78,20 +78,18 @@ export function BillsSection({ id }: { id: string }) {
     data.debts.find((d) => d.id === debtId);
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={frame}>
-      <SectionHeader
-        id={`${id}-title`}
-        title={t("title")}
-        summary={
-          open.length === 0
-            ? t("allPaid")
-            : late > 0
-              ? t.rich("summaryLate", { amount, late, b: strong, alert })
-              : t.rich("summary", { amount, b: strong })
-        }
-        action={<AddBillDialog />}
-      />
-
+    <PlanSection
+      id={id}
+      title={t("title")}
+      summary={
+        open.length === 0
+          ? t("allPaid")
+          : late > 0
+            ? t.rich("summaryLate", { amount, late, b: strong, alert })
+            : t.rich("summary", { amount, b: strong })
+      }
+      action={<AddBillDialog />}
+    >
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 rounded-2xl bg-background/70 p-2">
           <h3 className="sr-only">{t("open")}</h3>
@@ -142,6 +140,6 @@ export function BillsSection({ id }: { id: string }) {
 
         <BillsSummaryPanel bills={data.bills} debts={data.debts} late={late} />
       </div>
-    </section>
+    </PlanSection>
   );
 }

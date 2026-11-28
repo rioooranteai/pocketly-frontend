@@ -54,6 +54,7 @@ src/
 │       │   ├── mobile-nav.tsx    # Top bar + sidebar drawer below lg
 │       │   ├── top-bar.tsx       # Page header: search + signed-in user
 │       │   ├── top-bar-user.tsx  # Avatar, name, email (same on every page)
+│       │   ├── use-transaction-search.ts # Search that opens Dompet's list
 │       │   └── sidebar/
 │       │       ├── sidebar.tsx   # Shell — variant: rail (desktop) | drawer
 │       │       ├── sidebar-nav.tsx # NAV_ITEMS (max. 4) + the nav list
@@ -71,9 +72,12 @@ src/
 │       │   ├── status-screen.tsx # Base layout of the two below
 │       │   ├── not-found-screen.tsx
 │       │   ├── route-error.tsx   # error.tsx boundaries
+│       │   ├── section-error.tsx # A page's data failed: message + retry
 │       │   └── confirm-dialog.tsx
 │       ├── plan/                 # Shared by Rencana's section features:
-│       │                         # form-parts, section-header, why-button
+│       │                         # form-parts, plan-section, form-dialog,
+│       │                         # why-button
+│       ├── detail/meta-item.tsx  # A fact in a detail sheet (income, purchase)
 │       └── i18n/
 │           ├── language-switcher.tsx # Segmented ID | EN toggle
 │           └── document-title.tsx    # Translated <title> per page
