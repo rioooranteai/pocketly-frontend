@@ -40,3 +40,4 @@ A pre-commit hook runs ESLint and Prettier on staged files.
 ## Where to read next
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — folder layout, coding standards, patterns, internationalization
+- [`docs/decisions/`](docs/decisions/) — decisions taken (or still open) and why, one file each
