@@ -159,7 +159,10 @@ src/
 │
 └── stores/                       # Zustand stores (client state)
     ├── auth.ts                   # Token + user (persisted: pocketly_auth),
-    │                             # endSession
+    │                             # endSession, clearUserData (chat, drafts,
+    │                             # queries: nothing outlives a session)
+    ├── assistant.ts              # Asisten's conversation (sessionStorage)
+    ├── drafts.ts                 # Unsaved form input (sessionStorage)
     ├── locale-store.ts           # UI language (persisted: pocketly_locale)
     ├── api-client-session.ts     # Token, 401 handling, locale for apiClient
     └── ui-store.ts               # Sidebar collapse (persisted: pocketly_ui)

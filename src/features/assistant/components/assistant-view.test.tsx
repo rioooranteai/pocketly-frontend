@@ -15,7 +15,7 @@ import {
 } from "vitest";
 
 import { AssistantView } from "@/features/assistant/components/assistant-view";
-import { useAssistantStore } from "@/features/assistant/store";
+import { useAssistantStore } from "@/stores/assistant";
 import { configureApiClient } from "@/lib/api-client";
 import { renderWithIntl } from "@/lib/i18n/testing";
 import { resetMockDb } from "@/mocks/db";

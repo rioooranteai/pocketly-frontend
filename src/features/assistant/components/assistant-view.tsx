@@ -12,7 +12,7 @@ import { Composer } from "@/features/assistant/components/composer";
 import { EmptyState } from "@/features/assistant/components/empty-state";
 import { MessageList } from "@/features/assistant/components/message-list";
 import { useSendMessage } from "@/features/assistant/hooks/use-assistant";
-import { useAssistantStore } from "@/features/assistant/store";
+import { useAssistantStore } from "@/stores/assistant";
 
 /**
  * Asisten: a chat that answers from the user's own plan and Dompet —

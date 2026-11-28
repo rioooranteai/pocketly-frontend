@@ -1,4 +1,4 @@
-import { daysUntil } from "@/lib/dates";
+import { daysSince } from "@/lib/dates";
 import { toDateInputValue } from "@/lib/utils";
 
 /** Share of a limit that is gone, 0–100. Over-spending stops at 100. */
@@ -39,6 +39,6 @@ export function isLogReminderDue(
   today: Date = new Date()
 ): boolean {
   if (!lastLoggedAt) return false;
-  if (-daysUntil(lastLoggedAt.slice(0, 10), today) < LOG_GAP_DAYS) return false;
+  if (daysSince(lastLoggedAt, today) < LOG_GAP_DAYS) return false;
   return !putOffUntil || putOffUntil <= toDateInputValue(today);
 }

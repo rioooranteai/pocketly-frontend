@@ -61,8 +61,17 @@ export function DiscountCard({
               type="button"
               aria-label={t(nameKey)}
               aria-pressed={discount.type === type}
-              // Switching type keeps the number; the user retypes if needed.
-              onClick={() => onChange({ ...discount, type })}
+              // Switching type keeps the number when it still makes sense;
+              // a rupiah amount over 100 is no percentage, so it is cleared.
+              onClick={() =>
+                onChange({
+                  type,
+                  value:
+                    type === "percent" && Number(discount.value) > 100
+                      ? ""
+                      : discount.value,
+                })
+              }
               className={cn(
                 "h-7 min-w-9 rounded-full px-2.5 text-xs font-semibold transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

@@ -71,7 +71,7 @@ export function useTransactionFields({
     const bill = bills?.find((b) => b.id === id);
     if (!bill) return;
     if (!description.trim()) setDescription(bill.name);
-    setCategory(bill.category);
+    if (!category) setCategory(bill.category);
     setItems((rows) => {
       const [first, ...rest] = rows;
       if (!first || first.name.trim() || first.price.trim()) return rows;

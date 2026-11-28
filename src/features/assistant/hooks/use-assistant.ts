@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 
 import { assistantApi } from "@/features/assistant/api";
-import { useAssistantStore } from "@/features/assistant/store";
+import { useAssistantStore } from "@/stores/assistant";
 import { isApiMocking } from "@/lib/env";
 import { toRfc3339 } from "@/lib/utils";
 import type { FinancialStatus } from "@/types/api";

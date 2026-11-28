@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  daysSince,
   daysUntil,
   formatDayDate,
   formatMonth,
@@ -59,5 +60,15 @@ describe("date formatting", () => {
 
   it("names a month with its year", () => {
     expect(formatMonth("2027-02", "en")).toBe("Feb 2027");
+  });
+});
+
+describe("daysSince", () => {
+  it("counts on the user's calendar, not the timestamp's offset", () => {
+    // Early morning locally is still the day before in UTC east of it
+    // (05:00 in Jakarta is 22:00Z the evening before).
+    const loggedAt = new Date(2026, 10, 28, 5, 0).toISOString();
+    expect(daysSince(loggedAt, new Date(2026, 10, 29, 9, 0))).toBe(1);
+    expect(daysSince(loggedAt, new Date(2026, 10, 28, 23, 0))).toBe(0);
   });
 });

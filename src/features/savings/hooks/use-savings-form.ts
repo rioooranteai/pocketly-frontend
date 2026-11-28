@@ -74,7 +74,7 @@ export function useSavingsForm({
   const target = emergency ? Number(expense) * Number(cover) : Number(goal);
   const already = Number(saved);
   const deadline = monthFromNow(Number(months));
-  const { data: preview } = usePlanPreview(
+  const { data: preview, isStale } = usePlanPreview(
     target > already
       ? { kind: "savings_target", goal: target, saved: already, deadline }
       : null,
@@ -124,8 +124,13 @@ export function useSavingsForm({
       dailyLimit: preview?.daily_limit_now ?? dailyLimit,
       tight: (deposit ?? 0) > 0 && after === 0,
     },
-    // Saved only with the deposit the user has seen.
-    valid: target > 0 && deposit !== null && (emergency || name.trim() !== ""),
+    // Saved only with the deposit the user has seen, for what they typed:
+    // not while the answer for an earlier goal is still on screen.
+    valid:
+      target > 0 &&
+      deposit !== null &&
+      !isStale &&
+      (emergency || name.trim() !== ""),
     toRequest,
   };
 }

@@ -16,7 +16,7 @@ import {
   readReminderPutOff,
 } from "@/features/home/reminder-schedule";
 import { isLogReminderDue } from "@/features/home/utils";
-import { daysUntil } from "@/lib/dates";
+import { daysSince } from "@/lib/dates";
 import { useAutoModal } from "@/stores/auto-modal";
 import type { HomeBalance } from "@/types/api";
 
@@ -98,6 +98,6 @@ function lastLoggedText(
   t: ReturnType<typeof useTranslations<"home.balance">>
 ): string {
   if (!lastLogged) return t("neverLogged");
-  const days = Math.max(0, -daysUntil(lastLogged.slice(0, 10)));
+  const days = Math.max(0, daysSince(lastLogged));
   return days === 0 ? t("loggedToday") : t("loggedDaysAgo", { count: days });
 }

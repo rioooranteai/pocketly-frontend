@@ -36,9 +36,11 @@ function clamp(view: View, box: DOMRect): View {
 }
 
 /**
- * An image you can look into: the wheel (or pinch on a trackpad) zooms
- * toward the cursor, dragging pans, double-click toggles 2.5×, and the
- * corner buttons zoom in/out and reset. Keys: + / − / 0, arrows to pan.
+ * An image you can look into: pinch on a trackpad (or Ctrl + wheel)
+ * zooms toward the cursor, and once zoomed the wheel does too; dragging
+ * pans, double-click toggles 2.5×, and the corner buttons zoom in/out and
+ * reset. Keys: + / − / 0, arrows to pan. Fitted, it lets the wheel and
+ * a swipe scroll the panel around it.
  */
 export function ZoomableImage({
   src,
@@ -69,12 +71,21 @@ export function ZoomableImage({
     });
   }
 
+  // The wheel listener below is set up once; it reads the zoom from here.
+  const zoomedRef = useRef(false);
+  useEffect(() => {
+    zoomedRef.current = view.scale > 1;
+  }, [view.scale]);
+
   // A wheel listener React can't make non-passive: needed to stop the
-  // panel from scrolling while zooming.
+  // panel from scrolling while zooming — and only then.
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
     function onWheel(e: WheelEvent) {
+      // A trackpad pinch arrives as a wheel event with ctrlKey set.
+      const zooming = e.ctrlKey || e.metaKey || zoomedRef.current;
+      if (!zooming) return;
       e.preventDefault();
       const box = el!.getBoundingClientRect();
       const px = e.clientX - box.left - box.width / 2;
@@ -175,7 +186,9 @@ export function ZoomableImage({
         onDoubleClick={onDoubleClick}
         onKeyDown={onKeyDown}
         className={cn(
-          "absolute inset-0 touch-none select-none outline-none",
+          "absolute inset-0 select-none outline-none",
+          // Swipes pan a zoomed picture; on a fitted one they scroll.
+          zoomed && "touch-none",
           zoomed
             ? dragging
               ? "cursor-grabbing"

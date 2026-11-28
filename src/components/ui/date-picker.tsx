@@ -50,9 +50,17 @@ function placeAt(trigger: HTMLElement): {
     ? dialog.getBoundingClientRect()
     : new DOMRect(0, 0, window.innerWidth, window.innerHeight);
 
-  const below = window.innerHeight - t.bottom;
-  const up = below < POPOVER_HEIGHT + GAP && t.top > below;
-  const top = up ? t.top - GAP - POPOVER_HEIGHT : t.bottom + GAP;
+  // Room above and below is measured inside the box: a modal clips what
+  // sticks out of it, wherever the window ends.
+  const below = box.bottom - t.bottom;
+  const above = t.top - box.top;
+  const up = below < POPOVER_HEIGHT + GAP && above > below;
+  const wanted = up ? t.top - GAP - POPOVER_HEIGHT : t.bottom + GAP;
+  // Never past the box's bottom nor above its top (a short box: the top).
+  const top = Math.max(
+    box.top + 8,
+    Math.min(wanted, box.bottom - POPOVER_HEIGHT - 8)
+  );
   const left = Math.max(
     box.left + 8,
     Math.min(t.left, box.right - POPOVER_WIDTH - 8)
@@ -62,7 +70,9 @@ function placeAt(trigger: HTMLElement): {
     host,
     style: {
       position: dialog ? "absolute" : "fixed",
-      top: Math.max(8, top) - (dialog ? box.top : 0),
+      // In a modal, `absolute` is measured from its content's top, which
+      // has moved up by however far the modal is scrolled.
+      top: dialog ? top - box.top + dialog.scrollTop : top,
       left: left - (dialog ? box.left : 0),
       width: POPOVER_WIDTH,
       zIndex: 60,

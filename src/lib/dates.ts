@@ -29,6 +29,17 @@ export function daysUntil(date: string, today: Date = new Date()): number {
   );
 }
 
+/**
+ * Whole calendar days since an RFC 3339 timestamp, on the user's own
+ * calendar: "2026-11-27T22:00:00Z" is the 28th in Jakarta, so its date
+ * part can't be read off the string.
+ */
+export function daysSince(timestamp: string, today: Date = new Date()): number {
+  const at = new Date(timestamp);
+  const day = `${at.getFullYear()}-${at.getMonth() + 1}-${at.getDate()}`;
+  return 0 - daysUntil(day, today); // never -0
+}
+
 /** Whole months from `from`'s month to a yyyy-mm month; may be negative. */
 export function monthsUntil(month: string, from: Date = new Date()): number {
   const [year, m] = month.split("-").map(Number);
