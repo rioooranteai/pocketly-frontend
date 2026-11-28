@@ -10,8 +10,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <MobileNav className="lg:hidden" />
         <Sidebar className="hidden lg:block" />
         {/* min-w-0: a flex child otherwise grows to its content's width,
-            which is what pushes the page into horizontal scrolling. */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto scrollbar-none">
+            which is what pushes the page into horizontal scrolling.
+            relative: absolutely positioned content (sr-only headings,
+            popovers) is placed in main and scrolls and clips with it;
+            otherwise it hangs off the page and the whole page scrolls
+            past main's end. overscroll-contain: a scroll that reaches
+            main's end stops there. */}
+        <main className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain scrollbar-none">
           {children}
         </main>
       </div>
