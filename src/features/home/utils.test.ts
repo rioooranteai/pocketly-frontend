@@ -2,12 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { STATUS_OF_LEVEL, headlineLevel } from "@/features/home/status";
 import {
-  daysUntil,
-  formatDueDate,
-  formatShortDate,
   greetingOf,
+  isLogReminderDue,
   isOverAllowance,
-  ringDashArray,
   usedPercent,
 } from "@/features/home/utils";
 
@@ -57,56 +54,40 @@ describe("isOverAllowance", () => {
   });
 });
 
-describe("daysUntil", () => {
-  const today = new Date(2026, 8, 28, 23, 30); // 28 Sep 2026, late evening
-
-  it("counts calendar days, not 24-hour spans", () => {
-    expect(daysUntil("2026-09-28", today)).toBe(0);
-    expect(daysUntil("2026-09-29", today)).toBe(1);
-    expect(daysUntil("2026-10-01", today)).toBe(3);
-  });
-
-  it("goes negative once the date has passed", () => {
-    expect(daysUntil("2026-09-27", today)).toBe(-1);
-  });
-});
-
-describe("ringDashArray", () => {
-  const full = 2 * Math.PI * 52;
-
-  it("fills the share of the circumference the score asks for", () => {
-    expect(ringDashArray(100, 52)).toBe(
-      `${full.toFixed(1)} ${full.toFixed(1)}`
-    );
-    expect(ringDashArray(0, 52)).toBe(`0.0 ${full.toFixed(1)}`);
-    expect(ringDashArray(50, 52)).toBe(
-      `${(full / 2).toFixed(1)} ${full.toFixed(1)}`
-    );
-  });
-
-  it("clamps a score outside 0–100", () => {
-    expect(ringDashArray(140, 52)).toBe(
-      `${full.toFixed(1)} ${full.toFixed(1)}`
-    );
-    expect(ringDashArray(-10, 52)).toBe(`0.0 ${full.toFixed(1)}`);
-  });
-});
-
-describe("date formatting", () => {
-  it("reads a yyyy-mm-dd date as a local day, in the UI language", () => {
-    expect(formatDueDate("2026-10-01", "id")).toContain("1 Okt");
-    expect(formatDueDate("2026-10-01", "en")).toContain("Oct 1");
-  });
-
-  it("keeps the short form to day and month", () => {
-    expect(formatShortDate("2026-10-18", "id")).toBe("18 Okt");
-  });
-});
-
 describe("greetingOf", () => {
   it("follows the hour on the user's own clock", () => {
     expect(greetingOf(new Date(2026, 8, 28, 7))).toBe("morning");
     expect(greetingOf(new Date(2026, 8, 28, 13))).toBe("afternoon");
     expect(greetingOf(new Date(2026, 8, 28, 20))).toBe("evening");
+  });
+});
+
+describe("isLogReminderDue", () => {
+  const today = new Date(2026, 10, 14, 9, 0); // 14 Nov 2026
+
+  it("stays quiet for new users with nothing logged", () => {
+    expect(isLogReminderDue(null, null, today)).toBe(false);
+  });
+
+  it("stays quiet while the last log is under two days old", () => {
+    expect(isLogReminderDue("2026-11-14T08:00:00+07:00", null, today)).toBe(
+      false
+    );
+    expect(isLogReminderDue("2026-11-13T21:00:00+07:00", null, today)).toBe(
+      false
+    );
+  });
+
+  it("asks once nothing was logged for two days or more", () => {
+    expect(isLogReminderDue("2026-11-12T10:00:00+07:00", null, today)).toBe(
+      true
+    );
+  });
+
+  it("waits until the put-off date, then asks again", () => {
+    const stale = "2026-11-10T10:00:00+07:00";
+    expect(isLogReminderDue(stale, "2026-11-15", today)).toBe(false);
+    expect(isLogReminderDue(stale, "2026-11-14", today)).toBe(true);
+    expect(isLogReminderDue(stale, "2026-11-13", today)).toBe(true);
   });
 });

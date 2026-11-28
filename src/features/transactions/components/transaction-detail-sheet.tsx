@@ -21,7 +21,7 @@ import {
   toTransactionFieldsValue,
   toTransactionPayload,
 } from "@/features/transactions/utils";
-import { getErrorMessage } from "@/lib/api-client";
+import { getErrorMessage } from "@/lib/api-errors";
 import { cn } from "@/lib/utils";
 import type { TransactionResponse } from "@/types/api";
 

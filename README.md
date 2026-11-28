@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pocketly — Frontend
 
-## Getting Started
+Pocketly is an AI agent that runs a user's money plan. The user logs what happens (spending, income, receipts by scan) and tells Pocketly about their reality; the agent keeps the plan balanced — the daily allowance, savings deposits, wishlist verdicts — and reports every change it makes. The app is bilingual (Indonesian / English).
 
-First, run the development server:
+This repository is the frontend only: Next.js 16, React 19, TypeScript, Tailwind CSS 4, TanStack Query and Zustand. The backend (a separate team) owns the business logic; screens the backend doesn't serve yet run on dummy data.
+
+## Getting started
+
+Needs Node 22.12 or newer (`.nvmrc` pins 24, the current LTS).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # then pick a NEXT_PUBLIC_API_MOCKING mode
+npm install
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`NEXT_PUBLIC_API_MOCKING` decides where data comes from:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Mode       | Sign-in      | Everything else |
+| ---------- | ------------ | --------------- |
+| `enabled`  | dummy        | dummy           |
+| `data`     | real backend | dummy           |
+| `disabled` | real backend | real backend    |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+In dummy mode any email and password sign in (the password `salah` fails), `?status=safe|warning|stop` previews a state on Beranda, Rencana and Asisten, and `pocketlyMock.reset()` in the browser console starts the data over.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command            | What it does                            |
+| ------------------ | --------------------------------------- |
+| `npm run dev`      | Development server                      |
+| `npm run build`    | Production build                        |
+| `npm run lint`     | ESLint                                  |
+| `npm run format`   | Prettier (`format:check` to only check) |
+| `npm test`         | Unit and component tests (Vitest)       |
+| `npm run test:e2e` | End-to-end tests (Playwright, dummy)    |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+A pre-commit hook runs ESLint and Prettier on staged files.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where to read next
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — folder layout, coding standards, patterns, internationalization
+- [`docs/decisions/`](docs/decisions/) — decisions taken (or still open) and why, one file each

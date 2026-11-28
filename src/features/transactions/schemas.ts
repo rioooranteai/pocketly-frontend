@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { getSubtotal } from "@/features/transactions/discount";
+import { isKnownCategory } from "@/lib/categories";
+import type { Category } from "@/types/api";
 import type { ValidationTranslator } from "@/lib/validation";
 
 /** Built per render so its messages follow the UI language. */
@@ -42,6 +44,11 @@ export function createTransactionFieldsSchema(t: ValidationTranslator) {
   return z
     .object({
       description: z.string().trim().min(1, t("descriptionRequired")),
+      billId: z.string().optional(),
+      category: z.custom<Category>(
+        (value) => typeof value === "string" && isKnownCategory(value),
+        t("categoryRequired")
+      ),
       date: z.string().min(1, t("dateRequired")),
       items: z.array(itemSchema).min(1, t("itemsRequired")),
       discount: discountSchema,

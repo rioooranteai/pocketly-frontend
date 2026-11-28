@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ApiError, getErrorMessage } from "@/lib/api-client";
+import {
+  Dialog,
+  DialogContent,
+  DialogSplitContent,
+} from "@/components/ui/dialog";
+import { ApiError, getErrorMessage } from "@/lib/api-errors";
 import type { TransactionResponse } from "@/types/api";
 import { useScanReceipt } from "@/features/transactions/hooks/use-transaction-mutations";
 import { useReceiptFile } from "@/features/transactions/hooks/use-receipt-file";
@@ -29,6 +33,8 @@ interface AddTransactionModalProps {
   /** Which step to open on; "choose" shows the manual/scan picker first. */
   startAt: AddTransactionStart;
   onClose: () => void;
+  /** Manual entry for this bill (from "Catat bayar" in Rencana). */
+  billId?: string;
 }
 
 /**
@@ -47,6 +53,7 @@ interface AddTransactionModalProps {
 export function AddTransactionModal({
   startAt,
   onClose,
+  billId,
 }: AddTransactionModalProps) {
   const [step, setStep] = useState<Step>(START_STEP[startAt]);
   const [scanResult, setScanResult] = useState<TransactionResponse | null>(
@@ -98,42 +105,55 @@ export function AddTransactionModal({
 
   return (
     <Dialog open onOpenChange={handleOpenChange}>
-      <DialogContent
-        showClose={step !== "processing"}
-        preventOutsideClose
-        className={
-          step === "review"
-            ? "max-w-4xl p-0 md:flex md:flex-col md:overflow-hidden"
-            : undefined
-        }
-      >
-        {step === "choose" && (
-          <ChooseMethodStep
-            onManual={() => setStep("manual")}
-            onScan={() => setStep("scan-upload")}
-          />
-        )}
-        {step === "manual" && (
-          <ManualEntryStep onBack={backToChoose} onSaved={close} />
-        )}
-        {step === "scan-upload" && (
-          <ScanUploadStep
-            receipt={receipt}
-            onBack={backToChoose}
-            onSubmit={handleScanSubmit}
-            onManual={unreadable ? () => setStep("manual") : undefined}
-            cooldownSeconds={cooldown.secondsLeft}
-          />
-        )}
-        {step === "processing" && <ScanProcessingStep />}
-        {step === "review" && scanResult && (
-          <ScanReviewStep
-            transaction={scanResult}
-            receiptPreviewUrl={receipt.previewUrl}
-            onDone={close}
-          />
-        )}
-      </DialogContent>
+      {step === "review" ? (
+        // The scan review keeps its own wide layout: the receipt photo is
+        // its picture.
+        <DialogContent
+          showClose
+          // Don't land focus (and its ring) on the receipt photo.
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="max-w-7xl p-0 outline-none md:flex md:h-[min(86vh,880px)] md:max-h-[86vh] md:flex-col md:overflow-hidden"
+        >
+          {scanResult && (
+            <ScanReviewStep
+              transaction={scanResult}
+              receiptPreviewUrl={receipt.previewUrl}
+              onDone={close}
+            />
+          )}
+        </DialogContent>
+      ) : (
+        // Clicking outside closes it like any modal — the manual entry is
+        // kept as a draft. Only while the AI reads the receipt is it locked.
+        <DialogSplitContent
+          showClose={step !== "processing"}
+          preventOutsideClose={step === "processing"}
+        >
+          {step === "choose" && (
+            <ChooseMethodStep
+              onManual={() => setStep("manual")}
+              onScan={() => setStep("scan-upload")}
+            />
+          )}
+          {step === "manual" && (
+            <ManualEntryStep
+              onBack={backToChoose}
+              onSaved={close}
+              billId={billId}
+            />
+          )}
+          {step === "scan-upload" && (
+            <ScanUploadStep
+              receipt={receipt}
+              onBack={backToChoose}
+              onSubmit={handleScanSubmit}
+              onManual={unreadable ? () => setStep("manual") : undefined}
+              cooldownSeconds={cooldown.secondsLeft}
+            />
+          )}
+          {step === "processing" && <ScanProcessingStep />}
+        </DialogSplitContent>
+      )}
     </Dialog>
   );
 }

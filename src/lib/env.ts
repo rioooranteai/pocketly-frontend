@@ -5,9 +5,15 @@ const envSchema = z.object({
     message:
       "NEXT_PUBLIC_API_BASE_URL must be a full URL (e.g. http://localhost:8080)",
   }),
-  // "enabled" serves dummy data from src/mocks (MSW) instead of the backend.
-  // Development only — ignored in production builds.
-  NEXT_PUBLIC_API_MOCKING: z.enum(["enabled", "disabled"]).default("disabled"),
+  // Dummy data from src/mocks (MSW) instead of the backend. Development
+  // only — ignored in production builds.
+  // - "enabled": everything is dummy, sign-in included.
+  // - "data": sign-in and sign-up go to the real backend; every other
+  //   request is dummy (for screens whose endpoints don't exist yet).
+  // - "disabled": everything goes to the real backend.
+  NEXT_PUBLIC_API_MOCKING: z
+    .enum(["enabled", "data", "disabled"])
+    .default("disabled"),
 });
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -30,3 +36,6 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/** True when dummy data serves at least some requests (see above). */
+export const isApiMocking = env.NEXT_PUBLIC_API_MOCKING !== "disabled";

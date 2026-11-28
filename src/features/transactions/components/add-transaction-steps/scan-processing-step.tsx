@@ -5,7 +5,7 @@ export function ScanProcessingStep() {
   const t = useTranslations("transactions.add");
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 py-14 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 py-14 text-center">
       <Loader2 size={32} className="animate-spin text-primary" />
       <div>
         <p className="text-sm font-medium text-foreground">

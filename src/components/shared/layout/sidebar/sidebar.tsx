@@ -2,12 +2,13 @@
 
 import { Wallet } from "lucide-react";
 
+import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
 import { AccountMenu } from "@/components/shared/layout/sidebar/account-menu";
-import { BuyAction } from "@/components/shared/layout/sidebar/buy-action";
 import { SidebarAvatar } from "@/components/shared/layout/sidebar/sidebar-avatar";
 import { SidebarCollapseToggle } from "@/components/shared/layout/sidebar/sidebar-collapse-toggle";
+import { BuyAction } from "@/components/shared/layout/sidebar/buy-action";
 import { SidebarNav } from "@/components/shared/layout/sidebar/sidebar-nav";
 
 /**
@@ -75,7 +76,9 @@ export function Sidebar({
               !isDrawer && "w-[204px]"
             )}
           >
-            <p className="px-2.5 text-[25px] font-bold text-white">Pocketly</p>
+            <p className="px-2.5 text-[25px] font-bold text-white">
+              {APP_NAME}
+            </p>
 
             <SidebarNav variant="row" />
 

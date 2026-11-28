@@ -1,22 +1,16 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { cn, toDateInputValue } from "@/lib/utils";
-import type {
-  DiscountValue,
-  ItemRow,
-  TransactionFieldsValue,
-} from "@/features/transactions/types";
-import { getSubtotal, NO_DISCOUNT } from "@/features/transactions/discount";
-import { TransactionTotalSection } from "@/features/transactions/components/transaction-total-section";
+import { FieldsGrid } from "@/features/transactions/components/transaction-fields/fields-grid";
 import { TransactionItemsEditor } from "@/features/transactions/components/transaction-items-editor";
-import { createTransactionFieldsSchema } from "@/features/transactions/schemas";
-import { createItemRow } from "@/features/transactions/utils";
+import { TransactionTotalSection } from "@/features/transactions/components/transaction-total-section";
+import { useTransactionFields } from "@/features/transactions/hooks/use-transaction-fields";
+import type { TransactionFieldsValue } from "@/features/transactions/types";
+import { cn } from "@/lib/utils";
+import type { Bill } from "@/types/api";
 
 interface TransactionFieldsFormProps {
   initialValues?: TransactionFieldsValue;
@@ -32,14 +26,29 @@ interface TransactionFieldsFormProps {
    * keeping the fields, total and buttons in view (scan review).
    */
   scrollItems?: boolean;
+  /** Manual entry: one item per transaction — no adding or removing rows. */
+  singleItem?: boolean;
+  /** Where unsaved input is kept while the modal is closed (new entries). */
+  draftKey?: string;
+  /** The category AI picked (scan review): marked as such until changed. */
+  aiCategory?: string;
+  /**
+   * "columns" (scan review, md up): the fields and items on the left, a
+   * summary panel on the right with the discount, the money breakdown
+   * and the buttons at its bottom. "stacked": all in one column.
+   */
+  layout?: "stacked" | "columns";
+  /** Title block above the fields (columns layout). */
+  header?: ReactNode;
+  /** Manual entry: this cycle's unpaid bills, offered as "Untuk tagihan". */
+  bills?: Bill[];
 }
 
 /**
- * Shared description + date + dynamic items editor. Used both for
- * manual entry (empty initialValues) and for reviewing/editing an
- * AI-scanned result (pre-filled initialValues) before final save —
- * the parent (ManualEntryStep / ScanReviewStep / the detail sheet's
- * edit mode) owns submission and API calls.
+ * Description, date, category and items, shared by manual entry (empty),
+ * the scan review (pre-filled by AI) and the detail sheet's edit mode.
+ * The state lives in useTransactionFields; this only lays it out. The
+ * parent owns submission and API calls.
  */
 export function TransactionFieldsForm({
   initialValues,
@@ -50,127 +59,113 @@ export function TransactionFieldsForm({
   onCancel,
   cancelLabel,
   scrollItems = false,
+  singleItem = false,
+  draftKey,
+  aiCategory,
+  layout = "stacked",
+  header,
+  bills,
 }: TransactionFieldsFormProps) {
-  const [description, setDescription] = useState(
-    initialValues?.description ?? ""
-  );
-  const [date, setDate] = useState(initialValues?.date ?? toDateInputValue());
-  const [items, setItems] = useState<ItemRow[]>(
-    initialValues?.items && initialValues.items.length > 0
-      ? initialValues.items
-      : [createItemRow()]
-  );
-  const [discount, setDiscount] = useState<DiscountValue>(
-    initialValues?.discount ?? NO_DISCOUNT
-  );
-  const [formError, setFormError] = useState<string | null>(null);
-  const fieldId = useId();
   const t = useTranslations();
-  const tValidation = useTranslations("validation");
+  const form = useTransactionFields({
+    initialValues,
+    draftKey,
+    bills,
+    onSubmit,
+  });
+  const errorMessage = form.error ?? externalError ?? null;
 
-  const subtotal = getSubtotal(items);
+  const fields = (
+    <FieldsGrid fields={form.fields} bills={bills} aiCategory={aiCategory} />
+  );
+  const items = (
+    <TransactionItemsEditor
+      items={form.items}
+      onItemsChange={form.setItems}
+      scrollItems={scrollItems}
+      single={singleItem}
+    />
+  );
+  const total = (
+    <TransactionTotalSection
+      subtotal={form.subtotal}
+      itemCount={form.items.length}
+      discount={form.discount}
+      onDiscountChange={form.setDiscount}
+    />
+  );
+  const error = errorMessage && (
+    <p role="alert" className="text-sm text-expense">
+      {errorMessage}
+    </p>
+  );
+  const cancel = onCancel && (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className="rounded-full px-5"
+      onClick={onCancel}
+      disabled={isSubmitting}
+    >
+      {cancelLabel ?? t("common.cancel")}
+    </Button>
+  );
+  const submit = (
+    <Button
+      type="submit"
+      size="lg"
+      className="rounded-full px-6"
+      disabled={isSubmitting}
+    >
+      {isSubmitting ? t("common.saving") : submitLabel}
+    </Button>
+  );
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setFormError(null);
+  if (layout === "columns") {
+    return (
+      <form
+        onSubmit={form.handleSubmit}
+        className="grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,1fr)_360px] md:grid-rows-[minmax(0,1fr)]"
+      >
+        <div className="flex min-w-0 flex-col gap-5 p-6 md:min-h-0 md:px-8 md:py-7">
+          {header}
+          {fields}
+          {items}
+        </div>
 
-    const result = createTransactionFieldsSchema(tValidation).safeParse({
-      description,
-      date,
-      items,
-      discount,
-    });
-    if (!result.success) {
-      // One message at a time, in field order — the form has a single error slot.
-      setFormError(
-        result.error.issues[0]?.message ?? tValidation("invalidData")
-      );
-      return;
-    }
-
-    onSubmit(result.data);
+        <aside className="flex flex-col gap-4 border-t border-border p-6 md:min-h-0 md:overflow-y-auto md:border-t-0 md:border-l md:pt-7 md:scrollbar-none">
+          {/* pr: room for the modal's close button above it. */}
+          <p className="pr-10 text-[15px] font-semibold">
+            {t("transactions.form.summary")}
+          </p>
+          {total}
+          {error}
+          <div className="mt-auto flex flex-col gap-2 pt-2 [&>button]:w-full">
+            {submit}
+            {cancel}
+          </div>
+        </aside>
+      </form>
+    );
   }
-
-  const errorMessage = formError ?? externalError ?? null;
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={form.handleSubmit}
       className={cn(
-        "space-y-5",
+        "flex flex-1 flex-col gap-5",
         scrollItems && "md:flex md:min-h-0 md:flex-1 md:flex-col"
       )}
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label
-            htmlFor={`${fieldId}-description`}
-            className="text-xs text-muted-foreground"
-          >
-            {t("transactions.form.description")}
-          </Label>
-          <Input
-            id={`${fieldId}-description`}
-            placeholder={t("transactions.form.descriptionPlaceholder")}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label
-            htmlFor={`${fieldId}-date`}
-            className="text-xs text-muted-foreground"
-          >
-            {t("transactions.form.date")}
-          </Label>
-          <Input
-            id={`${fieldId}-date`}
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </div>
-      </div>
+      {fields}
+      {items}
+      {total}
+      {error}
 
-      <TransactionItemsEditor
-        items={items}
-        onItemsChange={setItems}
-        scrollItems={scrollItems}
-      />
-
-      <TransactionTotalSection
-        subtotal={subtotal}
-        discount={discount}
-        onDiscountChange={setDiscount}
-      />
-
-      {errorMessage && (
-        <p role="alert" className="text-sm text-expense">
-          {errorMessage}
-        </p>
-      )}
-
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        {onCancel && (
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="rounded-full px-5"
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
-            {cancelLabel ?? t("common.cancel")}
-          </Button>
-        )}
-        <Button
-          type="submit"
-          size="lg"
-          className={cn("rounded-full px-6", !onCancel && "w-full")}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? t("common.saving") : submitLabel}
-        </Button>
+      <div className="mt-auto flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {cancel}
+        {submit}
       </div>
     </form>
   );

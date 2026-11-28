@@ -8,7 +8,7 @@
 
 - 📸 Automatically extract expenses from receipt images using AI vision
 - 📝 Manually log financial transactions
-- 📊 View interactive dashboards with spending analytics
+- 🧭 Let an AI agent keep the money plan balanced and report every change
 - 💬 Chat with an AI assistant for financial insights (RAG + NL2SQL)
 - 🔍 Get automatic spending pattern analysis and recommendations
 
@@ -37,7 +37,10 @@ src/
 │   └── (app)/                    # Protected pages (AuthGuard + Sidebar)
 │       ├── layout.tsx
 │       ├── dashboard/page.tsx
-│       └── transactions/page.tsx
+│       ├── plan/                 # Rencana, composed from five features:
+│       │   ├── page.tsx          # plan-page (fetches GET /plan once) →
+│       │   └── allocation-tab.tsx # sections in money-map order
+│       └── transactions/         # Dompet: wallet-view + wallet-income-panel
 │
 ├── components/
 │   ├── ui/                       # Base UI primitives (shadcn/ui style)
@@ -51,6 +54,7 @@ src/
 │       │   ├── mobile-nav.tsx    # Top bar + sidebar drawer below lg
 │       │   ├── top-bar.tsx       # Page header: search + signed-in user
 │       │   ├── top-bar-user.tsx  # Avatar, name, email (same on every page)
+│       │   ├── use-transaction-search.ts # Search that opens Dompet's list
 │       │   └── sidebar/
 │       │       ├── sidebar.tsx   # Shell — variant: rail (desktop) | drawer
 │       │       ├── sidebar-nav.tsx # NAV_ITEMS (max. 4) + the nav list
@@ -68,7 +72,12 @@ src/
 │       │   ├── status-screen.tsx # Base layout of the two below
 │       │   ├── not-found-screen.tsx
 │       │   ├── route-error.tsx   # error.tsx boundaries
+│       │   ├── section-error.tsx # A page's data failed: message + retry
 │       │   └── confirm-dialog.tsx
+│       ├── plan/                 # Shared by Rencana's section features:
+│       │                         # form-parts, plan-section, form-dialog,
+│       │                         # why-button
+│       ├── detail/meta-item.tsx  # A fact in a detail sheet (income, purchase)
 │       └── i18n/
 │           ├── language-switcher.tsx # Segmented ID | EN toggle
 │           └── document-title.tsx    # Translated <title> per page
@@ -94,7 +103,8 @@ src/
 │   │   ├── components/           # home-view (layout), skeleton, error,
 │   │   │   │                     # then one folder per section:
 │   │   │   ├── allowance/        # Banner: verdict, reason, progress pill
-│   │   │   ├── budgets/          # Top 3 budgets card + tiles
+│   │   │   ├── categories/       # Top 3 categories this month
+│   │   │   ├── balance/          # "Update catatan" reminder + previews
 │   │   │   ├── passes/           # Pattern + wishlist ("wallet pass" cards)
 │   │   │   └── health/           # Score ring, figures, upcoming bills
 │   │   ├── hooks/                # use-home (?status= preview in mock mode)
@@ -102,13 +112,18 @@ src/
 │   │   ├── query-keys.ts         # homeKeys factory
 │   │   ├── status.ts             # Status colours + level → band guard
 │   │   └── utils.ts              # Percent, dates, ring, greeting
-│   └── dashboard/                # Old charts — moving to Laporan
-│       ├── components/           # Widgets, general → specific (see
-│       │                         # dashboard-view.tsx for the grid order)
-│       ├── hooks/                # use-dashboard
-│       ├── api.ts                # GET /dashboard (proposed; mock mode only)
-│       ├── query-keys.ts         # dashboardKeys factory
-│       └── utils.ts              # Chart helpers (calendar, heat levels)
+│   ├── plan/                     # Rencana's frame: GET /plan (use-plan),
+│   │                             # header, money map (money-map/), the
+│   │                             # agent's rebalance card, skeleton, error
+│   ├── income/                   # Recurring income + Dompet's income tab
+│   ├── bills/                    # Bills & debts: list, form, rows, /bills
+│   ├── savings/                  # Funds, deposits, use-savings-form
+│   ├── wishlist/                 # Wishlist cards, form, photo field
+│   │                             # (each: components/, hooks/, api.ts —
+│   │                             # proposed endpoints, mock only)
+│   ├── assistant/                # Asisten's chat (POST /assistant/chat)
+│   └── agent/                    # Agent reports: the modal (app shell) and
+│                                 # the history (beside Asisten's chat)
 │
 ├── lib/                          # Utilities & configuration
 │   ├── api-client.ts             # HTTP client, ApiError, getErrorMessage,
@@ -121,22 +136,33 @@ src/
 │   │   ├── translator.ts         # MESSAGES + getTranslator (non-React code)
 │   │   └── testing.tsx           # renderWithIntl for component tests
 │   ├── query-client.ts           # getQueryClient (per-request on server)
+│   ├── plan-query.ts             # planKeys, useInvalidatePlan,
+│   │                             # usePlanPreview — the plan's cache, shared
+│   │                             # by every feature that changes it
+│   ├── status-style.ts           # Aman/Waspada/Stop colours (shared)
 │   ├── utils.ts                  # cn, format*, toDateInputValue
 │   └── constants.ts              # Routes, storage keys, validation
 │
 ├── mocks/                        # Dummy API (MSW) for dev without backend
-│   ├── handlers.ts               # Mirrors the backend endpoints
+│   ├── handlers/                 # One file per domain + shared helpers;
+│   │                             # index.ts composes `handlers`
+│   ├── plan/, assistant/         # Larger mocks, split by part
+│   ├── calendar.ts               # The shared dummy calendar (payday …)
 │   ├── seed.ts, db.ts            # Seed data + sessionStorage-backed store
-│   ├── dashboard.ts              # Seeded dummy GET /dashboard response
+│   ├── home.ts, bills.ts, agent.ts, balance.ts
 │   └── browser.ts
 │
 ├── types/
-│   ├── api.ts                    # Backend DTOs & API types
+│   ├── api/                      # Backend DTOs, one file per domain;
+│   │                             # import from "@/types/api" (index.ts)
 │   └── use-intl.d.ts             # Types translation keys + ICU arguments
 │
 └── stores/                       # Zustand stores (client state)
     ├── auth.ts                   # Token + user (persisted: pocketly_auth),
-    │                             # endSession
+    │                             # endSession, clearUserData (chat, drafts,
+    │                             # queries: nothing outlives a session)
+    ├── assistant.ts              # Asisten's conversation (sessionStorage)
+    ├── drafts.ts                 # Unsaved form input (sessionStorage)
     ├── locale-store.ts           # UI language (persisted: pocketly_locale)
     ├── api-client-session.ts     # Token, 401 handling, locale for apiClient
     └── ui-store.ts               # Sidebar collapse (persisted: pocketly_ui)
@@ -170,8 +196,8 @@ POST   /transactions/scan         # Upload receipt image → AI extracts items
 
 #### Data Models
 
-> Source of truth: the backend's `docs/api-contract.md`. `src/types/api.ts`
-> mirrors it; when they disagree, the contract wins.
+> Source of truth: the backend's `docs/api-contract.md`. `src/types/api/`
+> mirrors it (one file per domain); when they disagree, the contract wins.
 
 ```typescript
 AuthResponse {            // /register, /login — NOT wrapped in `data`
@@ -232,6 +258,14 @@ app → features → components → stores → lib / types
   `lib/categories.ts`) moves down to `lib/` or `components/`
 - `lib/` knows nothing about stores; what it needs from them (the auth
   session for `apiClient`) is injected from `app/providers.tsx`
+- Only a feature's `api.ts` imports `@/lib/api-client` (plus the wiring
+  in `app/providers.tsx` and `stores/api-client-session.ts`); everything
+  else calls the API through a hook, and takes `ApiError` /
+  `getErrorMessage` from `@/lib/api-errors`
+- The dummy API (`src/mocks/`) sits beside `lib/`: it may only import
+  `lib/` and `types/`, and only `components/shared/providers/api-mocking.tsx`
+  loads it
+- A page that needs several features is composed in `app/`
 - Tests are exempt, so they can wire real pieces together
 
 ### 2. **Server vs Client Components**
@@ -252,7 +286,9 @@ app → features → components → stores → lib / types
 - Feature APIs pass only the path after the version prefix
   (`apiClient.get("/transactions")`); `API_BASE_URL` already ends in
   `/api/v1`
-- Build query keys with a per-feature factory (`query-keys.ts`), never inline arrays
+- Build query keys with a per-feature factory (`query-keys.ts`), never
+  inline arrays. The plan's keys live in `lib/plan-query.ts` instead:
+  income, bills, savings and the wishlist all write to it
 - Pass TanStack Query's `signal` through so requests cancel on unmount
 - Example:
   ```tsx
@@ -263,7 +299,7 @@ app → features → components → stores → lib / types
     });
   }
   ```
-- Show API errors with `getErrorMessage(error, fallback)` from `@/lib/api-client`
+- Show API errors with `getErrorMessage(error, fallback)` from `@/lib/api-errors`
 
 ### 4. **State Management**
 
@@ -283,7 +319,29 @@ app → features → components → stores → lib / types
 - Use path aliases (@/lib, @/components, @/features)
 - Keep page components thin — compose from feature components
 - Use `cn()` for Tailwind class merging
-- Derive types from backend models in `types/api.ts`
+- Derive types from backend models in `types/api/` (one file per domain)
+- Keep components under ~200 lines. When one grows past that, split it
+  by job: form state and its derived values → `hooks/use-*-form.ts`;
+  a dialog and its form → `*-dialog.tsx` + `*-form.tsx`; a view's parts
+  → a folder named after it (e.g. `plan/components/money-map/`). The original
+  file stays the composer, at the same path, so imports don't change
+- The frontend shows; the backend decides. Mocks serve static dummy
+  data, not business rules (allowance math, verdicts, balancing). A
+  form that shows what a change would do asks the backend
+  (`POST /plan/preview` through `usePlanPreview`, given the feature's own
+  `api.preview`) instead of working it out
+
+### Tests, by layer
+
+| Layer                 | What is tested                                                                                                          | Where                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `lib/`, feature utils | Pure rules (dates, percent, pagination)                                                                                 | `*.test.ts` beside the file                                  |
+| Mocks                 | The dummy API keeps the contract (`docs/api-contract.md`)                                                               | `mocks/handlers.test.ts`                                     |
+| Components / views    | What the user sees and can do, against the real MSW handlers; `next/navigation` mocked                                  | `*.test.tsx` beside the component (page composers in `app/`) |
+| E2E                   | Whole flows in `next dev` + dummy data: sign-in, Dompet, the agent's report → discuss → new report, Rencana's rebalance | `e2e/*.spec.ts` (`logIn` in `e2e/helpers.ts`)                |
+
+Run before a push: `npx tsc --noEmit`, `npm run lint`, `npm test`,
+`npm run build`, `npm run test:e2e` (no CI on this project).
 
 ### Mode data dummy (tanpa backend)
 
@@ -348,19 +406,15 @@ with the ID | EN toggle in the sidebar's account menu and on the auth pages.
 | Sidebar active item                | `bg-sidebar-accent`           | `#2A2A2C`              |
 | **Income (positive)**              | `text-income` / `bg-income`   | `#22A06B`              |
 | **Expense/warning (negative)**     | `text-expense` / `bg-expense` | `#E5484D`              |
-| Chart layers                       | `bg-chart-1` … `bg-chart-5`   | Coral → peach gradient |
-| Magnitude ramp (calendar, bars)    | `bg-heat-0` … `bg-heat-4`     | Empty → dark coral     |
 
 **Semantic finance rule:** Always use `income`/`expense` tokens (not `primary`) for money direction indicators — e.g. `+Rp50.000` in green, `-Rp50.000` in red. `primary` (coral) is reserved for brand/CTA/neutral UI, not for signaling good/bad.
 
 ### Charts
 
-Recharts for axis charts (area, bar); plain HTML/SVG for the rest. Rules:
-one series = one color (`primary`), emphasis = one bar in `primary` and
-the rest in `heat-1`, magnitude = the `heat-*` ramp (validated: monotone
-lightness, light end ≥ 2:1 on white). Text never takes the series color.
-Every chart has an `sr-only` table twin. Runtime widths (progress bars)
-use SVG `width` attributes, not inline styles.
+Plain SVG, no chart library (the money map, the income trend, rings and
+bars). Rules: one series = one colour (`primary`); the status colours are
+for status only. Text never takes the series colour. Runtime widths
+(progress bars) use SVG `width` attributes, not inline styles.
 
 ### Border Radius
 

@@ -1,10 +1,15 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useTranslations } from "use-intl";
 
 import { AllowanceProgress } from "@/features/home/components/allowance/allowance-progress";
 import { AllowanceReasonText } from "@/features/home/components/allowance/allowance-reason";
 import { CloudPattern } from "@/features/home/components/allowance/cloud-pattern";
-import { STATUS_STYLE, headlineLevel } from "@/features/home/status";
+import { headlineLevel } from "@/features/home/status";
+import { STATUS_STYLE } from "@/lib/status-style";
 import { greetingOf } from "@/features/home/utils";
+import { ALLOCATION_SECTIONS, ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
 import type { HomeAllowance } from "@/types/api";
@@ -14,8 +19,16 @@ import type { HomeAllowance } from "@/types/api";
  * of the user's money in two lines, why it is that way in one, and the
  * day's spending in a single pill. The amount is only in the pill — a
  * second figure in the headline would invite recalculating the day.
+ * On Stop it also links to what Pocketly did about it, in Rencana.
  */
-export function AllowanceBanner({ allowance }: { allowance: HomeAllowance }) {
+export function AllowanceBanner({
+  allowance,
+  action,
+}: {
+  allowance: HomeAllowance;
+  /** A pill at the top right, e.g. "Update catatan". */
+  action?: ReactNode;
+}) {
   const t = useTranslations("home");
   const firstName = useAuthStore((s) => s.user?.name)
     ?.trim()
@@ -39,14 +52,9 @@ export function AllowanceBanner({ allowance }: { allowance: HomeAllowance }) {
         ) : (
           <span />
         )}
-        {/* Leads to the allowance breakdown, which isn't built yet. */}
-        <button
-          type="button"
-          disabled
-          className="h-8 shrink-0 rounded-full border border-white/35 bg-white/15 px-3 text-xs font-medium"
-        >
-          {t("allowance.details")}
-        </button>
+        {action && (
+          <div className="flex shrink-0 items-center gap-2">{action}</div>
+        )}
       </div>
 
       <h2 className="relative mt-2.5 max-w-[40ch] text-2xl leading-[1.2] font-semibold tracking-tight sm:text-[30px]">
@@ -59,8 +67,17 @@ export function AllowanceBanner({ allowance }: { allowance: HomeAllowance }) {
         <AllowanceReasonText reason={allowance.reason} />
       </p>
 
-      <div className="relative mt-auto flex pt-4">
+      <div className="relative mt-auto flex flex-wrap items-center gap-3 pt-4">
         <AllowanceProgress allowance={allowance} />
+        {allowance.status === "stop" && (
+          <Link
+            href={`${ROUTES.PLAN}#${ALLOCATION_SECTIONS.rebalance}`}
+            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-status-stop-strong transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:outline-none"
+          >
+            {t("allowance.seeRebalance")}
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </section>
   );

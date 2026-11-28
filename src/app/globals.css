@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `fit:` — a desktop screen tall enough for a page to fit in one view
+   without scrolling (Beranda locks to the screen height from here). */
+@custom-variant fit (@media (width >= 64rem) and (height >= 46rem));
+
 /*
   Pocketly Design System
   - Main app: light theme, warm coral accent (ref: financial dashboard mockup)
@@ -48,22 +52,6 @@
   --income-foreground: #ffffff;
   --expense: #e5484d;
   --expense-foreground: #ffffff;
-
-  /* Chart palette (nested circle / bar chart layers) */
-  --chart-1: #e8684a; /* deep coral */
-  --chart-2: #ec8264; /* coral */
-  --chart-3: #f3ad91; /* mid peach */
-  --chart-4: #f8d6c8; /* light peach */
-  --chart-5: #8c8985; /* neutral for comparisons */
-
-  /* Sequential coral ramp for magnitude (activity calendar, emphasis bars).
-     heat-0 = no data. heat-1..4 validated as an ordinal ramp on --card:
-     monotone lightness, visible steps, light end >= 2:1 vs white. */
-  --heat-0: #ece6df;
-  --heat-1: #f0a07f;
-  --heat-2: #e8684a;
-  --heat-3: #c9502f;
-  --heat-4: #94361c;
 
   /* Sidebar — fixed dark, independent of app theme */
   --sidebar: #1c1c1e;
@@ -170,18 +158,6 @@
   --color-income-foreground: var(--income-foreground);
   --color-expense: var(--expense);
   --color-expense-foreground: var(--expense-foreground);
-
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-
-  --color-heat-0: var(--heat-0);
-  --color-heat-1: var(--heat-1);
-  --color-heat-2: var(--heat-2);
-  --color-heat-3: var(--heat-3);
-  --color-heat-4: var(--heat-4);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -306,6 +282,20 @@ textarea::placeholder {
     both;
   --animate-sheet-out-left: sheet-out-left 0.25s cubic-bezier(0.4, 0, 1, 1) both;
   --animate-content-in: content-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) both;
+  /* "Update catatan" option previews: slow loops, one beat each. */
+  --animate-preview-scan: preview-scan 2.8s ease-in-out infinite;
+  --animate-preview-pop: preview-pop 2.8s ease-out infinite both;
+  --animate-preview-type: preview-type 2.8s ease-out infinite both;
+  --animate-preview-press: preview-press 2.8s ease-in-out infinite;
+  --animate-preview-switch: preview-switch 2.8s cubic-bezier(0.32, 0.72, 0, 1)
+    infinite;
+  /* Scan modal demo: one 4.2s beat — sweep, read, rows land. */
+  --animate-scan-sweep: scan-sweep 4.2s ease-in-out infinite;
+  --animate-scan-spark: scan-spark 4.2s ease-in-out infinite;
+  --animate-scan-dot: scan-dot 1.2s ease-in-out infinite both;
+  --animate-scan-row: scan-row 4.2s cubic-bezier(0.32, 0.72, 0, 1) infinite both;
+  --animate-dialog-in: dialog-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-dialog-out: dialog-out 0.18s cubic-bezier(0.4, 0, 1, 1) both;
   --animate-drift: drift 7s ease-in-out infinite;
 
   @keyframes overlay-in {
@@ -340,6 +330,163 @@ textarea::placeholder {
     to {
       opacity: 0;
       transform: translateX(calc(-100% - 1rem));
+    }
+  }
+  @keyframes preview-scan {
+    0%,
+    10% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    55% {
+      translate: 0 74px;
+      opacity: 1;
+    }
+    60%,
+    100% {
+      translate: 0 74px;
+      opacity: 0;
+    }
+  }
+  @keyframes scan-sweep {
+    0%,
+    6% {
+      translate: 0 0;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    44% {
+      translate: 0 100%;
+      opacity: 1;
+    }
+    50%,
+    100% {
+      translate: 0 100%;
+      opacity: 0;
+    }
+  }
+  @keyframes scan-spark {
+    0%,
+    30% {
+      scale: 1;
+      rotate: 0deg;
+    }
+    42% {
+      scale: 1.18;
+      rotate: 12deg;
+    }
+    54%,
+    100% {
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+  @keyframes scan-dot {
+    0%,
+    100% {
+      opacity: 0.25;
+      translate: 0 0;
+    }
+    50% {
+      opacity: 1;
+      translate: 0 -2px;
+    }
+  }
+  @keyframes scan-row {
+    0%,
+    40% {
+      opacity: 0;
+      translate: 10px 0;
+      scale: 0.96;
+    }
+    50%,
+    88% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  @keyframes preview-pop {
+    0%,
+    25% {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    40%,
+    85% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes preview-type {
+    0%,
+    10% {
+      scale: 0 1;
+    }
+    45%,
+    85% {
+      scale: 1 1;
+    }
+    100% {
+      scale: 0 1;
+    }
+  }
+  @keyframes preview-press {
+    0%,
+    60% {
+      opacity: 0.35;
+      scale: 1;
+    }
+    70% {
+      opacity: 1;
+      scale: 0.96;
+    }
+    80%,
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes preview-switch {
+    0%,
+    30% {
+      translate: 0 0;
+    }
+    45%,
+    80% {
+      translate: 100% 0;
+    }
+    95%,
+    100% {
+      translate: 0 0;
+    }
+  }
+  /* A modal pops in: it grows from a touch smaller and fades up. Uses
+     `scale`, not `transform`, so it stacks with the centring translate. */
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.97;
     }
   }
   @keyframes content-in {

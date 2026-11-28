@@ -3,6 +3,41 @@ import type { Messages } from "@/lib/i18n/messages/id";
 import { getTranslator } from "@/lib/i18n/translator";
 
 /**
+ * What every failed request throws (see lib/api-client.ts). Lives here, apart
+ * from the HTTP client, so the UI can handle errors without importing it.
+ */
+export class ApiError extends Error {
+  status: number;
+  details?: unknown;
+  /** The backend's raw `error` string, for matching specific failures. */
+  serverMessage?: string;
+  /** Seconds to wait before retrying, from a 429's `Retry-After`. */
+  retryAfter?: number;
+
+  constructor(
+    status: number,
+    message: string,
+    details?: unknown,
+    extra: { serverMessage?: string; retryAfter?: number } = {}
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.details = details;
+    this.serverMessage = extra.serverMessage;
+    this.retryAfter = extra.retryAfter;
+  }
+}
+
+/**
+ * User-facing message for any thrown error: the backend's message for an
+ * ApiError, otherwise the caller's fallback (unexpected/non-API errors).
+ */
+export function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
+
+/**
  * Turns the backend's (English) error strings into what the UI shows, in
  * the user's language.
  * Messages and status codes follow the backend's docs/api-contract.md;

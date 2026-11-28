@@ -1,5 +1,8 @@
 import { env } from "@/lib/env";
 
+/** Product name for the wordmark; never translated. */
+export const APP_NAME = "Pocketly";
+
 /**
  * API Configuration
  */
@@ -28,7 +31,6 @@ export const ROUTES = {
   CHATBOT: "/chatbot",
   SETTINGS: "/settings",
   PLAN: "/plan",
-  REPORTS: "/reports",
 } as const;
 
 /**
@@ -78,4 +80,16 @@ export const VALIDATION = {
   PASSWORD_MAX_LENGTH: 128,
   // Receipt upload limit on POST /transactions/scan.
   MAX_FILE_SIZE: 5 * 1024 * 1024, // 5MB
+} as const;
+
+/**
+ * Rencana's sections, as #hash ids: a money map column, or a link from
+ * Beranda, jumps to one.
+ */
+export const ALLOCATION_SECTIONS = {
+  rebalance: "plan-rebalance",
+  income: "plan-income",
+  bills: "plan-bills",
+  savings: "plan-savings",
+  wishlist: "plan-wishlist",
 } as const;

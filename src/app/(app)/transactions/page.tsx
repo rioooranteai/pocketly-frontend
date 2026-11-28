@@ -1,5 +1,15 @@
-import { TransactionsView } from "@/features/transactions/components/transactions-view";
+import { Suspense } from "react";
 
-export default function TransactionsPage() {
-  return <TransactionsView />;
+import { WalletView } from "@/app/(app)/transactions/wallet-view";
+
+/**
+ * Dompet (still served at /transactions, so existing links keep working).
+ * Suspense: WalletView reads the URL — the open tab (`?tab=`).
+ */
+export default function WalletPage() {
+  return (
+    <Suspense fallback={null}>
+      <WalletView />
+    </Suspense>
+  );
 }

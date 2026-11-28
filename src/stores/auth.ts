@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { SESSION_COOKIE, STORAGE_KEYS } from "@/lib/constants";
 import { getQueryClient } from "@/lib/query-client";
+import { useAssistantStore } from "@/stores/assistant";
+import { useDraftStore, useMemoryDraftStore } from "@/stores/drafts";
 import type { User, AuthResponse } from "@/types/api";
 
 interface AuthState {
@@ -67,12 +69,26 @@ useAuthStore.subscribe((state, prev) => {
 });
 
 /**
+ * Forgets everything that belongs to whoever was signed in: every cached
+ * query, the Asisten conversation (which would otherwise be sent along
+ * with the next user's first question) and unsaved form drafts. Runs when
+ * a session ends and again when one starts, in case the last one ended
+ * without a logout.
+ */
+export function clearUserData() {
+  getQueryClient().clear();
+  useAssistantStore.getState().clear();
+  useDraftStore.setState({ drafts: {} });
+  useMemoryDraftStore.setState({ drafts: {} });
+}
+
+/**
  * Ends the session (logout, or a 401 on an expired token): drops the
- * token and every cached query, so the next user on this browser never
- * sees this one's data. AuthGuard notices the null token and redirects
- * to /login on its own.
+ * token and the user's data, so the next user on this browser never
+ * sees this one's. AuthGuard notices the null token and redirects to
+ * /login on its own.
  */
 export function endSession() {
   useAuthStore.getState().clearAuth();
-  getQueryClient().clear();
+  clearUserData();
 }

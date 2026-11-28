@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api-client";
 import { SCAN_TIMEOUT } from "@/lib/constants";
 import type {
+  BillsResponse,
   CreateTransactionRequest,
   TransactionResponse,
   UpdateTransactionRequest,
@@ -25,6 +26,14 @@ export const transactionsApi = {
 
   update(id: string, data: UpdateTransactionRequest) {
     return apiClient.put<TransactionResponse>(`/transactions/${id}`, data);
+  },
+
+  /**
+   * This cycle's bills (proposed `GET /bills`, mock only), so a payment
+   * can be logged against one. Same endpoint Rencana reads.
+   */
+  bills(signal?: AbortSignal) {
+    return apiClient.get<BillsResponse>("/bills", { signal });
   },
 
   remove(id: string) {
