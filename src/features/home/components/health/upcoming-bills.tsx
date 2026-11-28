@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "use-intl";
 
 import { BillRow } from "@/features/home/components/health/bill-row";
-import { ROUTES } from "@/lib/constants";
+import { ALLOCATION_SECTIONS, ROUTES } from "@/lib/constants";
 import type { HomeBill } from "@/types/api";
 
 /**
@@ -40,7 +40,7 @@ export function UpcomingBills({ bills }: { bills: HomeBill[] }) {
 
         {/* The full list lives in Rencana → Alokasi. */}
         <Link
-          href={`${ROUTES.PLAN}#plan-bills`}
+          href={`${ROUTES.PLAN}#${ALLOCATION_SECTIONS.bills}`}
           className="flex h-10 w-full items-center justify-center rounded-full bg-card pt-0.5 text-[13px] font-semibold hover:bg-card/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("viewAll")}

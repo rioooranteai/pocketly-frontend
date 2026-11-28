@@ -37,7 +37,10 @@ src/
 │   └── (app)/                    # Protected pages (AuthGuard + Sidebar)
 │       ├── layout.tsx
 │       ├── dashboard/page.tsx
-│       └── transactions/page.tsx
+│       ├── plan/                 # Rencana, composed from five features:
+│       │   ├── page.tsx          # plan-page (fetches GET /plan once) →
+│       │   └── allocation-tab.tsx # sections in money-map order
+│       └── transactions/         # Dompet: wallet-view + wallet-income-panel
 │
 ├── components/
 │   ├── ui/                       # Base UI primitives (shadcn/ui style)
@@ -69,6 +72,8 @@ src/
 │       │   ├── not-found-screen.tsx
 │       │   ├── route-error.tsx   # error.tsx boundaries
 │       │   └── confirm-dialog.tsx
+│       ├── plan/                 # Shared by Rencana's section features:
+│       │                         # form-parts, section-header, why-button
 │       └── i18n/
 │           ├── language-switcher.tsx # Segmented ID | EN toggle
 │           └── document-title.tsx    # Translated <title> per page
@@ -103,16 +108,15 @@ src/
 │   │   ├── query-keys.ts         # homeKeys factory
 │   │   ├── status.ts             # Status colours + level → band guard
 │   │   └── utils.ts              # Percent, dates, ring, greeting
-│   ├── plan/                     # Rencana (+ Dompet's income panel)
-│   │   ├── components/           # plan-view, allocation-tab (sections in
-│   │   │   │                     # money-map order), rebalance-card, then:
-│   │   │   ├── income/           # Recurring income, Dompet income tab
-│   │   │   ├── bills/            # Bills & debts list, form, rows
-│   │   │   ├── targets/          # Money map (money-map/), savings, deposit
-│   │   │   └── wishlist/         # Wishlist cards, form, photo field
-│   │   ├── hooks/                # use-plan, use-bills, mutations,
-│   │   │                         # use-savings-form (form state)
-│   │   └── api.ts                # GET /plan, /bills … (proposed; mock only)
+│   ├── plan/                     # Rencana's frame: GET /plan (use-plan),
+│   │                             # header, money map (money-map/), the
+│   │                             # agent's rebalance card, skeleton, error
+│   ├── income/                   # Recurring income + Dompet's income tab
+│   ├── bills/                    # Bills & debts: list, form, rows, /bills
+│   ├── savings/                  # Funds, deposits, use-savings-form
+│   ├── wishlist/                 # Wishlist cards, form, photo field
+│   │                             # (each: components/, hooks/, api.ts —
+│   │                             # proposed endpoints, mock only)
 │   ├── assistant/                # Asisten's chat (POST /assistant/chat)
 │   └── agent/                    # Agent reports: the modal (app shell) and
 │                                 # the history (beside Asisten's chat)
@@ -128,6 +132,9 @@ src/
 │   │   ├── translator.ts         # MESSAGES + getTranslator (non-React code)
 │   │   └── testing.tsx           # renderWithIntl for component tests
 │   ├── query-client.ts           # getQueryClient (per-request on server)
+│   ├── plan-query.ts             # planKeys, useInvalidatePlan,
+│   │                             # usePlanPreview — the plan's cache, shared
+│   │                             # by every feature that changes it
 │   ├── status-style.ts           # Aman/Waspada/Stop colours (shared)
 │   ├── utils.ts                  # cn, format*, toDateInputValue
 │   └── constants.ts              # Routes, storage keys, validation
@@ -272,7 +279,9 @@ app → features → components → stores → lib / types
 - Feature APIs pass only the path after the version prefix
   (`apiClient.get("/transactions")`); `API_BASE_URL` already ends in
   `/api/v1`
-- Build query keys with a per-feature factory (`query-keys.ts`), never inline arrays
+- Build query keys with a per-feature factory (`query-keys.ts`), never
+  inline arrays. The plan's keys live in `lib/plan-query.ts` instead:
+  income, bills, savings and the wishlist all write to it
 - Pass TanStack Query's `signal` through so requests cancel on unmount
 - Example:
   ```tsx
@@ -307,13 +316,13 @@ app → features → components → stores → lib / types
 - Keep components under ~200 lines. When one grows past that, split it
   by job: form state and its derived values → `hooks/use-*-form.ts`;
   a dialog and its form → `*-dialog.tsx` + `*-form.tsx`; a view's parts
-  → a folder named after it (e.g. `targets/money-map/`). The original
+  → a folder named after it (e.g. `plan/components/money-map/`). The original
   file stays the composer, at the same path, so imports don't change
 - The frontend shows; the backend decides. Mocks serve static dummy
   data, not business rules (allowance math, verdicts, balancing). A
   form that shows what a change would do asks the backend
-  (`POST /plan/preview` through `usePlanPreview`) instead of working it
-  out
+  (`POST /plan/preview` through `usePlanPreview`, given the feature's own
+  `api.preview`) instead of working it out
 
 ### Mode data dummy (tanpa backend)
 

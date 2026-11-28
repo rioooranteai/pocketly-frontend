@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl";
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { TopBar } from "@/components/shared/layout/top-bar";
 import { PageTabs } from "@/components/shared/navigation/page-tabs";
-import { WalletIncomePanel } from "@/features/plan/components/wallet-panels";
+import { WalletIncomePanel } from "@/app/(app)/transactions/wallet-income-panel";
 import { TransactionsView } from "@/features/transactions/components/transactions-view";
 import { ROUTES } from "@/lib/constants";
 

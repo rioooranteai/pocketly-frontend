@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "use-intl";
 
 import { AssistantAvatar } from "@/components/shared/assistant-avatar";
-import { strong } from "@/features/plan/components/form-parts";
+import { strong } from "@/components/shared/plan/form-parts";
 import { ROUTES } from "@/lib/constants";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { PlanRebalance, PlanRebalanceStep } from "@/types/api";

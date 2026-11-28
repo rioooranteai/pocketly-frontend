@@ -5,8 +5,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { transactionsApi } from "@/features/transactions/api";
 import { authApi } from "@/features/auth/api";
 import { homeApi } from "@/features/home/api";
+import { billsApi } from "@/features/bills/api";
 import { planApi } from "@/features/plan/api";
-import { billsApi } from "@/features/plan/api";
+import { savingsApi } from "@/features/savings/api";
+import { wishlistApi } from "@/features/wishlist/api";
 import { configureApiClient } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-errors";
 import { resetBillsMock, buildBillsMock } from "@/mocks/bills";
@@ -138,7 +140,7 @@ describe("mock API", () => {
 describe("plan mock", () => {
   it("answers a preview without storing anything", async () => {
     const before = await planApi.get();
-    const savings = await planApi.preview({
+    const savings = await savingsApi.preview({
       kind: "savings_target",
       goal: 6_000_000,
       saved: 0,
@@ -148,7 +150,7 @@ describe("plan mock", () => {
     expect(savings.daily_limit_after).toBeLessThanOrEqual(
       savings.daily_limit_now
     );
-    const purchase = await planApi.preview({ kind: "purchase", amount: 1 });
+    const purchase = await wishlistApi.preview({ kind: "purchase", amount: 1 });
     expect(purchase.monthly_deposit).toBeNull();
     // Nothing stored: the plan reads the same afterwards.
     const after = await planApi.get();

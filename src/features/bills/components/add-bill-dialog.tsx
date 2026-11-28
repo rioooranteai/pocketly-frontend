@@ -1,0 +1,62 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "use-intl";
+
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogSplitContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { BillForm } from "@/features/bills/components/bill-form";
+import { AddButton } from "@/components/shared/plan/form-parts";
+import { useAddBill } from "@/features/bills/hooks/use-bills";
+import { clearDraft } from "@/stores/drafts";
+
+/** Unsaved "Tambah tagihan" input, kept while the modal is closed. */
+const BILL_DRAFT = "bill:add";
+
+/** "Tambah tagihan": the section's add button and its modal. */
+export function AddBillDialog() {
+  const t = useTranslations("plan.bills");
+  const add = useAddBill();
+  const [open, setOpen] = useState(false);
+
+  function onOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) add.reset();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger asChild>
+        <AddButton label={t("add")} />
+      </DialogTrigger>
+      <DialogSplitContent>
+        <DialogHeader>
+          <DialogTitle>{t("form.title")}</DialogTitle>
+          <DialogDescription>{t("form.description")}</DialogDescription>
+        </DialogHeader>
+        <div className="mt-4 flex flex-1 flex-col">
+          <BillForm
+            draftKey={BILL_DRAFT}
+            isPending={add.isPending}
+            isError={add.isError}
+            onSubmit={(data) =>
+              add.mutate(data, {
+                onSuccess: () => {
+                  clearDraft(BILL_DRAFT);
+                  onOpenChange(false);
+                },
+              })
+            }
+            onCancel={() => onOpenChange(false)}
+          />
+        </div>
+      </DialogSplitContent>
+    </Dialog>
+  );
+}

@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 
 import { planApi } from "@/features/plan/api";
-import { planKeys } from "@/features/plan/query-keys";
 import { isApiMocking } from "@/lib/env";
+import { planKeys } from "@/lib/plan-query";
 import type { FinancialStatus } from "@/types/api";
 
 const PREVIEWABLE: FinancialStatus[] = ["safe", "warning", "stop"];

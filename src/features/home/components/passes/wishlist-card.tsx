@@ -7,7 +7,7 @@ import {
   PassCardEmpty,
 } from "@/features/home/components/passes/pass-card";
 import { WishlistIllustration } from "@/features/home/components/passes/wishlist-illustration";
-import { ROUTES } from "@/lib/constants";
+import { ALLOCATION_SECTIONS, ROUTES } from "@/lib/constants";
 import { daysUntil, formatShortDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import type { HomeWishlist } from "@/types/api";
@@ -33,7 +33,7 @@ export function WishlistCard({ wishlist }: { wishlist: HomeWishlist }) {
       label={t("label", { count: wishlist.total })}
       action={
         <Link
-          href={`${ROUTES.PLAN}#plan-wishlist`}
+          href={`${ROUTES.PLAN}#${ALLOCATION_SECTIONS.wishlist}`}
           className="shrink-0 rounded-full bg-white/45 px-3 py-1.5 text-xs font-semibold hover:bg-white/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {t("viewAll")}

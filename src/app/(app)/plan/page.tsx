@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { PlanView } from "@/features/plan/components/plan-view";
+import { PlanView } from "@/app/(app)/plan/plan-page";
 
 /**
  * Rencana. Suspense: PlanView reads the URL — the open tab (`?tab=`)

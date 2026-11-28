@@ -81,3 +81,15 @@ export const VALIDATION = {
   // Receipt upload limit on POST /transactions/scan.
   MAX_FILE_SIZE: 5 * 1024 * 1024, // 5MB
 } as const;
+
+/**
+ * Rencana's sections, as #hash ids: a money map column, or a link from
+ * Beranda, jumps to one.
+ */
+export const ALLOCATION_SECTIONS = {
+  rebalance: "plan-rebalance",
+  income: "plan-income",
+  bills: "plan-bills",
+  savings: "plan-savings",
+  wishlist: "plan-wishlist",
+} as const;

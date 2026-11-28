@@ -9,7 +9,7 @@ import { CloudPattern } from "@/features/home/components/allowance/cloud-pattern
 import { headlineLevel } from "@/features/home/status";
 import { STATUS_STYLE } from "@/lib/status-style";
 import { greetingOf } from "@/features/home/utils";
-import { ROUTES } from "@/lib/constants";
+import { ALLOCATION_SECTIONS, ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth";
 import type { HomeAllowance } from "@/types/api";
@@ -71,7 +71,7 @@ export function AllowanceBanner({
         <AllowanceProgress allowance={allowance} />
         {allowance.status === "stop" && (
           <Link
-            href={`${ROUTES.PLAN}#plan-rebalance`}
+            href={`${ROUTES.PLAN}#${ALLOCATION_SECTIONS.rebalance}`}
             className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-status-stop-strong transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:outline-none"
           >
             {t("allowance.seeRebalance")}
