@@ -37,5 +37,4 @@ A pre-commit hook runs ESLint and Prettier on staged files.
 
 ## Where to read next
 
-- [`CLAUDE.md`](CLAUDE.md) — project rules and coding standards
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — folder layout, patterns, internationalization
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — folder layout, coding standards, patterns, internationalization
