@@ -328,6 +328,18 @@ app → features → components → stores → lib / types
   (`POST /plan/preview` through `usePlanPreview`, given the feature's own
   `api.preview`) instead of working it out
 
+### Tests, by layer
+
+| Layer                 | What is tested                                                                                                          | Where                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `lib/`, feature utils | Pure rules (dates, percent, pagination)                                                                                 | `*.test.ts` beside the file                                  |
+| Mocks                 | The dummy API keeps the contract (`docs/api-contract.md`)                                                               | `mocks/handlers.test.ts`                                     |
+| Components / views    | What the user sees and can do, against the real MSW handlers; `next/navigation` mocked                                  | `*.test.tsx` beside the component (page composers in `app/`) |
+| E2E                   | Whole flows in `next dev` + dummy data: sign-in, Dompet, the agent's report → discuss → new report, Rencana's rebalance | `e2e/*.spec.ts` (`logIn` in `e2e/helpers.ts`)                |
+
+Run before a push: `npx tsc --noEmit`, `npm run lint`, `npm test`,
+`npm run build`, `npm run test:e2e` (no CI on this project).
+
 ### Mode data dummy (tanpa backend)
 
 Set `NEXT_PUBLIC_API_MOCKING=enabled` di `.env.local`, lalu `npm run dev`.
