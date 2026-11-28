@@ -94,7 +94,8 @@ src/
 │   │   ├── components/           # home-view (layout), skeleton, error,
 │   │   │   │                     # then one folder per section:
 │   │   │   ├── allowance/        # Banner: verdict, reason, progress pill
-│   │   │   ├── budgets/          # Top 3 budgets card + tiles
+│   │   │   ├── categories/       # Top 3 categories this month
+│   │   │   ├── balance/          # "Update catatan" reminder + previews
 │   │   │   ├── passes/           # Pattern + wishlist ("wallet pass" cards)
 │   │   │   └── health/           # Score ring, figures, upcoming bills
 │   │   ├── hooks/                # use-home (?status= preview in mock mode)
