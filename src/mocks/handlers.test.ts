@@ -136,6 +136,38 @@ describe("mock API", () => {
 });
 
 describe("plan mock", () => {
+  it("answers a preview without storing anything", async () => {
+    const before = await planApi.get();
+    const savings = await planApi.preview({
+      kind: "savings_target",
+      goal: 6_000_000,
+      saved: 0,
+      deadline: "2027-06",
+    });
+    expect(savings.monthly_deposit).toBeGreaterThan(0);
+    expect(savings.daily_limit_after).toBeLessThanOrEqual(
+      savings.daily_limit_now
+    );
+    const purchase = await planApi.preview({ kind: "purchase", amount: 1 });
+    expect(purchase.monthly_deposit).toBeNull();
+    // Nothing stored: the plan reads the same afterwards.
+    const after = await planApi.get();
+    expect(after.allocation).toEqual(before.allocation);
+    expect(after.targets).toEqual(before.targets);
+    expect(after.wishlist).toEqual(before.wishlist);
+  });
+
+  it("says what a late fund needs to make its deadline", () => {
+    const { targets } = buildPlanMock("safe", new Date(2026, 8, 28, 9, 0));
+    const laptop = targets.find((t) => t.id === "target-laptop")!;
+    const bali = targets.find((t) => t.id === "target-bali")!;
+    expect(laptop.projected_month > laptop.deadline!).toBe(true);
+    expect(laptop.required_monthly_deposit).toBeGreaterThan(
+      laptop.monthly_deposit
+    );
+    expect(bali.required_monthly_deposit).toBeNull();
+  });
+
   it("adds up, and lands on Beranda's daily allowance in every state", () => {
     const now = new Date(2026, 8, 28, 9, 0);
     for (const status of ["safe", "warning", "stop"] as const) {

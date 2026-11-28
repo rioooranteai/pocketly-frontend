@@ -1,4 +1,4 @@
-import type { FinancialStatus } from "@/types/api";
+import type { FinancialStatus, PlanPreviewRequest } from "@/types/api";
 
 /**
  * Query key factory for Rencana. Once editing lands (income, budgets,
@@ -9,6 +9,9 @@ export const planKeys = {
   all: ["plan"] as const,
   overview: (previewStatus?: FinancialStatus) =>
     [...planKeys.all, "overview", previewStatus ?? "live"] as const,
+  /** A change's effect before it is saved; refetched with the plan. */
+  preview: (request: PlanPreviewRequest) =>
+    [...planKeys.all, "preview", request] as const,
 };
 
 /** Bills and debts (Tagihan & utang). */

@@ -8,37 +8,26 @@ import {
   parseAmount,
   reply,
 } from "@/mocks/assistant/text";
+import { STATIC_PREVIEW } from "@/mocks/plan/preview";
 import type { AssistantPurchaseCheck, FinancialStatus } from "@/types/api";
 
-/** A purchase weighed against what is really left until payday. */
-function purchaseCheck(
-  item: string,
-  amount: number,
-  remaining: number,
-  dailyNow: number,
-  daysToPayday: number
-): AssistantPurchaseCheck {
-  const after = Math.max(0, Math.floor((remaining - amount) / daysToPayday));
-  const verdict: FinancialStatus =
-    remaining - amount <= 0
-      ? "stop"
-      : after >= dailyNow * 0.8
-        ? "safe"
-        : "warning";
+/**
+ * The verdict card, as the backend would send it. Static on purpose:
+ * weighing a purchase is the backend's job, so only the item and price
+ * echo what was asked; the figures match the dummy preview's.
+ */
+function purchaseCheck(item: string, amount: number): AssistantPurchaseCheck {
+  const now = STATIC_PREVIEW.daily_limit_now;
+  const after = STATIC_PREVIEW.daily_limit_after;
   return {
     item,
     amount,
-    verdict,
-    daily_limit_now: dailyNow,
+    verdict: "warning",
+    daily_limit_now: now,
     daily_limit_after: after,
     reasons: [
-      `Uang sisa sampai gajian ${money(Math.max(0, remaining))}, setelah tagihan dan tabungan dipisahkan.`,
-      `${item} ${money(amount)} ${
-        remaining - amount <= 0
-          ? `lebih besar dari sisa itu — kurang ${money(amount - remaining)}.`
-          : `menyisakan ${money(remaining - amount)} untuk ${daysToPayday} hari.`
-      }`,
-      `Jatah harianmu jadi ${money(after)} (sekarang ${money(dailyNow)}).`,
+      `${item} ${money(amount)} dihitung terhadap uang sisa sampai gajian, setelah tagihan dan tabungan dipisahkan.`,
+      `Jatah harianmu jadi ${money(after)} (sekarang ${money(now)}).`,
     ],
   };
 }
@@ -52,7 +41,7 @@ const LEAD: Record<FinancialStatus, (item: string) => string> = {
 };
 
 /** "Aman nggak kalau beli …?" — needs a price before any verdict. */
-export const purchaseRule: ReplyRule = ({ question, text, history, plan }) => {
+export const purchaseRule: ReplyRule = ({ question, text, history }) => {
   if (!has(text, ...BUY_WORDS) && !parseAmount(text)) return null;
   const amount = parseAmount(question);
   // A price on its own answers the last "berapa harganya?".
@@ -72,14 +61,7 @@ export const purchaseRule: ReplyRule = ({ question, text, history, plan }) => {
     );
   }
 
-  const a = plan.allocation;
-  const check = purchaseCheck(
-    item,
-    amount,
-    a.remaining,
-    a.daily_limit,
-    plan.days_to_payday
-  );
+  const check = purchaseCheck(item, amount);
   return reply(LEAD[check.verdict](item), {
     purchase_check: check,
     suggestions:

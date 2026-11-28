@@ -1,15 +1,31 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { setupServer } from "msw/node";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { IncomeTab } from "@/features/plan/components/income/income-tab";
 import { TargetsTab } from "@/features/plan/components/targets/targets-tab";
 import { WishlistTab } from "@/features/plan/components/wishlist/wishlist-tab";
+import { configureApiClient } from "@/lib/api-client";
 import { renderWithIntl } from "@/lib/i18n/testing";
-import { buildPlanMock } from "@/mocks/plan";
+import { handlers } from "@/mocks/handlers";
+import { buildPlanMock, resetPlanMock } from "@/mocks/plan";
+import { apiClientSession } from "@/stores/api-client-session";
+import { useAuthStore } from "@/stores/auth";
 
-// Smoke tests on the dummy plan: each tab renders its key facts.
+// Smoke tests on the dummy plan: each tab renders its key facts. The
+// forms' previews come from the dummy API.
+const server = setupServer(...handlers);
+configureApiClient(apiClientSession);
+
+beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+afterAll(() => server.close());
+beforeEach(() => {
+  resetPlanMock();
+  useAuthStore.setState({ token: "mock-token", user: null });
+});
+
 const now = new Date(2026, 8, 28, 9, 0);
 
 const withQuery = (ui: React.ReactElement) => (
@@ -88,7 +104,8 @@ describe("Rencana tabs", () => {
     ).toBeDisabled();
     await user.type(within(dialog).getByLabelText("Nama"), "Kamera");
     await user.type(within(dialog).getByLabelText("Butuh berapa"), "6000000");
-    expect(within(dialog).getByText(/Perlu nabung/)).toBeInTheDocument();
+    // Worked out by the backend (the dummy API here), once typing pauses.
+    expect(await within(dialog).findByText(/Perlu nabung/)).toBeInTheDocument();
     expect(within(dialog).getByText(/Jatah harian jadi/)).toBeInTheDocument();
   });
 });

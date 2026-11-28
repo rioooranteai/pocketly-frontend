@@ -37,14 +37,11 @@ describe("assistant mock", () => {
     expect(answer.text).toMatch(/Berapa harga sepatu lari/);
   });
 
-  it("weighs a purchase against what is really left", () => {
+  it("answers a priced purchase with a verdict card", () => {
     const answer = ask("Mau beli sepatu lari 450 ribu, aman?");
     const check = answer.purchase_check!;
     expect(check.item).toBe("Sepatu lari");
     expect(check.amount).toBe(450_000);
-    expect(check.daily_limit_now).toBe(
-      buildPlanMock("safe", now).allocation.daily_limit
-    );
     expect(check.daily_limit_after).toBeLessThan(check.daily_limit_now);
     expect(check.reasons.length).toBeGreaterThan(0);
   });

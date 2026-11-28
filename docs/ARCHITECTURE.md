@@ -310,7 +310,10 @@ app → features → components → stores → lib / types
   → a folder named after it (e.g. `targets/money-map/`). The original
   file stays the composer, at the same path, so imports don't change
 - The frontend shows; the backend decides. Mocks serve static dummy
-  data, not business rules (allowance math, verdicts, balancing)
+  data, not business rules (allowance math, verdicts, balancing). A
+  form that shows what a change would do asks the backend
+  (`POST /plan/preview` through `usePlanPreview`) instead of working it
+  out
 
 ### Mode data dummy (tanpa backend)
 

@@ -13,7 +13,7 @@ import {
   strong,
 } from "@/features/plan/components/form-parts";
 import { PhotoField } from "@/features/plan/components/wishlist/photo-field";
-import { dailyLimitAfter } from "@/features/plan/utils";
+import { usePlanPreview } from "@/features/plan/hooks/use-plan-preview";
 import { formatShortDate } from "@/lib/dates";
 import { formatCurrency } from "@/lib/utils";
 import { useDraftField } from "@/stores/drafts";
@@ -55,10 +55,8 @@ export function WishForm({
   const value = Number(amount);
   const valid = name.trim() !== "" && value > 0;
   const money = (n: number) => formatCurrency(n, locale);
-  const after = dailyLimitAfter(
-    plan.allocation.remaining,
-    value,
-    plan.days_to_payday
+  const { data: preview } = usePlanPreview(
+    value > 0 ? { kind: "purchase", amount: value } : null
   );
 
   function submit(e: FormEvent) {
@@ -95,17 +93,17 @@ export function WishForm({
         onChange={setImage}
       />
 
-      <ImpactNote tight={value > 0 && after === 0}>
+      <ImpactNote tight={preview?.daily_limit_after === 0}>
         <p>
           {t("hold", {
             date: formatShortDate(plan.wishlist.recheck_date, locale),
           })}
         </p>
-        {value > 0 && (
+        {value > 0 && preview && (
           <p>
             {t.rich("impact", {
-              after: money(after),
-              now: money(plan.allocation.daily_limit),
+              after: money(preview.daily_limit_after),
+              now: money(preview.daily_limit_now),
               b: strong,
             })}
           </p>

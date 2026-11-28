@@ -14,7 +14,6 @@ import { SectionHeader } from "@/features/plan/components/section-header";
 import { useBills } from "@/features/plan/hooks/use-bills";
 import { daysUntil } from "@/lib/dates";
 import { cn, formatCurrency } from "@/lib/utils";
-import type { PlanAllocation } from "@/types/api";
 
 /**
  * Tagihan & utang, the first thing the income pays for: one list of what
@@ -22,15 +21,7 @@ import type { PlanAllocation } from "@/types/api";
  * a debt shows up once, on its bill, with how far it has come — and
  * beside it a summary of the month and of the debts in total.
  */
-export function BillsSection({
-  id,
-  allocation,
-  daysToPayday,
-}: {
-  id: string;
-  allocation: PlanAllocation;
-  daysToPayday: number;
-}) {
+export function BillsSection({ id }: { id: string }) {
   const t = useTranslations("plan.bills");
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -98,9 +89,7 @@ export function BillsSection({
               ? t.rich("summaryLate", { amount, late, b: strong, alert })
               : t.rich("summary", { amount, b: strong })
         }
-        action={
-          <AddBillDialog allocation={allocation} daysToPayday={daysToPayday} />
-        }
+        action={<AddBillDialog />}
       />
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

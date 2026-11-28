@@ -163,10 +163,15 @@ export const apiClient = {
     return this.request<T>(endpoint, { method: "GET", signal });
   },
 
-  post<T = unknown>(endpoint: string, body?: unknown) {
+  post<T = unknown>(
+    endpoint: string,
+    body?: unknown,
+    { signal }: RequestOptions = {}
+  ) {
     return this.request<T>(endpoint, {
       method: "POST",
       body: body ? JSON.stringify(body) : undefined,
+      signal,
     });
   },
 

@@ -10,7 +10,7 @@ import {
   MoneyField,
   strong,
 } from "@/features/plan/components/form-parts";
-import { dailyLimitAfter } from "@/features/plan/utils";
+import { usePlanPreview } from "@/features/plan/hooks/use-plan-preview";
 import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useDraftField } from "@/stores/drafts";
@@ -62,8 +62,10 @@ export function DepositForm({
   const value = Number(amount);
   const after = target.saved + value;
   const tooMuch = value > cash.free;
-  const daily = dailyLimitAfter(cash.free, value, cash.daysToPayday);
   const valid = value > 0 && !tooMuch;
+  const { data: preview } = usePlanPreview(
+    valid ? { kind: "deposit", target_id: target.id, amount: value } : null
+  );
 
   const quick = [
     {
@@ -122,8 +124,8 @@ export function DepositForm({
           {t("tooMuch", { amount: money(cash.free) })}
         </p>
       )}
-      {valid && (
-        <ImpactNote tight={daily === 0}>
+      {valid && preview && (
+        <ImpactNote tight={preview.daily_limit_after === 0}>
           <p>
             {t.rich("after", {
               saved: money(after),
@@ -134,8 +136,8 @@ export function DepositForm({
           </p>
           <p>
             {t.rich("daily", {
-              after: money(daily),
-              now: money(cash.dailyLimit),
+              after: money(preview.daily_limit_after),
+              now: money(preview.daily_limit_now),
               b: strong,
             })}
           </p>

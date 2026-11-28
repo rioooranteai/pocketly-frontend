@@ -36,16 +36,7 @@ function render(ui: React.ReactElement) {
   );
 }
 
-const renderTab = () => {
-  const plan = buildPlanMock("safe");
-  return render(
-    <BillsSection
-      id="bills"
-      allocation={plan.allocation}
-      daysToPayday={plan.days_to_payday}
-    />
-  );
-};
+const renderTab = () => render(<BillsSection id="bills" />);
 
 describe("Rencana", () => {
   it("follows the money map: income, bills, savings, then the wishlist", async () => {

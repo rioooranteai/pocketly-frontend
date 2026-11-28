@@ -1,4 +1,5 @@
 import { mockDb } from "@/mocks/db";
+import { previewPlanMock } from "@/mocks/plan/preview";
 import {
   addPlanIncomeMock,
   addPlanTargetMock,
@@ -14,6 +15,7 @@ import type {
   CreatePlanIncomeRequest,
   CreatePlanTargetRequest,
   CreatePlanWishlistRequest,
+  PlanPreviewRequest,
 } from "@/types/api";
 import { api, authError, fail, previewStatus } from "@/mocks/handlers/shared";
 
@@ -91,6 +93,15 @@ export const planHandlers = [
       { message: "deposit added", data: target },
       { status: 201 }
     );
+  }),
+
+  // Proposed (see PlanPreviewRequest): static, the backend works it out.
+  http.post(api("/plan/preview"), async ({ request }) => {
+    await delay(200);
+    const unauthorized = authError(request);
+    if (unauthorized) return unauthorized;
+    const body = (await request.json()) as PlanPreviewRequest;
+    return HttpResponse.json({ data: previewPlanMock(body) });
   }),
 
   http.post(api("/plan/wishlist"), async ({ request }) => {

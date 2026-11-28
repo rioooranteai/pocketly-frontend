@@ -105,7 +105,7 @@ export function buildPlanMock(
     },
     targets,
     wishlist: {
-      items: buildWishlist(now, free),
+      items: buildWishlist(now),
       recheck_date: toDateInputValue(nextPayday),
     },
     rebalance: status === "stop" ? STOP_REBALANCE : null,

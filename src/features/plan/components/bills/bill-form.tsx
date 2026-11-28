@@ -15,11 +15,11 @@ import {
   Segmented,
   strong,
 } from "@/features/plan/components/form-parts";
-import { dailyLimitAfter } from "@/features/plan/utils";
+import { usePlanPreview } from "@/features/plan/hooks/use-plan-preview";
 import { formatMonth, monthFromNow } from "@/lib/dates";
 import { cn, formatCurrency, toDateInputValue } from "@/lib/utils";
 import { useDraftField } from "@/stores/drafts";
-import type { CreateBillRequest, PlanAllocation } from "@/types/api";
+import type { CreateBillRequest } from "@/types/api";
 
 type Kind = CreateBillRequest["kind"];
 const KINDS = ["monthly", "once", "debt"] as const satisfies readonly Kind[];
@@ -31,16 +31,12 @@ const TIMES = Array.from({ length: 36 }, (_, i) => i + 1);
  * much is owed in all and when it ends.
  */
 export function BillForm({
-  allocation,
-  daysToPayday,
   draftKey,
   isPending,
   isError,
   onSubmit,
   onCancel,
 }: {
-  allocation: PlanAllocation;
-  daysToPayday: number;
   draftKey: string;
   isPending: boolean;
   isError: boolean;
@@ -60,10 +56,8 @@ export function BillForm({
   const debt = kind === "debt";
   const valid = name.trim() !== "" && value > 0 && due !== "";
   const money = (n: number) => formatCurrency(n, locale);
-  const after = dailyLimitAfter(
-    Math.max(0, allocation.remaining),
-    value,
-    daysToPayday
+  const { data: preview } = usePlanPreview(
+    value > 0 ? { kind: "bill", amount: value } : null
   );
 
   function submit(e: FormEvent) {
@@ -144,8 +138,8 @@ export function BillForm({
         )}
       </div>
 
-      {value > 0 && (
-        <ImpactNote tight={after === 0}>
+      {value > 0 && preview && (
+        <ImpactNote tight={preview.daily_limit_after === 0}>
           {debt && (
             <p>
               {t.rich("impact.debt", {
@@ -160,8 +154,8 @@ export function BillForm({
           )}
           <p>
             {t.rich("impact.daily", {
-              after: money(after),
-              now: money(allocation.daily_limit),
+              after: money(preview.daily_limit_after),
+              now: money(preview.daily_limit_now),
               b: strong,
             })}
           </p>

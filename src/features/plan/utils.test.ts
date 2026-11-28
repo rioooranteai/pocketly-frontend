@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  dailyLimitAfter,
-  depositFor,
-  isTargetLate,
-  requiredMonthlyDeposit,
-} from "@/features/plan/utils";
-import type { PlanTarget } from "@/types/api";
+import { isTargetLate } from "@/features/plan/utils";
 import { formatMonth, monthsUntil } from "@/lib/dates";
+import type { PlanTarget } from "@/types/api";
 
 const target = (fields: Partial<PlanTarget>): PlanTarget => ({
   id: "t",
@@ -19,6 +14,7 @@ const target = (fields: Partial<PlanTarget>): PlanTarget => ({
   deadline: "2027-07",
   monthly_deposit: 250_000,
   projected_month: "2029-01",
+  required_monthly_deposit: 756_000,
   months_covered: null,
   ...fields,
 });
@@ -37,30 +33,8 @@ describe("targets", () => {
     expect(isTargetLate(target({ deadline: null }))).toBe(false);
   });
 
-  it("works out the deposit that still makes the deadline", () => {
-    // 6.8 jt over 9 months = 755.556 → rounded up to the next thousand.
-    expect(requiredMonthlyDeposit(target({}), now)).toBe(756_000);
-    expect(
-      requiredMonthlyDeposit(target({ projected_month: "2027-02" }), now)
-    ).toBeNull();
-  });
-
   it("formats a month in the UI language", () => {
     expect(formatMonth("2027-02", "id")).toMatch(/Feb.*2027/);
     expect(formatMonth("2027-02", "en")).toMatch(/Feb.*2027/);
-  });
-});
-
-describe("savings form maths", () => {
-  it("spreads what is left over the months, up to the next thousand", () => {
-    expect(depositFor(8_000_000, 1_200_000, 9)).toBe(756_000);
-    expect(depositFor(1_000_000, 2_000_000, 6)).toBe(0);
-  });
-
-  it("takes the new cost out of the daily limit, never below 0", () => {
-    // The mock's safe cycle: 2.295.010 free over 27 days is Beranda's 85.000.
-    expect(dailyLimitAfter(2_295_010, 0, 27)).toBe(85_000);
-    expect(dailyLimitAfter(2_295_010, 756_000, 27)).toBe(57_000);
-    expect(dailyLimitAfter(100_000, 500_000, 27)).toBe(0);
   });
 });

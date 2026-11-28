@@ -6,7 +6,7 @@ import { WhyButton } from "@/features/plan/components/why-button";
 import { DepositDialog } from "@/features/plan/components/targets/deposit-dialog";
 import type { Cash } from "@/features/plan/components/targets/deposit-form";
 import { ProgressRing } from "@/features/plan/components/targets/progress-ring";
-import { isTargetLate, requiredMonthlyDeposit } from "@/features/plan/utils";
+import { isTargetLate } from "@/features/plan/utils";
 import { formatMonth } from "@/lib/dates";
 import { shareOf } from "@/lib/percent";
 import { cn, formatCurrency, formatDecimal } from "@/lib/utils";
@@ -34,7 +34,7 @@ export function TargetCard({
   const deadline = target.deadline
     ? formatMonth(target.deadline, locale)
     : null;
-  const required = requiredMonthlyDeposit(target);
+  const required = target.required_monthly_deposit;
 
   // Two kinds of savings: a fund for a planned purchase, and the
   // emergency fund — the safety net, told apart by its tag.

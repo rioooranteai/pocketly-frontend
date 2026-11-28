@@ -149,14 +149,19 @@ export interface PlanTarget {
   monthly_deposit: number;
   /** When the goal is reached at the current deposit; yyyy-mm. */
   projected_month: string;
+  /**
+   * PROPOSED. The monthly deposit that would still make the deadline, when
+   * the current one won't; null when it is on track or has no deadline.
+   */
+  required_monthly_deposit: number | null;
   /** Emergency fund only: how many months of spending `saved` covers. */
   months_covered: number | null;
 }
 
 /**
  * A new savings fund from "Tambah tabungan" (proposed endpoint, mock only).
- * The form works out `goal` and `monthly_deposit`, so what is saved is
- * exactly what the user saw in the preview.
+ * `monthly_deposit` is the one `POST /plan/preview` showed the user, so
+ * what is saved is exactly what they saw.
  */
 export interface CreatePlanTargetRequest {
   kind: PlanTarget["kind"];
@@ -244,3 +249,26 @@ export type PlanRebalanceStep =
   /** `target` is the user's own wording. */
   | { kind: "savings_deposit_cut"; target: string; amount: number }
   | { kind: "savings_withdrawn"; target: string; amount: number };
+
+/**
+ * PROPOSED `POST /plan/preview`: what a change would do to the plan before
+ * it is saved — the backend works it out, nothing is stored. One kind per
+ * form that shows it.
+ */
+export type PlanPreviewRequest =
+  /** A new savings fund: the deposit it needs, and what that leaves. */
+  | { kind: "savings_target"; goal: number; saved: number; deadline: string }
+  /** Money put into a fund now, from this cycle's cash. */
+  | { kind: "deposit"; target_id: string; amount: number }
+  /** A new bill or debt payment due this cycle. */
+  | { kind: "bill"; amount: number }
+  /** Buying something today (a wish). */
+  | { kind: "purchase"; amount: number };
+
+export interface PlanPreviewResponse {
+  /** `savings_target` only: the monthly deposit that reaches the goal. */
+  monthly_deposit: number | null;
+  daily_limit_now: number;
+  /** The daily limit until payday once the change is made; never below 0. */
+  daily_limit_after: number;
+}

@@ -1,5 +1,5 @@
 import { toDateInputValue } from "@/lib/utils";
-import { addDays, DAYS_TO_PAYDAY } from "@/mocks/calendar";
+import { addDays } from "@/mocks/calendar";
 import type {
   CreatePlanWishlistRequest,
   FinancialStatus,
@@ -34,17 +34,12 @@ export function removeWish(id: string) {
 }
 
 /**
- * Verdict for a wish added by hand, the way the assistant would give it:
- * how much of the daily limit is left after buying it today.
+ * A wish added by hand gets the backend's verdict when it is checked;
+ * the dummy one is static.
  */
-function verdictFor(amount: number, free: number): FinancialStatus {
-  const daily = free / DAYS_TO_PAYDAY;
-  const after = (free - amount) / DAYS_TO_PAYDAY;
-  if (after <= 0) return "stop";
-  return after >= daily * 0.8 ? "safe" : "warning";
-}
+const ADDED_WISH_VERDICT: FinancialStatus = "warning";
 
-export function buildWishlist(now: Date, free: number): PlanWishlistItem[] {
+export function buildWishlist(now: Date): PlanWishlistItem[] {
   const ago = (days: number) => toDateInputValue(addDays(now, -days));
   const seeded: PlanWishlistItem[] = [
     {
@@ -76,7 +71,7 @@ export function buildWishlist(now: Date, free: number): PlanWishlistItem[] {
     ...seeded,
     ...addedWishes.map((wish) => ({
       ...wish,
-      verdict: verdictFor(wish.amount, free),
+      verdict: ADDED_WISH_VERDICT,
     })),
   ].filter((wish) => !removedWishes.has(wish.id));
 }

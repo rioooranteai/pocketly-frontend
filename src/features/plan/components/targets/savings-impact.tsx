@@ -19,7 +19,8 @@ export function SavingsImpact({
   const locale = useLocale();
   const money = (amount: number) => formatCurrency(amount, locale);
 
-  if (p.target <= 0) return null;
+  // Nothing to show until there is a goal and the backend has answered.
+  if (p.target <= 0 || p.deposit === null) return null;
 
   return (
     <ImpactNote tight={p.tight}>

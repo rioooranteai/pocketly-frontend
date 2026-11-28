@@ -9,6 +9,8 @@ import type {
   CreatePlanWishlistRequest,
   FinancialStatus,
   PlanIncomeEntry,
+  PlanPreviewRequest,
+  PlanPreviewResponse,
   PlanResponse,
   PlanTarget,
   PlanWishlistItem,
@@ -57,6 +59,13 @@ export const planApi = {
 
   deposit(id: string, data: CreatePlanDepositRequest) {
     return apiClient.post<PlanTarget>(`/plan/targets/${id}/deposits`, data);
+  },
+
+  /** What a change would do before it is saved (proposed, mock only). */
+  preview(data: PlanPreviewRequest, signal?: AbortSignal) {
+    return apiClient.post<PlanPreviewResponse>("/plan/preview", data, {
+      signal,
+    });
   },
 
   /** Puts something on the wishlist by hand (proposed endpoint, mock only). */

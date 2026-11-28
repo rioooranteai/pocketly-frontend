@@ -1,6 +1,6 @@
 import { useTranslations } from "use-intl";
 
-import { dailyLimitAfter, depositFor } from "@/features/plan/utils";
+import { usePlanPreview } from "@/features/plan/hooks/use-plan-preview";
 import { monthFromNow } from "@/lib/dates";
 import { useDraftField } from "@/stores/drafts";
 import type {
@@ -35,7 +35,7 @@ export function useSavingsForm({
   draftKey: string;
 }) {
   const t = useTranslations("plan.targets.form");
-  const { free, daily_limit: dailyLimit, bills } = plan.allocation;
+  const { daily_limit: dailyLimit, bills } = plan.allocation;
 
   const [kind, setKind] = useDraftField<PlanTarget["kind"]>(
     draftKey,
@@ -72,8 +72,15 @@ export function useSavingsForm({
   const months = emergency ? emergencyMonths : goalMonths;
   const target = emergency ? Number(expense) * Number(cover) : Number(goal);
   const already = Number(saved);
-  const deposit = depositFor(target, already, Number(months));
-  const after = dailyLimitAfter(free, deposit, plan.days_to_payday);
+  const deadline = monthFromNow(Number(months));
+  const { data: preview } = usePlanPreview(
+    target > already
+      ? { kind: "savings_target", goal: target, saved: already, deadline }
+      : null
+  );
+  // The backend's answer; 0 while the goal is already met.
+  const deposit = target > already ? (preview?.monthly_deposit ?? null) : 0;
+  const after = preview?.daily_limit_after ?? dailyLimit;
 
   function toRequest(): CreatePlanTargetRequest {
     return {
@@ -81,8 +88,8 @@ export function useSavingsForm({
       name: emergency ? t("emergencyName") : name.trim(),
       goal: target,
       saved: already,
-      deadline: monthFromNow(Number(months)),
-      monthly_deposit: deposit,
+      deadline,
+      monthly_deposit: deposit ?? 0,
       ...(emergency ? { monthly_expense: Number(expense) } : {}),
       ...(draft ? { from_wishlist_id: draft.fromWishlistId } : {}),
     };
@@ -109,12 +116,14 @@ export function useSavingsForm({
     preview: {
       target,
       already,
+      /** Null until the backend has answered. */
       deposit,
       after,
-      dailyLimit,
-      tight: deposit > 0 && after === 0,
+      dailyLimit: preview?.daily_limit_now ?? dailyLimit,
+      tight: (deposit ?? 0) > 0 && after === 0,
     },
-    valid: target > 0 && (emergency || name.trim() !== ""),
+    // Saved only with the deposit the user has seen.
+    valid: target > 0 && deposit !== null && (emergency || name.trim() !== ""),
     toRequest,
   };
 }

@@ -55,11 +55,7 @@ export function AllocationTab({ plan }: { plan: PlanResponse }) {
         )}
       />
       <RecurringIncomeSection id={ALLOCATION_SECTIONS.income} plan={plan} />
-      <BillsSection
-        id={ALLOCATION_SECTIONS.bills}
-        allocation={plan.allocation}
-        daysToPayday={plan.days_to_payday}
-      />
+      <BillsSection id={ALLOCATION_SECTIONS.bills} />
       <TargetsTab id={ALLOCATION_SECTIONS.savings} plan={plan} />
       <WishlistTab id={ALLOCATION_SECTIONS.wishlist} plan={plan} />
     </div>

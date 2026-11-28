@@ -1,4 +1,5 @@
 import { addMonths } from "@/mocks/calendar";
+import { monthsUntil } from "@/lib/dates";
 import { BY_STATUS } from "@/mocks/plan/story";
 import { removeWish } from "@/mocks/plan/wishlist";
 import type {
@@ -8,7 +9,10 @@ import type {
 } from "@/types/api";
 
 /** Savings funds added, and deposits by fund id, kept until reload. */
-type StoredTarget = Omit<PlanTarget, "projected_month" | "months_covered">;
+type StoredTarget = Omit<
+  PlanTarget,
+  "projected_month" | "months_covered" | "required_monthly_deposit"
+>;
 const addedTargets: StoredTarget[] = [];
 const deposits = new Map<string, number>();
 /** A month of spending per emergency fund, to size it in months. */
@@ -72,10 +76,15 @@ function target(now: Date, stored: StoredTarget): PlanTarget {
       ? Math.ceil(remaining / stored.monthly_deposit)
       : 0;
   const expense = monthlyExpenses.get(stored.id);
+  const projected = addMonths(now, monthsLeft);
   return {
     ...stored,
     saved,
-    projected_month: addMonths(now, monthsLeft),
+    projected_month: projected,
+    required_monthly_deposit:
+      stored.deadline !== null && projected > stored.deadline
+        ? requiredDeposit(remaining, monthsUntil(stored.deadline, now))
+        : null,
     months_covered:
       stored.kind === "emergency" && expense
         ? Math.round((saved / expense) * 10) / 10
@@ -118,4 +127,13 @@ export function buildTargets(status: FinancialStatus, now: Date): PlanTarget[] {
     },
   ];
   return [...seeded, ...addedTargets].map((stored) => target(now, stored));
+}
+
+/**
+ * What the dummy backend answers for a late fund: what is left over the
+ * months to its deadline, up to the next thousand. The real rule is the
+ * backend's.
+ */
+function requiredDeposit(remaining: number, months: number): number {
+  return Math.ceil(remaining / Math.max(1, months) / 1000) * 1000;
 }
