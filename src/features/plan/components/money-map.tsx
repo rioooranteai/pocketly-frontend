@@ -50,7 +50,7 @@ export function MoneyMap({
   }
 
   return (
-    <section className="rounded-[20px] bg-card p-5">
+    <section className="p-5 @2xl/main:px-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold">{t("title")}</h2>

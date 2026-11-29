@@ -1,23 +1,20 @@
 "use client";
 
-import { Wallet } from "lucide-react";
-
+import { PocketlyMark } from "@/components/shared/brand/pocketly-mark";
 import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
 import { AccountMenu } from "@/components/shared/layout/sidebar/account-menu";
 import { SidebarAvatar } from "@/components/shared/layout/sidebar/sidebar-avatar";
 import { SidebarCollapseToggle } from "@/components/shared/layout/sidebar/sidebar-collapse-toggle";
-import { BuyAction } from "@/components/shared/layout/sidebar/buy-action";
 import { SidebarNav } from "@/components/shared/layout/sidebar/sidebar-nav";
 
 /**
  * Sidebar — fixed dark theme regardless of app color mode.
  * A narrow icon rail on the left — logo on top; the settings button
  * (account menu) and the avatar at the bottom — and, when expanded, an
- * inset panel with the labeled nav and, at its foot, the one global
- * action ("Mau beli sesuatu?"). Collapsed: the panel slides away and the
- * nav and the action move into the rail.
+ * inset panel with the labeled nav. Collapsed: the panel slides away and
+ * the nav moves into the rail.
  *
  * `variant="drawer"`: rendered inside the mobile menu sheet — always
  * expanded, fills its container, no collapse toggle.
@@ -44,13 +41,12 @@ export function Sidebar({
         {/* Icon rail */}
         <div className="flex w-[68px] shrink-0 flex-col items-center py-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-            <Wallet size={19} aria-hidden="true" />
+            <PocketlyMark size={26} />
           </div>
 
           {collapsed && <SidebarNav variant="icon" />}
 
           <div className="mt-auto mb-1 flex flex-col items-center gap-3">
-            {collapsed && <BuyAction variant="icon" />}
             <AccountMenu />
             <SidebarAvatar />
           </div>
@@ -81,10 +77,6 @@ export function Sidebar({
             </p>
 
             <SidebarNav variant="row" />
-
-            <div className="mt-auto">
-              <BuyAction variant="row" />
-            </div>
           </div>
         </div>
       </aside>

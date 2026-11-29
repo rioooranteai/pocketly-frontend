@@ -38,7 +38,7 @@ export function AllowanceBanner({
   return (
     <section
       className={cn(
-        "relative flex min-w-0 flex-col overflow-hidden rounded-[20px] px-6 py-5 text-white sm:px-8",
+        "relative flex min-w-0 flex-col overflow-hidden rounded-[20px] px-6 py-5 text-white @xl/main:px-8",
         STATUS_STYLE[allowance.status].hero
       )}
     >
@@ -57,7 +57,7 @@ export function AllowanceBanner({
         )}
       </div>
 
-      <h2 className="relative mt-2.5 max-w-[40ch] text-2xl leading-[1.2] font-semibold tracking-tight sm:text-[30px]">
+      <h2 className="relative mt-2.5 max-w-[40ch] text-2xl leading-[1.2] font-semibold tracking-tight @xl/main:text-[30px]">
         {t(`allowance.headline.${level}.line1`)}
         <br />
         {t(`allowance.headline.${level}.line2`)}

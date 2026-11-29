@@ -17,8 +17,8 @@ export function AllowanceProgress({ allowance }: { allowance: HomeAllowance }) {
   const percent = usedPercent(spent, limit);
 
   return (
-    <div className="flex h-12 max-w-full min-w-0 items-center gap-3.5 rounded-full bg-btn-dark py-1.5 pr-1.5 pl-5">
-      <span className="truncate text-sm font-medium tabular-nums">
+    <div className="flex min-h-12 max-w-full min-w-0 items-center gap-3.5 rounded-[1.5rem] bg-btn-dark py-1.5 pr-1.5 pl-5">
+      <span className="min-w-0 text-sm leading-snug font-medium text-pretty tabular-nums">
         {isOverAllowance(spent, limit)
           ? t("over", { amount: formatCurrency(spent - limit, locale) })
           : t("used", {
@@ -31,7 +31,7 @@ export function AllowanceProgress({ allowance }: { allowance: HomeAllowance }) {
           Charts). */}
       <svg
         aria-hidden="true"
-        className="hidden h-1.5 w-[120px] shrink-0 sm:block"
+        className="hidden h-1.5 w-[120px] shrink-0 @xl/main:block"
       >
         <rect width="100%" height="6" rx="3" className="fill-white/20" />
         <rect

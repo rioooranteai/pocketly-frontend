@@ -8,7 +8,8 @@ import type { AssistantMessage } from "@/types/api";
 /**
  * The conversation: the user's questions on the right, the assistant's
  * answers on the left with any purchase check under them. Quick replies
- * sit under the latest answer only — earlier ones are past.
+ * sit under the latest answer only — earlier ones are past — and only
+ * when the conversation can still be answered (`onSuggestion`).
  */
 export function MessageList({
   messages,
@@ -17,7 +18,8 @@ export function MessageList({
 }: {
   messages: AssistantMessage[];
   thinking: boolean;
-  onSuggestion: (text: string) => void;
+  /** Left out for a past conversation: nothing to reply to. */
+  onSuggestion?: (text: string) => void;
 }) {
   let lastAssistant = -1;
   messages.forEach((m, i) => {
@@ -43,7 +45,8 @@ export function MessageList({
               {message.purchase_check && (
                 <PurchaseCheckCard check={message.purchase_check} />
               )}
-              {i === lastAssistant &&
+              {onSuggestion &&
+                i === lastAssistant &&
                 !thinking &&
                 message.suggestions &&
                 message.suggestions.length > 0 && (

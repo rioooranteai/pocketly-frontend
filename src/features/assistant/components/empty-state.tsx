@@ -29,7 +29,7 @@ export function EmptyState({ onStart }: { onStart: (text: string) => void }) {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col items-center py-8 text-center">
-      <AssistantAvatar className="h-12 w-12 [&_svg]:h-5 [&_svg]:w-5" />
+      <AssistantAvatar className="h-12 w-12" />
       <h2 className="mt-4 text-2xl font-semibold tracking-tight text-balance">
         {firstName ? t("greeting", { name: firstName }) : t("greetingPlain")}
       </h2>
@@ -37,7 +37,7 @@ export function EmptyState({ onStart }: { onStart: (text: string) => void }) {
         {t("intro")}
       </p>
       {/* Tiles: icon on top, the question at the bottom — tap to ask. */}
-      <div className="mt-7 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="mt-7 grid w-full grid-cols-2 gap-2.5 @2xl/main:grid-cols-4">
         {STARTERS.map(({ key, icon: Icon }) => (
           <button
             key={key}

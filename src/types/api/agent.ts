@@ -26,6 +26,8 @@ export type AgentTrigger =
       kind: "conversation";
       /** RFC 3339 */
       occurred_at: string;
+      /** The Asisten conversation that led to it, when it was kept. */
+      conversation_id?: string;
     };
 
 /** One thing the agent changed, as facts; the catalog words it. */
@@ -68,7 +70,7 @@ export interface AgentReport {
 
 /**
  * `GET /agent/reports` — this cycle's reports, newest first. Unread ones
- * open as a modal; all of them stay readable in Asisten. The agent only
+ * open as a modal; all of them stay readable on Laporan. The agent only
  * reports a meaningful change (status, a wishlist verdict, a savings
  * deposit); smaller ones are applied without a report.
  */

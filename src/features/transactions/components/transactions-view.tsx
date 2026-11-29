@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Camera, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl";
 
-import { DocumentTitle } from "@/components/shared/i18n/document-title";
-import { TopBar } from "@/components/shared/layout/top-bar";
 import { Button } from "@/components/ui/button";
 import {
   AddTransactionModal,
@@ -14,9 +12,10 @@ import {
 } from "@/features/transactions/components/add-transaction-modal";
 import { TransactionDetailSheet } from "@/features/transactions/components/transaction-detail-sheet";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
+import { TransactionsDailyChart } from "@/features/transactions/components/transactions-daily-chart";
 import { TransactionsToolbar } from "@/features/transactions/components/transactions-toolbar";
 import { TransactionsSummaryLine } from "@/features/transactions/components/transactions-summary-line";
-import { useTransactionListParams } from "@/features/transactions/hooks/use-transaction-list-params";
+import type { useTransactionListParams } from "@/features/transactions/hooks/use-transaction-list-params";
 import { useTransactions } from "@/features/transactions/hooks/use-transactions";
 import {
   filterTransactions,
@@ -26,25 +25,22 @@ import {
 } from "@/features/transactions/list-utils";
 import { paginate } from "@/lib/pagination";
 
+/** Month, search, category and page of the list, and their setters. */
+export type TransactionListState = ReturnType<typeof useTransactionListParams>;
+
 /**
- * Dompet's "Pengeluaran" tab: every purchase logged. `tabs` is Dompet's
- * tab row, set between the search bar and the list.
+ * Dompet's "Pengeluaran" tab: every purchase logged. It fills Dompet's
+ * main card under the tabs; the page around it (top bar, card, tabs) is
+ * Dompet's, so the tabs stay put while the panel changes. `list` comes
+ * from the page too, because the top bar's search is part of it.
  */
-export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
+export function TransactionsView({ list }: { list: TransactionListState }) {
   const t = useTranslations("transactions");
   const locale = useLocale();
   const { data, isLoading, isError, refetch } = useTransactions();
 
-  const {
-    month,
-    search,
-    category,
-    page,
-    setMonth,
-    setSearch,
-    setCategory,
-    setPage,
-  } = useTransactionListParams();
+  const { month, search, category, page, setMonth, setCategory, setPage } =
+    list;
   const listTopRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // `?add=scan|manual` opens the add flow straight away — Beranda's
@@ -84,63 +80,53 @@ export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
   }
 
   return (
-    // min-h-full + flex-1 card: the card always reaches the bottom of the
-    // main area, level with the sidebar — even when the list is empty.
-    // No bottom padding on lg, so scrolling ends flush with the sidebar too.
-    <div className="flex min-h-full min-w-0 flex-col gap-5 pb-24 lg:pb-0">
-      <DocumentTitle page="transactions" />
-      <TopBar
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder={t("searchPlaceholder")}
-      />
-      {tabs}
-
-      {/* Header, filters and list share one card.
-          scroll-mt: paging lands just above the card, not flush against the edge. */}
+    <>
+      {/* scroll-mt: paging lands just above the header, not flush against the edge. */}
       <div
         ref={listTopRef}
-        {...(tabs && {
-          role: "tabpanel",
-          id: "wallet-panel",
-          "aria-labelledby": "wallet-tab-expenses",
-        })}
-        className="flex flex-1 scroll-mt-4 flex-col overflow-hidden rounded-[20px] bg-card"
+        className="flex flex-1 scroll-mt-4 animate-content-in flex-col motion-reduce:animate-none"
       >
-        <div className="flex items-center justify-between gap-4 px-4 pt-5 md:px-6">
-          <div className="min-w-0">
-            <h1 className="text-[26px] font-medium tracking-tight text-foreground lg:text-[32px]">
-              {t("title")}
-            </h1>
-            <TransactionsSummaryLine
-              transactions={data}
-              month={month}
-              isLoading={isLoading}
-              isError={isError}
-            />
-          </div>
-          <div className="hidden shrink-0 gap-2 lg:flex">
-            <Button
-              size="lg"
-              className="gap-2 rounded-full px-5"
-              onClick={() => setAddStart("scan")}
-            >
-              <Camera size={16} />
-              {t("scanReceipt")}
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="gap-2 rounded-full px-5"
-              onClick={() => setAddStart("manual")}
-            >
-              <Plus size={16} />
-              {t("addManual")}
-            </Button>
+        {/* The month on a coral card, built like Pemasukan's: the figures
+            and the adding buttons on top, the month day by day on a white
+            panel. */}
+        <div className="px-4 pt-5 @2xl/main:px-6">
+          <div className="rounded-3xl bg-primary p-2 text-white">
+            <div className="flex items-start justify-between gap-4 px-3 pt-3 pb-4 @2xl/main:px-4">
+              <div className="min-w-0">
+                <TransactionsSummaryLine
+                  transactions={data}
+                  month={month}
+                  isLoading={isLoading}
+                  isError={isError}
+                />
+              </div>
+              <div className="hidden shrink-0 gap-2 lg:flex">
+                <Button
+                  size="lg"
+                  className="gap-2 rounded-full bg-white px-5 text-foreground hover:bg-white/90"
+                  onClick={() => setAddStart("scan")}
+                >
+                  <Camera size={16} />
+                  {t("scanReceipt")}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="gap-2 rounded-full border-transparent bg-btn-dark px-5 text-white hover:bg-btn-dark/90 hover:text-white"
+                  onClick={() => setAddStart("manual")}
+                >
+                  <Plus size={16} />
+                  {t("addManual")}
+                </Button>
+              </div>
+            </div>
+            {data && (
+              <TransactionsDailyChart transactions={data} month={month} />
+            )}
           </div>
         </div>
 
-        <div className="px-4 pb-4 pt-5 md:px-6">
+        <div className="px-4 pt-5 pb-4 @2xl/main:px-6">
           <TransactionsToolbar
             month={month}
             onMonthChange={setMonth}
@@ -149,7 +135,7 @@ export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
           />
         </div>
         {/* Inset frame, a lighter tint of the page background, holding the list. */}
-        <div className="flex flex-1 flex-col px-3 pb-3 md:px-4 md:pb-4">
+        <div className="flex flex-1 flex-col px-1.5 pb-1.5 @md/main:px-3 @md/main:pb-3 @2xl/main:px-4 @2xl/main:pb-4">
           <div className="flex flex-1 flex-col overflow-hidden rounded-2xl bg-background/60">
             <TransactionList
               groups={groups}
@@ -189,6 +175,6 @@ export function TransactionsView({ tabs }: { tabs?: ReactNode }) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }

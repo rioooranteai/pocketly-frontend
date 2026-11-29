@@ -18,7 +18,7 @@ export function TopCategoriesCard({
   const t = useTranslations("home.categories");
 
   return (
-    <section className="min-w-0 rounded-[20px] bg-card px-5 pt-4 pb-5">
+    <section className="@container min-w-0 rounded-[20px] bg-card px-5 pt-4 pb-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold">{t("title")}</h2>
         <Link
@@ -32,7 +32,7 @@ export function TopCategoriesCard({
       {categories.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-3 @md:grid-cols-2 @xl:grid-cols-3">
           {categories.map((category) => (
             <CategoryTile key={category.category} spend={category} />
           ))}

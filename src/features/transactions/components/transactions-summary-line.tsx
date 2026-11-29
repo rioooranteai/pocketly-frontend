@@ -19,13 +19,10 @@ interface TransactionsSummaryLineProps {
   isError: boolean;
 }
 
-/** Markup the summary messages use: the month name and the figures. */
+/** Markup the summary messages use: the month name. */
 const RICH_TAGS = {
   cap: (chunks: React.ReactNode) => (
     <span className="capitalize">{chunks}</span>
-  ),
-  strong: (chunks: React.ReactNode) => (
-    <span className="font-semibold tabular-nums text-foreground">{chunks}</span>
   ),
 };
 
@@ -42,8 +39,10 @@ function monthTotal(transactions: TransactionResponse[], month: Date) {
 }
 
 /**
- * Subtitle under the greeting: how many transactions and how much was
- * spent in the selected month, plus the change vs the month before.
+ * On Pengeluaran's coral card, laid out like Pemasukan's: how many
+ * transactions as the title, what the month cost as the figure, its change
+ * vs the month before beside it. White on coral passes for large type
+ * only, so every line here is large, and the change sits on a white pill.
  * Ignores search/category so it always describes the whole month.
  */
 export function TransactionsSummaryLine({
@@ -57,17 +56,15 @@ export function TransactionsSummaryLine({
 
   if (isLoading) {
     return (
-      <div
-        aria-hidden="true"
-        className="mt-2 h-4 w-72 max-w-full animate-pulse rounded-full bg-muted"
-      />
+      <div aria-hidden="true" className="flex flex-col gap-2.5">
+        <span className="h-6 w-44 max-w-full animate-pulse rounded-full bg-white/25" />
+        <span className="h-11 w-64 max-w-full animate-pulse rounded-full bg-white/25" />
+      </div>
     );
   }
 
   if (isError || !transactions) {
-    return (
-      <p className="mt-1 text-sm text-muted-foreground">{t("unavailable")}</p>
-    );
+    return <p className="text-xl font-semibold">{t("unavailable")}</p>;
   }
 
   const label = formatMonthLabel(month, locale);
@@ -78,7 +75,7 @@ export function TransactionsSummaryLine({
 
   if (current.count === 0) {
     return (
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="text-xl font-semibold text-pretty">
         {t.rich("empty", { month: label, ...RICH_TAGS })}
       </p>
     );
@@ -91,27 +88,35 @@ export function TransactionsSummaryLine({
   const isUp = change !== null && change > 0;
 
   return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <p>
+    <div>
+      <p className="text-xl font-semibold tabular-nums">
         {t.rich(isThisMonth ? "thisMonth" : "otherMonth", {
           month: label,
           count: current.count,
-          total: formatCurrency(current.total, locale),
           ...RICH_TAGS,
         })}
       </p>
-
-      {change !== null && change !== 0 && (
-        <span
-          className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
-            isUp ? "bg-expense/10 text-expense" : "bg-income/10 text-income"
-          )}
-        >
-          {isUp ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-          {t("change", { sign: isUp ? "+" : "−", percent: Math.abs(change) })}
-        </span>
-      )}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p className="text-[36px] leading-tight font-semibold tracking-tight tabular-nums @2xl/main:text-[42px]">
+          {formatCurrency(current.total, locale)}
+        </p>
+        {change !== null && change !== 0 && (
+          <span
+            className={cn(
+              // A white pill, so the small text reads in its status
+              // colour's strong step (more spent is the bad way).
+              "inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold tabular-nums",
+              isUp ? "text-status-stop-strong" : "text-status-safe-strong"
+            )}
+          >
+            {isUp ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+            {t("change", {
+              sign: isUp ? "+" : "−",
+              percent: Math.abs(change),
+            })}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

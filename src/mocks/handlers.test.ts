@@ -293,3 +293,89 @@ describe("money checks", () => {
     expect(after.balance.expected).toBe(actual);
   });
 });
+
+describe("mock modules", () => {
+  it("leaves an unplugged module's endpoints to the backend", async () => {
+    const { pluggedHandlers } = await import("@/mocks/handlers");
+    const paths = (unplugged: Parameters<typeof pluggedHandlers>[0]) =>
+      pluggedHandlers(unplugged).map((h) => h.info.header);
+
+    const all = paths([]);
+    const withoutAuth = paths(["auth"]);
+    expect(all.some((p) => p.endsWith("/login"))).toBe(true);
+    expect(withoutAuth.some((p) => p.endsWith("/login"))).toBe(false);
+    // Only auth's endpoints left; everything else still dummy.
+    expect(withoutAuth.some((p) => p.endsWith("/transactions"))).toBe(true);
+    expect(all.length - withoutAuth.length).toBe(2);
+  });
+
+  it("puts every module back to its seed", async () => {
+    const { resetMocks } = await import("@/mocks/handlers");
+    mockDb.remove(mockDb.list()[0].id);
+    const before = mockDb.list().length;
+    resetMocks();
+    expect(mockDb.list().length).toBe(before + 1);
+  });
+});
+
+describe("assistant conversations", () => {
+  beforeEach(async () => {
+    const { resetConversationsMock } =
+      await import("@/mocks/assistant/conversations");
+    const { resetAgentMock } = await import("@/mocks/agent");
+    resetConversationsMock();
+    resetAgentMock();
+  });
+
+  it("keeps every exchange, and links a re-plan to its conversation", async () => {
+    const { assistantApi } = await import("@/features/assistant/api");
+    const { agentApi } = await import("@/features/agent/api");
+
+    const first = await assistantApi.chat({
+      messages: [{ role: "user", text: "Tagihan bulan ini apa saja?" }],
+    });
+    expect(first.conversation_id).toBeTruthy();
+
+    // Same conversation: the re-plan report points back to it.
+    await assistantApi.chat({
+      conversation_id: first.conversation_id,
+      messages: [
+        { role: "user", text: "Tagihan bulan ini apa saja?" },
+        { role: "assistant", text: first.text },
+        { role: "user", text: "Sepatunya untuk turnamen minggu depan" },
+      ],
+    });
+
+    const { conversations } = await assistantApi.conversations();
+    expect(conversations[0]).toMatchObject({
+      id: first.conversation_id,
+      title: "Tagihan bulan ini apa saja?",
+      message_count: 4,
+    });
+    const { reports } = await agentApi.list();
+    const replan = reports.find(
+      (r) =>
+        r.trigger.kind === "conversation" &&
+        r.trigger.conversation_id === first.conversation_id
+    );
+    expect(replan).toBeDefined();
+    expect(conversations[0].report_ids).toEqual([replan!.id]);
+
+    const full = await assistantApi.conversation(first.conversation_id);
+    expect(full.messages.map((m) => m.role)).toEqual([
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+    ]);
+  });
+
+  it("starts with past conversations, and 404s an unknown one", async () => {
+    const { assistantApi } = await import("@/features/assistant/api");
+    const { conversations } = await assistantApi.conversations();
+    expect(conversations.length).toBeGreaterThanOrEqual(2);
+    await expect(assistantApi.conversation("nope")).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});

@@ -92,6 +92,9 @@ describe("WalletView", () => {
       screen.getByPlaceholderText("Cari deskripsi atau item…"),
       "kopi{Enter}"
     );
-    expect(push).toHaveBeenCalledWith("/transactions?q=kopi");
+    // Written straight to the list's URL, which has no `tab`: Pengeluaran.
+    expect(window.location.pathname + window.location.search).toBe(
+      "/transactions?q=kopi"
+    );
   });
 });

@@ -40,6 +40,14 @@ const HISTORY_SCHEDULED = [
   2_200_000, 2_500_000, 2_500_000, 3_500_000,
 ];
 
+/**
+ * What went out in each of those cycles, as a share of what came in:
+ * mostly a little under, twice over (the 3rd and 6th).
+ */
+const HISTORY_SPENT_SHARE = [
+  0.94, 0.9, 1.06, 0.88, 0.92, 1.03, 0.86, 0.91, 0.89, 0.93, 0.9,
+];
+
 /** An entry with a form's values laid over it. */
 export function applyIncome(
   entry: PlanIncomeEntry,
@@ -151,8 +159,11 @@ export function buildIncome(
         total,
         scheduled,
         extra: total - scheduled,
+        spent: Math.round((total * HISTORY_SPENT_SHARE[i]) / 1000) * 1000,
       };
     }),
+    // Filled in from Dompet by the caller, which has the transactions.
+    spent: 0,
     entries: current,
   };
 }

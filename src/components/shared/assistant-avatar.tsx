@@ -1,8 +1,11 @@
-import { Sparkles } from "lucide-react";
-
+import { PocketlyMark } from "@/components/shared/brand/pocketly-mark";
 import { cn } from "@/lib/utils";
 
-/** Pocketly's mark wherever it speaks: chat messages, agent reports. */
+/**
+ * Pocketly's face wherever it speaks: chat messages, agent reports. The
+ * brand mark itself, so the one talking is plainly the app. The mark
+ * scales with the circle; resize it with `className` alone.
+ */
 export function AssistantAvatar({ className }: { className?: string }) {
   return (
     <span
@@ -12,7 +15,7 @@ export function AssistantAvatar({ className }: { className?: string }) {
         className
       )}
     >
-      <Sparkles size={15} />
+      <PocketlyMark className="size-2/3" />
     </span>
   );
 }

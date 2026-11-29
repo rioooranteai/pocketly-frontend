@@ -18,13 +18,13 @@ export async function logIn(page: Page, { keepReport = false } = {}) {
   await acknowledgeReport(page);
 }
 
-/** "Oke, paham" on the open agent report; waits until the server has it. */
+/** "Mengerti" on the open agent report; waits until the server has it. */
 export async function acknowledgeReport(page: Page) {
   // Wait for the server to hear it, or the next page load shows it again.
   const markedRead = page.waitForResponse((r) =>
     r.url().endsWith("/agent/reports/read")
   );
-  await page.getByRole("button", { name: "Oke, paham" }).click();
+  await page.getByRole("button", { name: "Mengerti" }).click();
   await markedRead;
   await expect(page.getByRole("dialog")).toBeHidden();
 }

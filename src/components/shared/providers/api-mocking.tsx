@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "use-intl";
 
-import { env, isApiMocking } from "@/lib/env";
+import { isApiMocking, MOCK_MODULES, unpluggedMocks } from "@/lib/env";
 
 // Never in production builds, whatever the env var says.
 const MOCKING_ENABLED = process.env.NODE_ENV === "development" && isApiMocking;
-
-/** "data" mode: real sign-in, dummy everything else. */
-const REAL_AUTH = env.NEXT_PUBLIC_API_MOCKING === "data";
 
 declare global {
   var __pocketlyMockingStart: Promise<unknown> | undefined;
@@ -26,8 +24,8 @@ function startMocking() {
     // the build entirely.
     process.env.NODE_ENV === "development"
       ? import("@/mocks/browser").then(({ createWorker }) =>
-          createWorker({ includeAuth: !REAL_AUTH }).start({
-            // Anything without a dummy handler — sign-in in "data" mode —
+          createWorker(unpluggedMocks).start({
+            // Anything without a dummy handler — an unplugged module —
             // goes on to the real backend.
             onUnhandledRequest: "bypass",
           })
@@ -38,8 +36,9 @@ function startMocking() {
 
 /**
  * When mock mode is on, starts the MSW service worker before rendering
- * the app so the very first request already hits the dummy data. The
- * mocks are dynamically imported, so they never load otherwise.
+ * the app so the very first request already hits the dummy data, and
+ * marks the screen so dummy data is never mistaken for real. The mocks
+ * are dynamically imported, so they never load otherwise.
  */
 export function ApiMocking({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(!MOCKING_ENABLED);
@@ -57,5 +56,29 @@ export function ApiMocking({ children }: { children: React.ReactNode }) {
 
   if (!ready) return null;
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      {MOCKING_ENABLED && <MockBadge />}
+    </>
+  );
+}
+
+/** Bottom-left pill: dummy data is on, and which modules are real. */
+function MockBadge() {
+  const t = useTranslations("dev");
+  const dummy = MOCK_MODULES.length - unpluggedMocks.length;
+
+  return (
+    <p
+      title={
+        unpluggedMocks.length > 0
+          ? t("mockBackend", { modules: unpluggedMocks.join(", ") })
+          : undefined
+      }
+      className="fixed bottom-3 left-3 z-[60] rounded-full bg-btn-dark/85 px-3 py-1 text-xs font-medium text-white normal-case backdrop-blur-sm max-lg:bottom-24"
+    >
+      {t("mockBadge", { dummy, total: MOCK_MODULES.length })}
+    </p>
+  );
 }

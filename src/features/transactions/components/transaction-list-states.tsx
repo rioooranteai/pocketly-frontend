@@ -8,11 +8,11 @@ export function ListSkeleton() {
 
   return (
     <div aria-busy="true" aria-label={t("loading")} className="py-3">
-      <div className="mx-4 mb-2.5 mt-2 h-2.5 w-32 animate-pulse rounded-md bg-card md:mx-6" />
+      <div className="mx-4 mb-2.5 mt-2 h-2.5 w-32 animate-pulse rounded-md bg-card @2xl/main:mx-6" />
       {["w-[62%]", "w-[48%]", "w-[70%]", "w-[55%]", "w-[44%]"].map((width) => (
         <div
           key={width}
-          className="flex items-center gap-3.5 px-4 py-2.5 md:px-6"
+          className="flex items-center gap-3.5 px-3 py-2.5 @2xl/main:px-6"
         >
           <div className="h-10 w-10 animate-pulse rounded-xl bg-card" />
           <div className="flex flex-1 flex-col gap-1.5">

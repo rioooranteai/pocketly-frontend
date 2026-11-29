@@ -29,13 +29,17 @@ export function AllocationTab({ plan }: { plan: PlanResponse }) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
+    // Bands of Rencana's one card, a hairline between each.
+    <div className="flex flex-col divide-y divide-border">
       {plan.rebalance && (
-        <RebalanceCard
-          id={ALLOCATION_SECTIONS.rebalance}
-          rebalance={plan.rebalance}
-          dailyLimit={plan.allocation.daily_limit}
-        />
+        // The agent's note keeps its own tinted box inside the band.
+        <div className="p-5 @2xl/main:px-6">
+          <RebalanceCard
+            id={ALLOCATION_SECTIONS.rebalance}
+            rebalance={plan.rebalance}
+            dailyLimit={plan.allocation.daily_limit}
+          />
+        </div>
       )}
       <MoneyMap
         allocation={plan.allocation}

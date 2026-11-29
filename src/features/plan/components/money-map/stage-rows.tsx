@@ -34,7 +34,7 @@ export function StageRows({
   const last = stages.length - 1;
 
   return (
-    <ol className="mt-4 flex flex-col gap-2 lg:hidden">
+    <ol className="mt-4 flex flex-col gap-2 @4xl/main:hidden">
       {stages.map((stage, i) => (
         <li key={stage.key}>
           <button

@@ -25,20 +25,23 @@ export function useTriggerLine() {
         });
 }
 
-/**
- * A report's content, the same in the modal and in Asisten's history:
- * the agent's reason in its own voice, then every change it made.
- */
-export function ReportBody({ report }: { report: AgentReport }) {
+/** The agent's reason, in its own voice. */
+export function ReportReason({ report }: { report: AgentReport }) {
+  return (
+    <div className="flex gap-3 rounded-2xl bg-primary/5 p-4">
+      <AssistantAvatar />
+      <p className="text-sm leading-relaxed text-pretty">{report.reason}</p>
+    </div>
+  );
+}
+
+/** Every change the agent made, under its heading. */
+export function ReportChanges({ report }: { report: AgentReport }) {
   const t = useTranslations("agent.report");
 
   return (
     <>
-      <div className="flex gap-3 rounded-2xl bg-primary/5 p-4">
-        <AssistantAvatar />
-        <p className="text-sm leading-relaxed text-pretty">{report.reason}</p>
-      </div>
-      <h3 className="mt-5 text-[13px] font-semibold">{t("changes")}</h3>
+      <h3 className="text-[13px] font-semibold">{t("changes")}</h3>
       <ul className="mt-2 divide-y divide-foreground/8 rounded-2xl bg-background/70">
         {report.changes.map((change, i) => (
           <ReportChange key={`${change.kind}-${i}`} change={change} />

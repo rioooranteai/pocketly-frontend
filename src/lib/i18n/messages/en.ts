@@ -10,7 +10,7 @@ export const en: Messages = {
   },
   agent: {
     report: {
-      eyebrow: "Pocketly report",
+      eyebrow: "A report from Pocketly",
       title: "I've adjusted your plan",
       trigger: {
         expense: "After you logged {name} {amount} at {time}.",
@@ -19,16 +19,30 @@ export const en: Messages = {
         payday: "Payday: {name} {amount} came in at {time}.",
         conversation: "After you talked it through in Assistant at {time}.",
       },
-      changes: "What changed",
-      discuss: "Talk it through with Pocketly",
+      changes: "What I changed",
+      pager: {
+        label: "Report contents",
+        roledescription: "carousel",
+        slide: "page",
+        position: "{current, number} of {total, number}: {label}",
+        reason: "The reason",
+        changes: "What I changed",
+        next: "See {count, plural, one {# change} other {# changes}}",
+        back: "Back to the reason",
+      },
+      discuss: "Talk it over in Assistant",
       ok: "Got it",
     },
     history: {
-      title: "Pocketly reports",
-      hint: "Everything I changed this cycle, and why.",
-      meta: "{date} · {count, plural, one {# change} other {# changes}}",
+      title: "Reports",
+      hint: "Everything I changed in your plan this cycle, and why. Newest first.",
+      meta: "{time} · {count, plural, one {# change} other {# changes}}",
+      viewConversation: "See the conversation",
+      unread: "New",
       empty: "No changes this cycle yet.",
+      emptyHint: "Each time I change your plan, the report shows up here.",
       failed: "Couldn't load the reports.",
+      loading: "Loading reports…",
     },
     change: {
       status: "Money status",
@@ -40,6 +54,25 @@ export const en: Messages = {
     },
   },
   assistant: {
+    history: {
+      open: "History",
+      title: "Conversation history",
+      hint: "Past conversations. Their numbers follow the plan at the time.",
+      meta: "{time} · {count, plural, one {# message} other {# messages}}",
+      current: "Open now",
+      reports:
+        "Changed the plan · {count, plural, one {# report} other {# reports}}",
+      empty: "No conversations yet.",
+      emptyHint: "Your questions to Assistant are kept here.",
+      failed: "Couldn't load the history.",
+      loading: "Loading history…",
+      back: "All conversations",
+      notFound: "This conversation couldn't be found.",
+      asOf: "The numbers here follow your plan on {date}. It may have changed since.",
+      ledTo: "This conversation changed your plan.",
+      viewReport: "See the report",
+      askAgain: "Ask again with today's numbers",
+    },
     title: "Pocketly assistant",
     subtitle:
       "Runs your plan and reports every change. Tell me what you need and I'll adjust.",
@@ -52,6 +85,7 @@ export const en: Messages = {
     failed: "The assistant couldn't answer. Try sending again.",
     buyPrefill: "I want to buy ",
     reportPrefill: "About the plan change just now, ",
+    reportAboutPrefill: "About the report “{about}”, ",
     empty: {
       greeting: "Hi {name}, what shall we check today?",
       greetingPlain: "Hi, what shall we check today?",
@@ -97,6 +131,10 @@ export const en: Messages = {
     today: "Today",
     yesterday: "Yesterday",
   },
+  dev: {
+    mockBadge: "Dummy data · {dummy, number}/{total, number} modules",
+    mockBackend: "From the backend: {modules}",
+  },
   common: {
     tryAgain: "Try again",
     back: "Back",
@@ -124,6 +162,7 @@ export const en: Messages = {
     plan: "Plan",
     transactions: "Wallet",
     assistant: "Assistant",
+    reports: "Reports",
     notFound: "Page not found",
     error: "Something went wrong",
   },
@@ -207,10 +246,9 @@ export const en: Messages = {
   nav: {
     home: "Home",
     wallet: "Wallet",
-    buyAction: "Thinking of buying?",
-    buyHint: "Check before you spend",
     plan: "Plan",
     assistant: "Assistant",
+    reports: "Reports",
     accountMenu: "Account menu",
     mainNavigation: "Main navigation",
     logout: "Log out",
@@ -222,6 +260,7 @@ export const en: Messages = {
   topBar: {
     search: "Search",
     searchPlaceholder: "Search…",
+    searchUnavailable: "Search is in Wallet",
   },
   pagination: {
     label: "Pagination",
@@ -254,7 +293,6 @@ export const en: Messages = {
     uncategorized: "Uncategorized",
   },
   transactions: {
-    title: "Money out",
     searchPlaceholder: "Search descriptions or items…",
     scanReceipt: "Scan Receipt",
     addManual: "Add Manually",
@@ -264,10 +302,19 @@ export const en: Messages = {
       empty:
         "No transactions in <cap>{month}</cap> yet. Start logging your spending.",
       thisMonth:
-        "This month you’ve logged <strong>{count, plural, one {# transaction} other {# transactions}}</strong> worth <strong>{total}</strong>",
+        "{count, plural, one {# transaction} other {# transactions}} this month",
       otherMonth:
-        "In <cap>{month}</cap> you logged <strong>{count, plural, one {# transaction} other {# transactions}}</strong> worth <strong>{total}</strong>",
+        "{count, plural, one {# transaction} other {# transactions}} in <cap>{month}</cap>",
       change: "{sign}{percent, number}% vs last month",
+    },
+    daily: {
+      title: "Spending per day",
+      average: "Average {amount} a day",
+      dayLabel:
+        "{date}: {amount}, {count, plural, one {# transaction} other {# transactions}}",
+      dayValue:
+        "{amount}, {count, plural, one {# transaction} other {# transactions}}",
+      dayEmpty: "Nothing spent",
     },
     toolbar: {
       previousMonth: "Previous month",
@@ -397,7 +444,6 @@ export const en: Messages = {
   home: {
     loadFailed: "Couldn't load your home screen.",
     loading: "Loading your home screen",
-    searchPlaceholder: "Search transactions or items…",
     greeting: {
       morning: "Good morning, {name}",
       afternoon: "Good afternoon, {name}",
@@ -520,7 +566,6 @@ export const en: Messages = {
     title: "Plan",
     loading: "Loading plan",
     loadFailed: "Couldn't load your plan.",
-    searchPlaceholder: "Search transactions or items…",
     cycle: "Cycle {start} – {end}",
     paydayLabel: "Next payday",
     soon: "Coming soon",
@@ -537,7 +582,6 @@ export const en: Messages = {
       stop: "Stop",
     },
     income: {
-      title: "Income this month",
       recurring: "Scheduled",
       oneOff: "Extra",
       recurringMeta: "{source}, day {day, number} of each month",
@@ -555,20 +599,33 @@ export const en: Messages = {
           "Nothing has come in this cycle yet. Income set up in Plan shows up here when it lands.",
       },
       stats: {
-        trend: "Income trend",
-        range: "Trend range",
+        received: "Came in",
+        scheduleUp: "{amount} more scheduled than last cycle",
+        scheduleDown: "{amount} less scheduled than last cycle",
+        scheduleFlat: "The same scheduled as last cycle",
+        next: "Coming in next",
+        nextMore:
+          "Coming in next, then {count, plural, one {# more} other {# more}}",
+        nextWhen:
+          "{date}, {days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+        allIn: "All of this cycle's income has come in.",
+        pending: "Still expected",
+        cashflow: "In vs out",
+        cashflowLabel: "Money in and out per cycle",
+        range: "Cycle range",
         rangeOption: "{count, number} cycles",
-        changeUp: "+{amount} ({percent, number}%) on the last cycle",
-        changeDown: "−{amount} ({percent, number}%) on the last cycle",
-        changeFlat: "Same as the last cycle",
-        averageValue: "Average {amount}",
-        split: "Scheduled vs extra",
-        total: "Total income",
-        up: "{percent, number}% up on the last cycle",
-        down: "{percent, number}% down on the last cycle",
-        flat: "Same as the last cycle",
-        noPrevious: "Your first cycle",
-        percent: "{percent, number}%",
+        rangeUnit: "cycles",
+        in: "In",
+        out: "Out",
+        lastSaved: "Last cycle you kept {amount}",
+        lastShort: "Last cycle you were {amount} short",
+        lastEven: "Last cycle broke even",
+        averageNet:
+          "On average {sign, select, minus {short} other {kept}} {amount} a cycle",
+        current: "so far",
+        net: "{sign, select, minus {Short} other {Kept}} {amount}",
+        cycleLabel:
+          "{month}: in {in}, out {out}, {sign, select, minus {short} other {kept}} {net}",
       },
       sources: {
         salary: "Salary",

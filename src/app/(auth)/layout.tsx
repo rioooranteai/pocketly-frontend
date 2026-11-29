@@ -1,4 +1,4 @@
-import { Wallet } from "lucide-react";
+import { PocketlyMark } from "@/components/shared/brand/pocketly-mark";
 import { LanguageSwitcher } from "@/components/shared/i18n/language-switcher";
 import { AuthVisualPanel } from "@/features/auth/components/auth-visual-panel";
 import { APP_NAME } from "@/lib/constants";
@@ -15,7 +15,7 @@ export default function AuthLayout({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Wallet size={22} />
+              <PocketlyMark size={29} />
             </div>
             <span className="text-2xl font-bold text-foreground">
               {APP_NAME}

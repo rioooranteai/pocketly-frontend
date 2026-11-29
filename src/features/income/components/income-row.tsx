@@ -28,7 +28,7 @@ export function IncomeRow({
       <button
         type="button"
         onClick={() => onSelect(entry)}
-        className="flex w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-card/70 focus-visible:bg-card/70 focus-visible:outline-none md:px-6"
+        className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-card/70 focus-visible:bg-card/70 focus-visible:outline-none @2xl/main:gap-3.5 @2xl/main:px-6"
       >
         <span
           aria-hidden="true"
@@ -41,8 +41,14 @@ export function IncomeRow({
         >
           <Icon size={18} />
         </span>
+        {/* The amount sits on the name's line (see TransactionRow). */}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{entry.name}</p>
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 truncate text-sm font-medium">{entry.name}</p>
+            <span className="shrink-0 text-[15px] font-semibold text-status-safe-strong tabular-nums">
+              +{formatCurrency(entry.amount, locale)}
+            </span>
+          </div>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
             {meta === "schedule" && entry.day_of_month !== null
               ? t("recurringMeta", {
@@ -52,13 +58,10 @@ export function IncomeRow({
               : t("oneOffMeta", { source: t(`sources.${entry.source}`), date })}
           </p>
         </div>
-        <span className="shrink-0 text-[15px] font-semibold text-status-safe-strong tabular-nums">
-          +{formatCurrency(entry.amount, locale)}
-        </span>
         <ChevronRight
           size={16}
           aria-hidden="true"
-          className="shrink-0 text-muted-foreground"
+          className="hidden shrink-0 text-muted-foreground @md/main:block"
         />
       </button>
     </li>

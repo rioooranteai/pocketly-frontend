@@ -48,11 +48,13 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
   return (
     <li
       className={cn(
-        // Phones: icon, name, then amount and button stacked on the right.
-        // Wide screens: one aligned row — name, due date, amount, button —
-        // so every bill lines up like a table.
-        "grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-3 py-3",
-        "lg:grid-cols-[2.5rem_minmax(0,1fr)_11rem_8rem_7.5rem]",
+        // By the width of the bill list (`@container/bills`), not the
+        // window. Narrow: icon and name, the amount and button on a line
+        // below. Medium: amount and button stacked on the right. Wide: one
+        // aligned row — name, due date, amount, button — like a table.
+        "grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 rounded-xl px-3 py-3",
+        "@md/bills:grid-cols-[2.5rem_minmax(0,1fr)_auto]",
+        "@3xl/bills:grid-cols-[2.5rem_minmax(0,1fr)_11rem_8rem_7.5rem]",
         late && "bg-status-stop-tint/60"
       )}
     >
@@ -67,7 +69,9 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
         >
           {bill.name}
         </p>
-        <p className={cn("truncate text-xs lg:hidden", whenClass)}>{when}</p>
+        <p className={cn("truncate text-xs @3xl/bills:hidden", whenClass)}>
+          {when}
+        </p>
         {debt && (
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground tabular-nums">
             <span>
@@ -82,13 +86,18 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
         )}
       </div>
 
-      <p className={cn("hidden truncate text-[13px] lg:block", whenClass)}>
+      <p
+        className={cn(
+          "hidden truncate text-[13px] @3xl/bills:block",
+          whenClass
+        )}
+      >
         {when}
       </p>
 
-      <div className="flex flex-col items-end gap-1.5 lg:contents">
+      <div className="col-span-2 mt-2.5 flex items-center justify-between gap-3 @md/bills:col-span-1 @md/bills:mt-0 @md/bills:flex-col @md/bills:items-end @md/bills:gap-1.5 @3xl/bills:contents">
         <BillAmount bill={bill} />
-        <div className="flex lg:justify-end">
+        <div className="flex @3xl/bills:justify-end">
           {paid ? (
             <span className="text-xs font-semibold text-status-safe-strong">
               {t("paid")}
@@ -97,7 +106,7 @@ export function BillRow({ bill, debt }: { bill: Bill; debt?: Debt }) {
             <Link
               href={`${ROUTES.TRANSACTIONS.LIST}?add=manual&bill=${encodeURIComponent(bill.id)}`}
               aria-label={t("payLabel", { name: bill.name })}
-              className="inline-flex h-11 items-center rounded-full border border-border px-4 text-xs font-semibold transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9"
+              className="inline-flex h-11 items-center rounded-full border border-border px-4 text-xs font-semibold whitespace-nowrap transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:h-9"
             >
               {t("pay")}
             </Link>

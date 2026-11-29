@@ -18,12 +18,13 @@ export function IncomeTab({ plan }: { plan: PlanResponse }) {
     .sort((a, b) => b.received_on.localeCompare(a.received_on));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="rounded-[20px] bg-card p-5">
+    // Sits inside Dompet's main card: the overview, a hairline, the log.
+    <div className="flex flex-col divide-y divide-border">
+      <div className="p-5 @2xl/main:px-6">
         <IncomeOverview plan={plan} />
       </div>
-      <section className="rounded-[20px] bg-card p-5">
-        <div className="flex items-center justify-between gap-3">
+      <section className="p-5 @2xl/main:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[15px] font-semibold">{t("log.title")}</h2>
           <AddIncomeDialog
             kind="one_off"

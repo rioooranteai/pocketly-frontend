@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen, within } from "@testing-library/react";
 import { setupServer } from "msw/node";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -35,18 +34,37 @@ function render() {
 }
 
 describe("AgentReportHistory", () => {
-  it("keeps every report this cycle, read ones included, folded", async () => {
-    const user = userEvent.setup();
+  it("shows every report this cycle in full, grouped by day", async () => {
     render();
-    const items = await screen.findAllByRole("listitem");
-    expect(items.length).toBeGreaterThanOrEqual(3);
+    const reports = await screen.findAllByRole("article");
+    expect(reports.length).toBeGreaterThanOrEqual(3);
+    // Each one whole: what set it off, the reason, every change.
     expect(screen.getByText(/Listrik PLN/)).toBeInTheDocument();
-    expect(screen.queryByText("Yang berubah")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Yang kuubah")).toHaveLength(reports.length);
+    // Days head their reports (the mock spans more than one day).
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).length
+    ).toBeGreaterThanOrEqual(2);
+  });
 
-    const first = screen.getAllByRole("button", { expanded: false })[0];
-    await user.click(first);
-    expect(first).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("Yang berubah")).toBeInTheDocument();
+  it("marks the unread and takes any report to Asisten", async () => {
+    render();
+    const reports = await screen.findAllByRole("article");
+    const unread = agentReportsMock().filter((r) => !r.read).length;
+    expect(screen.queryAllByText("Baru")).toHaveLength(unread);
+    // Each link names its own report, so Asisten knows which one.
+    for (const report of reports) {
+      const href = within(report)
+        .getByRole("link", { name: "Bahas dengan Asisten" })
+        .getAttribute("href")!;
+      const url = new URL(href, "http://localhost");
+      expect(url.pathname).toBe("/chatbot");
+      expect(url.searchParams.get("intent")).toBe("report");
+      // The article is labelled by its trigger line, the one named.
+      expect(report).toHaveAccessibleName(
+        expect.stringContaining(url.searchParams.get("about")!)
+      );
+    }
   });
 });
 

@@ -72,7 +72,15 @@ export interface PlanIncome {
     /** `total` split into scheduled income and one-off extras. */
     scheduled: number;
     extra: number;
+    /**
+     * PROPOSED. Everything that went out in that cycle, from Dompet:
+     * day-to-day spending plus bills paid. Savings deposits are not in it
+     * (that money is still the user's).
+     */
+    spent: number;
   }[];
+  /** PROPOSED. The same as `history[].spent`, for this cycle so far. */
+  spent: number;
   entries: PlanIncomeEntry[];
 }
 

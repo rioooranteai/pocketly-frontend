@@ -70,8 +70,10 @@ export function ReportChange({ change }: { change: AgentChange }) {
       >
         <Icon size={16} />
       </span>
-      <p className="min-w-0 flex-1 text-sm font-medium">{label}</p>
-      <p className="flex shrink-0 items-center gap-1.5 text-sm">
+      {/* basis-32: in a narrow card the values drop to their own line
+          (right-aligned) rather than squeezing the label under them. */}
+      <p className="min-w-0 flex-1 basis-32 text-sm font-medium">{label}</p>
+      <p className="ml-auto flex shrink-0 items-center gap-1.5 text-sm">
         {value("from")}
         <ArrowRight
           size={14}

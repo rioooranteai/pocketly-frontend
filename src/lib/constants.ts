@@ -29,9 +29,17 @@ export const ROUTES = {
     LIST: "/transactions",
   },
   CHATBOT: "/chatbot",
+  REPORTS: "/reports",
   SETTINGS: "/settings",
   PLAN: "/plan",
 } as const;
+
+/** A report card's element id on Laporan: link to it as `/reports#…`. */
+export const reportAnchor = (reportId: string) => `report-card-${reportId}`;
+
+/** Asisten, opened on one past conversation from its history. */
+export const conversationHref = (conversationId: string) =>
+  `${ROUTES.CHATBOT}?conversation=${encodeURIComponent(conversationId)}`;
 
 /**
  * Storage Keys

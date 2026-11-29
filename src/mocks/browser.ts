@@ -1,27 +1,32 @@
 import { setupWorker } from "msw/browser";
 
-import { resetAgentMock } from "@/mocks/agent";
-import { resetMockDb } from "@/mocks/db";
-import { dataHandlers, handlers } from "@/mocks/handlers";
+import { MOCK_MODULES, type MockModuleName } from "@/lib/env";
+import { pluggedHandlers, resetMocks } from "@/mocks/handlers";
 
-/**
- * The MSW worker. `includeAuth: false` ("data" mode) leaves sign-in and
- * sign-up out, so with `onUnhandledRequest: "bypass"` they go to the
- * real backend while every other request gets dummy data.
- */
-export function createWorker({ includeAuth }: { includeAuth: boolean }) {
-  return setupWorker(...(includeAuth ? handlers : dataHandlers));
-}
-
-// Console helper while reviewing: `pocketlyMock.reset()` then reload.
+// Console helpers while reviewing:
+// - `pocketlyMock.reset()` then reload: every module back to its seed.
+// - `pocketlyMock.modules`: which modules are dummy, which go to the backend.
 declare global {
   interface Window {
-    pocketlyMock?: { reset: () => void };
+    pocketlyMock?: {
+      reset: () => void;
+      modules: { dummy: MockModuleName[]; backend: MockModuleName[] };
+    };
   }
 }
-window.pocketlyMock = {
-  reset: () => {
-    resetMockDb();
-    resetAgentMock();
-  },
-};
+
+/**
+ * The MSW worker with every module but the unplugged ones. Started with
+ * `onUnhandledRequest: "bypass"`, so an unplugged module's requests go
+ * on to the real backend.
+ */
+export function createWorker(unplugged: readonly MockModuleName[]) {
+  window.pocketlyMock = {
+    reset: resetMocks,
+    modules: {
+      dummy: MOCK_MODULES.filter((name) => !unplugged.includes(name)),
+      backend: [...unplugged],
+    },
+  };
+  return setupWorker(...pluggedHandlers(unplugged));
+}

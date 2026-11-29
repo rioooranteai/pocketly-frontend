@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
-import { Menu, Wallet } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useTranslations } from "use-intl";
 
 import {
@@ -10,6 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { PocketlyMark } from "@/components/shared/brand/pocketly-mark";
 import { Sidebar } from "@/components/shared/layout/sidebar/sidebar";
 import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ export function MobileNav({ className }: { className?: string }) {
     >
       <div className="flex items-center gap-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
-          <Wallet size={16} />
+          <PocketlyMark size={21} />
         </div>
         <span className="text-[17px] font-bold text-foreground">
           {APP_NAME}

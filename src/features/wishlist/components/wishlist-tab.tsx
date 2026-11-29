@@ -41,7 +41,7 @@ export function WishlistTab({ id, plan }: { id: string; plan: PlanResponse }) {
           action={<WishDialog plan={plan} />}
         />
       ) : (
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-4 grid gap-3 @xl/main:grid-cols-2 @4xl/main:grid-cols-3 @6xl/main:grid-cols-4">
           {items.map((item) => (
             <WishlistItemCard
               key={item.id}

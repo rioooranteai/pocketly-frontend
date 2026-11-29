@@ -11,10 +11,8 @@ import {
   DialogSplitContent,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  ReportBody,
-  useTriggerLine,
-} from "@/features/agent/components/report-body";
+import { useTriggerLine } from "@/features/agent/components/report-body";
+import { ReportPager } from "@/features/agent/components/report-pager";
 import {
   useAgentReports,
   useMarkAgentReportsRead,
@@ -32,8 +30,8 @@ const SLOT = "agent-report";
  * There is no undo — when the user's reality is different, they talk it
  * through with Asisten, which adjusts the plan again. Mounted once in the
  * app shell; unread reports show one after another, and it waits while
- * another modal holds the slot (see useAutoModal). Read ones stay in
- * Asisten's history.
+ * another modal holds the slot (see useAutoModal). Read ones stay on
+ * the Laporan page.
  */
 export function AgentReportDialog() {
   const t = useTranslations("agent.report");
@@ -63,32 +61,36 @@ export function AgentReportDialog() {
   return (
     <Dialog open onOpenChange={(open) => !open && read()}>
       <DialogSplitContent>
-        <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-          {t("eyebrow")}
-        </p>
-        <DialogTitle className="mt-2 text-2xl font-semibold tracking-tight text-balance">
-          {t("title")}
-        </DialogTitle>
-        <DialogDescription className="mt-1.5 mb-5 text-pretty">
-          {triggerLine(report.trigger)}
-        </DialogDescription>
+        {/* One block, centred in the modal's height: the buttons follow
+            the report instead of sinking to the modal's bottom edge. */}
+        <div className="my-auto py-2 sm:py-4">
+          <p className="text-sm font-medium text-primary-strong">
+            {t("eyebrow")}
+          </p>
+          <DialogTitle className="mt-1.5 text-2xl font-semibold tracking-tight text-balance">
+            {t("title")}
+          </DialogTitle>
+          <DialogDescription className="mt-2 mb-6 text-sm text-pretty text-muted-foreground">
+            {triggerLine(report.trigger)}
+          </DialogDescription>
 
-        <ReportBody report={report} />
+          <ReportPager key={report.id} report={report} />
 
-        <div className="mt-auto flex flex-wrap justify-end gap-2 pt-6">
-          <Button
-            variant="outline"
-            className="h-11 rounded-full px-5"
-            onClick={discuss}
-          >
-            {t("discuss")}
-          </Button>
-          <Button
-            className="h-11 rounded-full px-5 font-semibold"
-            onClick={read}
-          >
-            {t("ok")}
-          </Button>
+          <div className="mt-8 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              className="h-11 rounded-full px-5"
+              onClick={discuss}
+            >
+              {t("discuss")}
+            </Button>
+            <Button
+              className="h-11 rounded-full px-6 font-semibold"
+              onClick={read}
+            >
+              {t("ok")}
+            </Button>
+          </div>
         </div>
       </DialogSplitContent>
     </Dialog>

@@ -42,7 +42,7 @@ export function Composer({
   }
 
   return (
-    <form onSubmit={send} className="px-4 pb-4 md:px-5 md:pb-5">
+    <form onSubmit={send} className="px-4 pb-4 @2xl/main:px-5 @2xl/main:pb-5">
       <div className="flex items-end gap-2 rounded-[22px] border border-border bg-background/70 p-1.5 pl-4 focus-within:border-foreground/25">
         <label htmlFor="assistant-input" className="sr-only">
           {t("inputLabel")}

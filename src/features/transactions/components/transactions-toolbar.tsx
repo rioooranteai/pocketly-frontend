@@ -24,9 +24,12 @@ const SECONDARY_CATEGORIES = TRANSACTION_CATEGORIES.filter(
   (c) => !PRIMARY_FILTER_CATEGORIES.includes(c)
 );
 
+// Every control in the row is 40px tall, so month and chips line up.
+// Idle chips are a soft tint, no outline: only the chosen one stands out.
 const pill =
-  "h-9 shrink-0 rounded-full px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const pillIdle = "border border-border bg-card text-foreground hover:bg-muted";
+  "h-10 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const pillIdle =
+  "bg-background/70 text-foreground/80 hover:bg-muted hover:text-foreground";
 const pillActive = "bg-foreground text-background";
 
 export function TransactionsToolbar({
@@ -40,9 +43,11 @@ export function TransactionsToolbar({
   const categoryLabel = useCategoryLabel();
   const secondaryActive = SECONDARY_CATEGORIES.includes(category as Category);
 
+  // Narrow: the month on its own full-width line, the chips under it.
+  // Wide: one line, month | chips, split by a hairline.
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-card p-1">
+    <div className="flex min-w-0 flex-col gap-3 @2xl/main:flex-row @2xl/main:items-center @2xl/main:gap-4">
+      <div className="flex h-10 w-full shrink-0 items-center justify-between rounded-full border border-border bg-card px-0.5 @2xl/main:w-auto">
         <MonthButton
           label={t("previousMonth")}
           onClick={() => onMonthChange(addMonths(month, -1))}
@@ -51,7 +56,7 @@ export function TransactionsToolbar({
         </MonthButton>
         <span
           aria-live="polite"
-          className="min-w-[124px] px-2 text-center text-sm font-semibold capitalize"
+          className="min-w-[124px] px-2 text-center text-sm font-semibold capitalize tabular-nums"
         >
           {formatMonthLabel(month, locale)}
         </span>
@@ -63,11 +68,18 @@ export function TransactionsToolbar({
         </MonthButton>
       </div>
 
-      {/* Chips scroll sideways when the row is too narrow to fit them all. */}
+      <span
+        aria-hidden="true"
+        className="hidden h-6 w-px shrink-0 bg-border @2xl/main:block"
+      />
+
+      {/* Chips scroll sideways when the row is too narrow to fit them all;
+          the right edge fades out to say there's more. The end padding
+          keeps that fade over empty space once everything fits. */}
       <div
         role="group"
         aria-label={t("categoryFilter")}
-        className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto scrollbar-none"
+        className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pr-10 scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)]"
       >
         <FilterChip
           active={category === "all"}
@@ -135,7 +147,7 @@ function MonthButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
     </button>

@@ -5,7 +5,7 @@ import { formatShortDate } from "@/lib/dates";
 import type { PlanResponse } from "@/types/api";
 
 /**
- * Rencana's header, one row: the page title over the pay cycle it covers and,
+ * Rencana's header, the top band of its one card, one row: the page title over the pay cycle it covers and,
  * on the right, the next payday as a date badge.
  */
 export function PlanHeader({ plan }: { plan: PlanResponse | undefined }) {
@@ -14,8 +14,8 @@ export function PlanHeader({ plan }: { plan: PlanResponse | undefined }) {
   const payday = plan ? paydayParts(plan.next_payday, locale) : null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-[20px] bg-card/60 px-5 py-4">
-      <div className="min-w-0 lg:pl-2">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-4 @2xl/main:px-6">
+      <div className="min-w-0 @4xl/main:pl-2">
         <h1 className="text-[30px] leading-[1.15] font-medium tracking-tight">
           {t("title")}
         </h1>
@@ -35,7 +35,7 @@ export function PlanHeader({ plan }: { plan: PlanResponse | undefined }) {
       </div>
 
       <div
-        className="flex items-center gap-4 lg:ml-auto"
+        className="flex items-center gap-4 @xl/main:ml-auto"
         title={t("paydayLabel")}
         aria-label={
           payday

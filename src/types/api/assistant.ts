@@ -36,4 +36,40 @@ export interface AssistantMessage {
 /** The conversation so far, oldest first; the last one is the new question. */
 export interface AssistantChatRequest {
   messages: { role: AssistantRole; text: string }[];
+  /** The conversation this question belongs to; left out, a new one starts. */
+  conversation_id?: string;
+}
+
+/** The answer, and the conversation it was saved to. */
+export interface AssistantChatReply extends AssistantMessage {
+  conversation_id: string;
+}
+
+// Draft shapes for the conversation history — NOT in the backend contract
+// yet; only mock mode answers them:
+// - GET /api/v1/assistant/conversations      → AssistantConversationsResponse
+// - GET /api/v1/assistant/conversations/:id  → AssistantConversation
+// Past answers are kept as they were: their numbers follow that day's plan.
+
+export interface AssistantConversationSummary {
+  id: string;
+  /** The first question, as the user asked it. */
+  title: string;
+  /** RFC 3339 */
+  started_at: string;
+  /** RFC 3339, the latest message. */
+  updated_at: string;
+  message_count: number;
+  /** Agent reports this conversation led to (the plan changed). */
+  report_ids: string[];
+}
+
+/** One conversation, every message oldest first. */
+export interface AssistantConversation extends AssistantConversationSummary {
+  messages: AssistantMessage[];
+}
+
+/** This user's conversations, most recently active first. */
+export interface AssistantConversationsResponse {
+  conversations: AssistantConversationSummary[];
 }

@@ -86,13 +86,11 @@ describe("HomeView", () => {
     ).toBeInTheDocument();
   });
 
-  it("hands a search to the transaction list", async () => {
-    const user = userEvent.setup();
+  it("keeps the search box, disabled: nothing here to search", async () => {
     render();
-    await user.type(
-      screen.getByPlaceholderText("Cari transaksi atau item…"),
-      "kopi{Enter}"
-    );
-    expect(push).toHaveBeenCalledWith("/transactions?q=kopi");
+    expect(
+      await screen.findByRole("heading", { name: "Kesehatan keuangan" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toBeDisabled();
   });
 });

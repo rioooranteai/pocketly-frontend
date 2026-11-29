@@ -55,6 +55,7 @@ export function assistantReplyMock(
     history,
     plan: buildPlanMock(status, now, transactions),
     now,
+    conversationId: body.conversation_id,
     asked: (phrase: string) =>
       previous?.role === "assistant" && previous.text.includes(phrase),
   };

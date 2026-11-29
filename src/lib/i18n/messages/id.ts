@@ -13,8 +13,8 @@ export const id = {
   },
   agent: {
     report: {
-      eyebrow: "Laporan Pocketly",
-      title: "Rencanamu sudah kusesuaikan",
+      eyebrow: "Laporan dari Pocketly",
+      title: "Rencanamu sudah kuatur ulang",
       trigger: {
         expense: "Setelah kamu mencatat {name} {amount} pukul {time}.",
         income: "Setelah {name} {amount} masuk pukul {time}.",
@@ -22,16 +22,31 @@ export const id = {
         payday: "Gajian hari ini: {name} {amount} masuk pukul {time}.",
         conversation: "Setelah kamu bercerita di Asisten pukul {time}.",
       },
-      changes: "Yang berubah",
-      discuss: "Diskusikan dengan Pocketly",
-      ok: "Oke, paham",
+      changes: "Yang kuubah",
+      pager: {
+        label: "Isi laporan",
+        roledescription: "carousel",
+        slide: "halaman",
+        position: "{current, number} dari {total, number}: {label}",
+        reason: "Alasannya",
+        changes: "Yang kuubah",
+        next: "Lihat {count, plural, other {# perubahan}}",
+        back: "Kembali ke alasan",
+      },
+      discuss: "Bahas dengan Asisten",
+      ok: "Mengerti",
     },
     history: {
-      title: "Laporan Pocketly",
-      hint: "Semua yang kuubah siklus ini, dan alasannya.",
-      meta: "{date} · {count, plural, other {# perubahan}}",
+      title: "Laporan",
+      hint: "Semua yang kuubah di rencanamu siklus ini, dan alasannya. Yang terbaru di atas.",
+      meta: "{time} · {count, plural, other {# perubahan}}",
+      viewConversation: "Lihat percakapannya",
+      unread: "Baru",
       empty: "Belum ada perubahan siklus ini.",
+      emptyHint:
+        "Setiap kali aku mengubah rencanamu, laporannya muncul di sini.",
       failed: "Laporan gagal dimuat.",
+      loading: "Memuat laporan…",
     },
     change: {
       status: "Status keuangan",
@@ -43,6 +58,24 @@ export const id = {
     },
   },
   assistant: {
+    history: {
+      open: "Riwayat",
+      title: "Riwayat percakapan",
+      hint: "Percakapan yang sudah lewat. Angkanya mengikuti kondisi saat itu.",
+      meta: "{time} · {count, plural, other {# pesan}}",
+      current: "Sedang dibuka",
+      reports: "Mengubah rencana · {count, plural, other {# laporan}}",
+      empty: "Belum ada percakapan.",
+      emptyHint: "Pertanyaanmu ke Asisten tersimpan di sini.",
+      failed: "Riwayat gagal dimuat.",
+      loading: "Memuat riwayat…",
+      back: "Semua percakapan",
+      notFound: "Percakapan ini tidak ditemukan.",
+      asOf: "Angka di percakapan ini mengikuti kondisi {date}. Rencanamu mungkin sudah berubah sejak itu.",
+      ledTo: "Percakapan ini mengubah rencanamu.",
+      viewReport: "Lihat laporannya",
+      askAgain: "Tanya lagi dengan data hari ini",
+    },
     title: "Asisten Pocketly",
     subtitle:
       "Mengatur rencanamu dan melapor setiap ada perubahan. Ceritakan kebutuhanmu, nanti kusesuaikan.",
@@ -55,6 +88,7 @@ export const id = {
     failed: "Asisten gagal menjawab. Coba kirim lagi.",
     buyPrefill: "Mau beli ",
     reportPrefill: "Soal perubahan rencana tadi, ",
+    reportAboutPrefill: "Soal laporan “{about}”, ",
     empty: {
       greeting: "Halo {name}, mau cek apa hari ini?",
       greetingPlain: "Halo, mau cek apa hari ini?",
@@ -103,6 +137,10 @@ export const id = {
     today: "Hari ini",
     yesterday: "Kemarin",
   },
+  dev: {
+    mockBadge: "Data dummy · {dummy, number}/{total, number} modul",
+    mockBackend: "Dari backend: {modules}",
+  },
   common: {
     tryAgain: "Coba lagi",
     back: "Kembali",
@@ -129,6 +167,7 @@ export const id = {
     plan: "Rencana",
     transactions: "Dompet",
     assistant: "Asisten",
+    reports: "Laporan",
     notFound: "Halaman tidak ditemukan",
     error: "Terjadi kesalahan",
   },
@@ -213,10 +252,9 @@ export const id = {
   nav: {
     home: "Beranda",
     wallet: "Dompet",
-    buyAction: "Mau beli sesuatu?",
-    buyHint: "Cek dulu sebelum keluar uang",
     plan: "Rencana",
     assistant: "Asisten",
+    reports: "Laporan",
     accountMenu: "Menu akun",
     mainNavigation: "Navigasi utama",
     logout: "Keluar",
@@ -228,6 +266,7 @@ export const id = {
   topBar: {
     search: "Cari",
     searchPlaceholder: "Cari…",
+    searchUnavailable: "Pencarian ada di Dompet",
   },
   pagination: {
     label: "Paginasi",
@@ -263,7 +302,6 @@ export const id = {
     uncategorized: "Belum dikategorikan",
   },
   transactions: {
-    title: "Uang keluar",
     searchPlaceholder: "Cari deskripsi atau item…",
     scanReceipt: "Scan Struk",
     addManual: "Tambah Manual",
@@ -272,11 +310,16 @@ export const id = {
       unavailable: "Ringkasan transaksi belum bisa dimuat.",
       empty:
         "Belum ada transaksi di <cap>{month}</cap>. Yuk mulai catat pengeluaranmu.",
-      thisMonth:
-        "Bulan ini kamu sudah mencatat <strong>{count, plural, other {# transaksi}}</strong> senilai <strong>{total}</strong>",
-      otherMonth:
-        "Di <cap>{month}</cap> kamu mencatat <strong>{count, plural, other {# transaksi}}</strong> senilai <strong>{total}</strong>",
+      thisMonth: "{count, plural, other {# transaksi}} bulan ini",
+      otherMonth: "{count, plural, other {# transaksi}} di <cap>{month}</cap>",
       change: "{sign}{percent, number}% dari bulan lalu",
+    },
+    daily: {
+      title: "Pengeluaran per hari",
+      average: "Rata-rata {amount} per hari",
+      dayLabel: "{date}: {amount}, {count, plural, other {# transaksi}}",
+      dayValue: "{amount}, {count, plural, other {# transaksi}}",
+      dayEmpty: "Tidak ada pengeluaran",
     },
     toolbar: {
       previousMonth: "Bulan sebelumnya",
@@ -405,7 +448,6 @@ export const id = {
   home: {
     loadFailed: "Gagal memuat beranda.",
     loading: "Memuat beranda",
-    searchPlaceholder: "Cari transaksi atau item…",
     greeting: {
       morning: "Selamat pagi, {name}",
       afternoon: "Selamat siang, {name}",
@@ -531,7 +573,6 @@ export const id = {
     title: "Rencana",
     loading: "Memuat rencana",
     loadFailed: "Gagal memuat rencana.",
-    searchPlaceholder: "Cari transaksi atau item…",
     cycle: "Siklus {start} – {end}",
     paydayLabel: "Gajian berikutnya",
     soon: "Segera hadir",
@@ -548,7 +589,6 @@ export const id = {
       stop: "Stop",
     },
     income: {
-      title: "Pemasukan bulan ini",
       recurring: "Terjadwal",
       oneOff: "Tambahan",
       recurringMeta: "{source}, tiap tanggal {day, number}",
@@ -566,20 +606,32 @@ export const id = {
           "Belum ada uang masuk siklus ini. Gaji yang sudah diatur di Rencana muncul di sini saat tiba.",
       },
       stats: {
-        trend: "Tren pemasukan",
-        range: "Rentang tren",
+        received: "Sudah masuk",
+        scheduleUp: "Dijadwalkan {amount} lebih banyak dari siklus lalu",
+        scheduleDown: "Dijadwalkan {amount} lebih sedikit dari siklus lalu",
+        scheduleFlat: "Dijadwalkan sama dengan siklus lalu",
+        next: "Berikutnya masuk",
+        nextMore: "Berikutnya masuk, lalu {count, plural, other {# lagi}}",
+        nextWhen:
+          "{date}, {days, plural, =0 {hari ini} =1 {besok} other {# hari lagi}}",
+        allIn: "Semua pemasukan siklus ini sudah masuk.",
+        pending: "Masih ditunggu",
+        cashflow: "Masuk vs keluar",
+        cashflowLabel: "Uang masuk dan keluar per siklus",
+        range: "Rentang siklus",
         rangeOption: "{count, number} siklus",
-        changeUp: "+{amount} ({percent, number}%) dari siklus lalu",
-        changeDown: "−{amount} ({percent, number}%) dari siklus lalu",
-        changeFlat: "Sama dengan siklus lalu",
-        averageValue: "Rata-rata {amount}",
-        split: "Terjadwal vs tambahan",
-        total: "Total pemasukan",
-        up: "{percent, number}% dari siklus sebelumnya",
-        down: "Turun {percent, number}% dari siklus sebelumnya",
-        flat: "Sama dengan siklus sebelumnya",
-        noPrevious: "Siklus pertamamu",
-        percent: "{percent, number}%",
+        rangeUnit: "siklus",
+        in: "Masuk",
+        out: "Keluar",
+        lastSaved: "Siklus lalu sisa {amount}",
+        lastShort: "Siklus lalu tekor {amount}",
+        lastEven: "Siklus lalu pas-pasan",
+        averageNet:
+          "Rata-rata {sign, select, minus {tekor} other {sisa}} {amount} per siklus",
+        current: "berjalan",
+        net: "{sign, select, minus {Tekor} other {Sisa}} {amount}",
+        cycleLabel:
+          "{month}: masuk {in}, keluar {out}, {sign, select, minus {tekor} other {sisa}} {net}",
       },
       sources: {
         salary: "Gaji",

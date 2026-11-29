@@ -24,7 +24,7 @@ export function PlanActual({ allocation: a }: { allocation: PlanAllocation }) {
       <p className="text-xs font-semibold text-muted-foreground">
         {t("title")}
       </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 @xl/main:grid-cols-2">
         <Meter
           label={t("bills")}
           figure={t("paidOf", {

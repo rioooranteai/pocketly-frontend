@@ -40,10 +40,10 @@ export function Pagination({
       </button>
 
       {/* Phones: compact "2 / 5"; wider screens: numbered pages. */}
-      <span className="px-2 text-sm tabular-nums text-muted-foreground sm:hidden">
+      <span className="px-2 text-sm tabular-nums text-muted-foreground @xl/main:hidden">
         {page} / {totalPages}
       </span>
-      <ul className="hidden items-center gap-1 sm:flex">
+      <ul className="hidden items-center gap-1 @xl/main:flex">
         {getPageItems(page, totalPages).map((item) =>
           typeof item === "number" ? (
             <li key={item}>

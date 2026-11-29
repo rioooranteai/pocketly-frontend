@@ -9,11 +9,9 @@ test("discussing a report leads to a new one", async ({ page }) => {
 
   const report = page.getByRole("dialog");
   await expect(
-    report.getByRole("heading", { name: "Rencanamu sudah kusesuaikan" })
+    report.getByRole("heading", { name: "Rencanamu sudah kuatur ulang" })
   ).toBeVisible();
-  await report
-    .getByRole("button", { name: "Diskusikan dengan Pocketly" })
-    .click();
+  await report.getByRole("button", { name: "Bahas dengan Asisten" }).click();
 
   // Asisten opens with the question already started.
   await expect(page).toHaveURL(/\/chatbot\?intent=report$/, {

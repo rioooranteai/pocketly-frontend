@@ -35,7 +35,7 @@ export function StageColumns({
   const last = stages.length - 1;
 
   return (
-    <div className="relative mt-5 hidden lg:block">
+    <div className="relative mt-5 hidden @4xl/main:block">
       <div className="absolute inset-0 grid grid-cols-4">
         {stages.map((stage, i) => (
           <button

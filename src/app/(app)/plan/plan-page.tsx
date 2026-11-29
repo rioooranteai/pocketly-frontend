@@ -5,7 +5,6 @@ import { useTranslations } from "use-intl";
 import { DocumentTitle } from "@/components/shared/i18n/document-title";
 import { SectionError } from "@/components/shared/feedback/section-error";
 import { TopBar } from "@/components/shared/layout/top-bar";
-import { useTransactionSearch } from "@/components/shared/layout/use-transaction-search";
 import { PlanHeader } from "@/features/plan/components/plan-header";
 import { PlanSkeleton } from "@/features/plan/components/plan-skeleton";
 import { AllocationTab } from "@/app/(app)/plan/allocation-tab";
@@ -20,25 +19,28 @@ import { usePlan } from "@/features/plan/hooks/use-plan";
 export function PlanView() {
   const { data, isLoading, isError, refetch } = usePlan();
   const t = useTranslations("plan");
-  // Like Beranda: nothing here to search, so Enter opens the transactions.
-  const search = useTransactionSearch();
 
   return (
     <div className="flex min-h-full min-w-0 flex-col gap-4 pb-24 lg:pb-0">
       <DocumentTitle page="plan" />
-      <TopBar {...search} searchPlaceholder={t("searchPlaceholder")} />
-      <PlanHeader plan={data} />
-
-      {isError ? (
-        <SectionError
-          message={t("loadFailed")}
-          onRetry={() => void refetch()}
-        />
-      ) : isLoading || !data ? (
-        <PlanSkeleton />
-      ) : (
-        <AllocationTab plan={data} />
-      )}
+      <TopBar />
+      {/* One card for the whole plan: the header, then each section,
+          split by hairlines rather than gaps. */}
+      <div className="flex flex-col divide-y divide-border rounded-[20px] bg-card">
+        <PlanHeader plan={data} />
+        {isError ? (
+          <div className="p-5">
+            <SectionError
+              message={t("loadFailed")}
+              onRetry={() => void refetch()}
+            />
+          </div>
+        ) : isLoading || !data ? (
+          <PlanSkeleton />
+        ) : (
+          <AllocationTab plan={data} />
+        )}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 /**
- * One of Rencana's sections: the card, its title row — the name, one
+ * One of Rencana's sections, a band of Rencana's one card (the page puts
+ * the hairlines between them): its title row — the name, one
  * plain line on where it stands, the section's one action on the right —
  * and its content. `id` is the #hash a money map column or a link jumps to.
  */
@@ -20,7 +21,7 @@ export function PlanSection({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-4 rounded-[20px] bg-card p-5"
+      className="scroll-mt-4 p-5 @2xl/main:px-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">

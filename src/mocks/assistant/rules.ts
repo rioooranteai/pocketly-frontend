@@ -47,11 +47,15 @@ export const reportDiscussionRule: ReplyRule = ({ text }) =>
  * The user's reality, told after a report: the agent re-plans from it
  * and reports again, the same way as after anything else.
  */
-export const replanRule: ReplyRule = ({ text, now }) => {
+export const replanRule: ReplyRule = ({ text, now, conversationId }) => {
   if (!has(text, "turnamen")) return null;
   addAgentReportMock({
     created_at: toRfc3339(now),
-    trigger: { kind: "conversation", occurred_at: toRfc3339(now) },
+    trigger: {
+      kind: "conversation",
+      occurred_at: toRfc3339(now),
+      conversation_id: conversationId,
+    },
     changes: [
       {
         kind: "savings_deposit",

@@ -7,7 +7,7 @@ export function TopBarUser() {
   if (!user) return null;
 
   return (
-    <div className="hidden shrink-0 items-center gap-3 md:flex">
+    <div className="hidden shrink-0 items-center gap-3 @2xl/main:flex">
       <div
         aria-hidden="true"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"

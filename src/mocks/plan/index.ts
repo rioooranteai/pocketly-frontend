@@ -87,7 +87,8 @@ export function buildPlanMock(
     cycle_end: toDateInputValue(addDays(nextPayday, -1)),
     next_payday: toDateInputValue(nextPayday),
     days_to_payday: DAYS_TO_PAYDAY,
-    income,
+    // What went out this cycle: the day-to-day plus the bills paid.
+    income: { ...income, spent: actual.spent + actual.billsPaid },
     allocation: {
       income: received,
       income_pending: income.total - received,

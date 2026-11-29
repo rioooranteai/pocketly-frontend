@@ -93,9 +93,9 @@ export function TransactionList({
           {groups.map((group, i) => (
             <Fragment key={group.key}>
               {i > 0 && (
-                <div className="mx-4 mt-1.5 h-px bg-foreground/10 md:mx-6" />
+                <div className="mx-4 mt-1.5 h-px bg-foreground/10 @2xl/main:mx-6" />
               )}
-              <h2 className="flex justify-between px-4 pb-1.5 pt-3.5 text-xs font-semibold tracking-wide text-muted-foreground md:px-6">
+              <h2 className="flex justify-between gap-3 px-3 pb-1.5 pt-3.5 text-xs font-semibold tracking-wide text-muted-foreground @2xl/main:px-6">
                 <span>{group.label}</span>
                 <span className="tabular-nums">
                   {formatCurrency(group.total, locale)}
@@ -110,7 +110,7 @@ export function TransactionList({
               </ul>
             </Fragment>
           ))}
-          <div className="mt-2 flex flex-col items-center gap-2 border-t border-foreground/10 px-4 pt-3 sm:flex-row sm:justify-between md:px-6">
+          <div className="mt-2 flex flex-col items-center gap-2 border-t border-foreground/10 px-3 pt-3 @xl/main:flex-row @xl/main:justify-between @2xl/main:px-6">
             <p className="text-xs tabular-nums text-muted-foreground">
               {t("transactions.list.range", {
                 from: pagination.from,
@@ -147,25 +147,29 @@ function TransactionRow({
     <button
       type="button"
       onClick={() => onSelect(tx)}
-      className="flex w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-card/70 focus-visible:bg-card/70 focus-visible:outline-none md:px-6"
+      className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-card/70 focus-visible:bg-card/70 focus-visible:outline-none @2xl/main:gap-3.5 @2xl/main:px-6"
     >
       <CategoryTile category={tx.category} />
+      {/* The amount sits on the name's line, so on a phone the name keeps
+          the width the amount would otherwise take from both lines. */}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-foreground">
-          {tx.description}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="min-w-0 truncate text-sm font-medium text-foreground">
+            {tx.description}
+          </p>
+          <span className="shrink-0 text-[15px] font-semibold tabular-nums text-foreground">
+            {formatCurrency(tx.total_amount, locale)}
+          </span>
+        </div>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
           {categoryLabel(tx.category)} ·{" "}
           {t("itemCount", { count: tx.items.length })}
         </p>
       </div>
-      <span className="text-[15px] font-semibold tabular-nums text-foreground">
-        {formatCurrency(tx.total_amount, locale)}
-      </span>
       <ChevronRight
         size={16}
         aria-hidden="true"
-        className="text-muted-foreground"
+        className="hidden shrink-0 text-muted-foreground @md/main:block"
       />
     </button>
   );

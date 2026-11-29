@@ -29,7 +29,8 @@ export function BillsSection({ id }: { id: string }) {
   const [showPaid, setShowPaid] = useState(false);
   const paidListId = useId();
 
-  const frame = "scroll-mt-4 rounded-[20px] bg-card p-5";
+  // A band of Rencana's one card, like PlanSection.
+  const frame = "scroll-mt-4 p-5 @2xl/main:px-6";
 
   if (isLoading) {
     return (
@@ -90,8 +91,8 @@ export function BillsSection({ id }: { id: string }) {
       }
       action={<AddBillDialog />}
     >
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="min-w-0 rounded-2xl bg-background/70 p-2">
+      <div className="mt-4 grid gap-4 @4xl/main:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="@container/bills min-w-0 rounded-2xl bg-background/70 p-2">
           <h3 className="sr-only">{t("open")}</h3>
           {open.length > 0 && (
             <ul className="flex flex-col gap-1">

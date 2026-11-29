@@ -10,6 +10,8 @@ export interface ReplyContext {
   history: AssistantChatRequest["messages"];
   plan: ReturnType<typeof buildPlanMock>;
   now: Date;
+  /** The conversation this question belongs to, when it is kept. */
+  conversationId?: string;
   /** Whether the assistant's last message asked this. */
   asked: (phrase: string) => boolean;
 }
